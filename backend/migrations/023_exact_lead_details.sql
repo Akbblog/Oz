@@ -1,0 +1,1 @@
+ALTER TABLE jobs ADD COLUMN exact_lead_details TINYINT(1) NOT NULL DEFAULT 0;

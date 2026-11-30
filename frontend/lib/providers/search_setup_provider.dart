@@ -47,7 +47,7 @@ class SearchSetupProvider with ChangeNotifier {
   final List<String> _extraCities = <String>[];
   String _category = '';
   int _maxResultsPerCity = defaultMaxResults;
-  final _requiredFields = <String>{};
+  final _requiredFields = requiredFieldLabels.keys.toSet();
   bool _maxResultsWasCapped = false;
   bool _loaded = false;
   bool _restoredFromDraft = false;
@@ -232,11 +232,13 @@ class SearchSetupProvider with ChangeNotifier {
     if (changed) _changed();
   }
 
-  void _restoreRequiredFields(Object? value) {
-    final fields = value is List ? value : const [];
+  void _restoreRequiredFields(Object? value, {required bool exact}) {
+    final fields = value is List
+        ? requiredFieldLabels.keys.where(value.contains).toList()
+        : <String>[];
     _requiredFields
       ..clear()
-      ..addAll(requiredFieldLabels.keys.where(fields.contains));
+      ..addAll(!exact && fields.isEmpty ? requiredFieldLabels.keys : fields);
   }
 
   /// Sets leads per city (snapped to an allowed choice, never above 100).
@@ -302,7 +304,7 @@ class SearchSetupProvider with ChangeNotifier {
       ..addAll(_dedupe(cities));
     _extraCities.clear();
     _category = '${job['category'] ?? ''}'.trim();
-    _restoreRequiredFields(job['required_fields']);
+    _restoreRequiredFields(job['required_fields'], exact: job['exact_lead_details'] == true);
     final n = normalizeMaxResults(job['max_results_per_city']);
     _maxResultsPerCity = n.value;
     _maxResultsWasCapped = n.capped;
@@ -318,7 +320,7 @@ class SearchSetupProvider with ChangeNotifier {
     _cities.clear();
     _extraCities.clear();
     _category = '';
-    _requiredFields.clear();
+    _restoreRequiredFields(null, exact: false);
     _maxResultsPerCity = defaultMaxResults;
     _maxResultsWasCapped = false;
     _restoredFromDraft = false;
@@ -363,7 +365,7 @@ class SearchSetupProvider with ChangeNotifier {
       }
       if (search != null) {
         _category = '${search['category'] ?? ''}'.trim();
-        _restoreRequiredFields(search['required_fields']);
+        _restoreRequiredFields(search['required_fields'], exact: search['exact_lead_details'] == true);
         final text = '${search['cities_text'] ?? ''}';
         final fromText = text
             .split(RegExp(r'[;\n]'))
@@ -444,7 +446,8 @@ class SearchSetupProvider with ChangeNotifier {
           }),
         );
       }
-      if (_category.isEmpty && !hasSelection && _maxResultsPerCity == defaultMaxResults && _requiredFields.isEmpty) {
+      if (_category.isEmpty && !hasSelection && _maxResultsPerCity == defaultMaxResults &&
+          _requiredFields.length == requiredFieldLabels.length) {
         await prefs.remove(searchDraftKey);
       } else {
         await prefs.setString(
@@ -454,6 +457,7 @@ class SearchSetupProvider with ChangeNotifier {
             'cities_text': allCities.join('; '),
             'max_results': _maxResultsPerCity,
             'required_fields': requiredFields,
+            'exact_lead_details': true,
             'saved_at': now,
           }),
         );

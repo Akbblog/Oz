@@ -631,6 +631,7 @@ class ScrapingRequest(BaseModel):
     cities_data: List[str] = Field(min_length=1, max_length=500)
     max_results_per_city: int = Field(default=10, ge=1, le=100)
     required_fields: List[RequiredField] = Field(default_factory=list, max_length=4)
+    exact_lead_details: bool = False
     idempotency_key: Optional[str] = Field(default=None, max_length=64)
 
 class ScrapingJob(BaseModel):
@@ -2612,6 +2613,7 @@ class CreditEstimateRequest(BaseModel):
     num_cities: int = Field(ge=1, le=500)
     max_results_per_city: int = Field(default=10, ge=1, le=100)
     required_fields: List[RequiredField] = Field(default_factory=list, max_length=4)
+    exact_lead_details: bool = False
 
 
 class CreditRequestModel(BaseModel):
@@ -2677,6 +2679,7 @@ async def estimate_job_cost(request: CreditEstimateRequest, current_user: dict =
     return {
         "estimated_cost": cost,
         "per_result": cfg["per_result"],
+        "exact_lead_details": request.exact_lead_details,
         "current_balance": balance,
         "sufficient_credits": balance >= cost,
         "balance_after": balance - cost if balance >= cost else 0
@@ -3323,6 +3326,7 @@ class GoogleBusinessScraper:
         should_stop=None,
         exclude_keys=None,
         required_fields: Tuple[RequiredField, ...] = (),
+        missing_fields: Optional[Tuple[RequiredField, ...]] = None,
     ) -> List[Dict]:
         """Scrape businesses for a specific location using Playwright.
 
@@ -3338,8 +3342,10 @@ class GoogleBusinessScraper:
         exclude_keys = exclude_keys if exclude_keys is not None else set()
         # Required fields can reduce the yield. Look beyond the requested
         # count, while keeping the existing per-city time limit and a bounded pool.
-        candidate_limit = max_results * 3 if required_fields else max_results
+        filtered = bool(required_fields) or missing_fields is not None
+        candidate_limit = max_results * 3 if filtered else max_results
         listing_requirements = tuple(field for field in required_fields if field != "email")
+        listing_exclusions = tuple(field for field in (missing_fields or ()) if field != "email")
         if not self.page:
             await self.init_browser()
 
@@ -3398,7 +3404,7 @@ class GoogleBusinessScraper:
                         if key in exclude_keys or key in candidate_keys:
                             skipped_known += 1
                             continue
-                        if required_fields:
+                        if filtered:
                             candidate_keys.add(key)
                         business_urls.append(href)
                         if len(business_urls) >= candidate_limit:
@@ -3470,20 +3476,31 @@ class GoogleBusinessScraper:
                         pass
 
                     listing = {"phone": phone, "website": website, "address": address}
-                    if not matches_required_fields(listing, listing_requirements):
+                    if not matches_required_fields(listing, listing_requirements, listing_exclusions):
                         continue
 
                     # Extract contact details by visiting business website (best effort).
                     # Run this last because it navigates away from Google Maps detail page.
                     contact_details = self._empty_contact_details()
-                    if website:
+                    listing_email = ""
+                    if missing_fields is not None:
+                        # A listing can publish a direct email without linking a website.
+                        try:
+                            mailto = await self.page.query_selector('[role="main"] a[href^="mailto:"]')
+                            if mailto:
+                                listing_email = self._extract_first_email(
+                                    unquote((await mailto.get_attribute("href") or "").split("?", 1)[0])
+                                )
+                        except Exception:
+                            pass
+                    if website and not listing_email:
                         contact_details = await self._extract_contact_from_website(website)
 
                     business_data = {
                         'business_name': business_name,
                         'phone': phone,
                         'website': website,
-                        'email': contact_details.get("email", ""),
+                        'email': listing_email or contact_details.get("email", ""),
                         'address': address,
                         'category': category,
                         'city': city,
@@ -3491,7 +3508,7 @@ class GoogleBusinessScraper:
                         'google_maps_url': url
                     }
 
-                    if not matches_required_fields(business_data, required_fields):
+                    if not matches_required_fields(business_data, required_fields, missing_fields or ()):
                         continue
                     results.append(business_data)
                     logger.info(f"Scraped: {business_name}")
@@ -3597,7 +3614,7 @@ async def run_job_by_id(job_id: str, worker_id: str) -> None:
         job["_result_count"] = int((cur.fetchone() or [0])[0] or 0)
         job["_keys"] = keys
         job["_required_fields"] = tuple(job_service.parse_required_fields(job.get("required_fields")))
-        if job["_required_fields"]:
+        if job["_required_fields"] or job.get("exact_lead_details"):
             job["_lead_counts"] = job_service.lead_counts_by_city(cur, [job_id]).get(job_id, {})
         return job
 
@@ -3617,6 +3634,12 @@ async def run_job_by_id(job_id: str, worker_id: str) -> None:
     total = len(cities)
     max_results = int(job.get("max_results_per_city") or 10)
     required_fields = job["_required_fields"]
+    exact_lead_details = bool(job.get("exact_lead_details"))
+    missing_fields = (
+        tuple(field for field in job_service.LEAD_DETAIL_FIELDS if field not in required_fields)
+        if exact_lead_details else ()
+    )
+    filtered = bool(required_fields) or exact_lead_details
     start_index = min(int(job.get("completed_cities") or 0), total)
     seen_keys = job["_keys"]
     result_count = job["_result_count"]
@@ -3714,15 +3737,16 @@ async def run_job_by_id(job_id: str, worker_id: str) -> None:
             city_new = 0
             city_dupes = 0
             city_limit = max_results
-            if required_fields:
+            if filtered:
                 city_key = job_service.city_key_from_entry(city_state)
                 already_saved = job["_lead_counts"].get(city_key, 0)
                 city_limit = max(0, max_results - already_saved)
 
             async def _on_result(b_idx, b_total, data, i=idx, c=city, s=state):
                 nonlocal city_new, city_dupes, result_count, stop_reason
-                if required_fields and (
-                    city_new >= city_limit or not job_service.matches_required_fields(data, required_fields)
+                if filtered and (
+                    city_new >= city_limit
+                    or not job_service.matches_required_fields(data, required_fields, missing_fields)
                 ):
                     return
                 key = job_service.dedupe_key_for(data)
@@ -3774,6 +3798,8 @@ async def run_job_by_id(job_id: str, worker_id: str) -> None:
             try:
                 if city_limit:
                     filter_options = {"required_fields": required_fields} if required_fields else {}
+                    if exact_lead_details:
+                        filter_options["missing_fields"] = missing_fields
                     await asyncio.wait_for(
                         scraper.scrape_location(
                             category, city, state, city_limit,
@@ -3811,7 +3837,7 @@ async def run_job_by_id(job_id: str, worker_id: str) -> None:
                 failed_cities = fails
 
             await _db(_post_city)
-            if required_fields:
+            if filtered:
                 job["_lead_counts"][city_key] = already_saved + city_new
             logger.info(f"Job {job_id}: {city}, {state} done ({city_new} new, {city_dupes} duplicates)")
             await asyncio.sleep(1)
@@ -3951,6 +3977,7 @@ async def create_scraping_job(
             max_results_per_city=job_request.max_results_per_city,
             idempotency_key=key,
             required_fields=job_request.required_fields,
+            exact_lead_details=job_request.exact_lead_details,
         )
     except job_service.JobCreateError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.detail)
@@ -4301,7 +4328,7 @@ async def get_user_jobs(
                    j.created_at, j.completed_at, j.cities_data,
                    (SELECT COUNT(*) FROM results r WHERE r.job_id = j.job_id) AS result_count,
                    j.completed_cities, j.credit_refunded, j.error, j.current_city,
-                   j.max_results_per_city, j.failed_cities, j.settled_at, j.required_fields
+                   j.max_results_per_city, j.failed_cities, j.settled_at, j.required_fields, j.exact_lead_details
             FROM jobs j WHERE {where} ORDER BY {_JOB_LIST_SORTS[sort_key]}{page_sql}
         """, tuple(params))
 
@@ -4369,6 +4396,7 @@ async def get_user_jobs(
             "failed_cities": int(row[16] or 0),
             "settled": bool(row[17]),
             "required_fields": job_service.parse_required_fields(row[18]),
+            "exact_lead_details": bool(row[19]),
             "settled_at": _api_ts(row[17]),
             "city_summary": outcomes["city_summary"],
             **_derive_job_location(cities),

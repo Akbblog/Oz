@@ -207,6 +207,7 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
       'settled': _settled(job),
       'max_results_per_city': job.maxResultsPerCity > 0 ? job.maxResultsPerCity : m['max_results_per_city'],
       'required_fields': job.requiredFields,
+      'exact_lead_details': job.exactLeadDetails,
       'error': job.error,
       'created_at': job.createdAt.toIso8601String(),
       'completed_at': job.completedAt?.toIso8601String(),
@@ -247,6 +248,13 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
         .whereType<String>()
         .join(', ');
     if (requiredDetails.isNotEmpty) parts.add('Requires $requiredDetails');
+    if (job.exactLeadDetails) {
+      final missingDetails = SearchSetupProvider.requiredFieldLabels.entries
+          .where((field) => !job.requiredFields.contains(field.key))
+          .map((field) => field.value)
+          .join(', ');
+      if (missingDetails.isNotEmpty) parts.add('Missing $missingDetails');
+    }
     parts.add('started ${formatLocalDateTime(job.createdAt)}');
     final m = jobInt(map, 'max_results_per_city');
     if (m > 0) parts.add('up to ${plural(m, 'lead', 'leads')} per city');
@@ -829,8 +837,8 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(
-                job.requiredFields.isNotEmpty
-                    ? 'No leads matched all required details. Run again to change the requirements.'
+                job.exactLeadDetails || job.requiredFields.isNotEmpty
+                    ? 'No leads matched your lead details. Run again to change them.'
                     : 'Nothing was saved, so there is nothing to download. You can run it again with a broader '
                       'business type or different cities.',
                 style: const TextStyle(color: UiTokens.textSecondary, fontSize: 13.5, height: 1.35),

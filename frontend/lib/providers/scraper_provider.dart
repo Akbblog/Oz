@@ -48,6 +48,7 @@ class ScrapingJob {
   int totalCities;
   int maxResultsPerCity;
   List<String> requiredFields;
+  bool exactLeadDetails;
   ScrapingStatus status;
   bool isQueued;
   int progress;
@@ -76,6 +77,7 @@ class ScrapingJob {
     required this.totalCities,
     this.maxResultsPerCity = 0,
     this.requiredFields = const [],
+    this.exactLeadDetails = false,
     this.status = ScrapingStatus.idle,
     this.isQueued = false,
     this.progress = 0,
@@ -138,6 +140,9 @@ class ScrapingJob {
     maxResultsPerCity = (json['max_results_per_city'] as num?)?.toInt() ?? maxResultsPerCity;
     if (json['required_fields'] case final List fields) {
       requiredFields = fields.whereType<String>().toList();
+    }
+    if (json['exact_lead_details'] case final bool exact) {
+      exactLeadDetails = exact;
     }
     creditCharged = (json['credit_charged'] as num?)?.toInt() ?? creditCharged;
     creditRefunded = (json['credit_refunded'] as num?)?.toInt() ?? creditRefunded;
@@ -249,9 +254,9 @@ class ScraperProvider with ChangeNotifier {
   }
 
   static String _searchSignature(
-      String category, List<String> cities, int maxResults, List<String> requiredFields) {
+      String category, List<String> cities, int maxResults, List<String> requiredFields, bool exactLeadDetails) {
     final fields = requiredFields.toSet().toList()..sort();
-    return '$category|${cities.join(';')}|$maxResults|${fields.join(',')}';
+    return '$category|${cities.join(';')}|$maxResults|${fields.join(',')}|$exactLeadDetails';
   }
 
   /// Creates a job. Returns true when a job is (or already was) running.
@@ -264,6 +269,7 @@ class ScraperProvider with ChangeNotifier {
     required List<String> citiesData,
     int maxResultsPerCity = 10,
     List<String> requiredFields = const [],
+    bool exactLeadDetails = false,
   }) async {
     // Only block a second press while a start is in flight. A search that is
     // already running keeps running on the server (it stays in the live chip
@@ -276,7 +282,7 @@ class ScraperProvider with ChangeNotifier {
     }
 
     final fields = List<String>.of(requiredFields);
-    final signature = _searchSignature(category, citiesData, maxResultsPerCity, fields);
+    final signature = _searchSignature(category, citiesData, maxResultsPerCity, fields, exactLeadDetails);
     if (_pendingKey == null || _pendingSignature != signature) {
       _pendingKey = newIdempotencyKey();
       _pendingSignature = signature;
@@ -296,6 +302,7 @@ class ScraperProvider with ChangeNotifier {
             citiesData: citiesData,
             maxResultsPerCity: maxResultsPerCity,
             requiredFields: fields,
+            exactLeadDetails: exactLeadDetails,
             idempotencyKey: key,
           );
           _pendingKey = null;
@@ -364,7 +371,7 @@ class ScraperProvider with ChangeNotifier {
     if (current != null && current.isActive &&
         (preferSignature == null ||
             _searchSignature(current.category, current.cities,
-                current.maxResultsPerCity, current.requiredFields) == preferSignature)) {
+                current.maxResultsPerCity, current.requiredFields, current.exactLeadDetails) == preferSignature)) {
       return true;
     }
     try {
@@ -377,7 +384,7 @@ class ScraperProvider with ChangeNotifier {
         for (final data in jobs) {
           final job = ScrapingJob.fromJson(data);
           if (_searchSignature(job.category, job.cities,
-                  job.maxResultsPerCity, job.requiredFields) == preferSignature) {
+                  job.maxResultsPerCity, job.requiredFields, job.exactLeadDetails) == preferSignature) {
             _attach(job);
             return true;
           }

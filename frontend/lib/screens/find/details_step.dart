@@ -198,6 +198,7 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
         citiesData: _setup.allCities,
         maxResultsPerCity: _setup.maxResultsPerCity,
         requiredFields: _setup.requiredFields,
+        exactLeadDetails: true,
       );
     } catch (_) {
       ok = false;
@@ -509,10 +510,10 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
             const Text('Maximum is 100 leads per city.', style: TextStyle(color: UiTokens.partialFg, fontSize: 13)),
           ],
           const SizedBox(height: 20),
-          _label('Required lead details'),
+          _label('Lead details'),
           const SizedBox(height: 4),
           const Text(
-            'Leads must have every detail you select. Leave all unchecked to include leads with missing details.',
+            'Select the details each lead must have. Unselected details must be missing.',
             style: findSecondaryStyle,
           ),
           const SizedBox(height: 8),
@@ -527,6 +528,7 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
                   checkmarkColor: UiTokens.accent,
                   selectedColor: UiTokens.selectedSurface,
                   backgroundColor: UiTokens.background,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                   materialTapTargetSize: MaterialTapTargetSize.padded,
                   onSelected: _submitting ? null : (selected) => setup.setRequiredField(field.key, selected),
                 ),

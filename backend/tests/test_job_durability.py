@@ -351,13 +351,16 @@ def _results(conn, job_id):
     return cur.fetchall()
 
 
-@pytest.mark.parametrize(("required_fields", "expected", "expected_visits"), [
-    ([], ["No phone", "Phone only"], 2),
-    (["phone"], ["Phone only", "No address"], 3),
-    (["email", "phone", "website", "address"], ["Complete one", "Complete two"], 6),
+@pytest.mark.parametrize(("exact", "required_fields", "expected", "expected_visits"), [
+    (False, [], ["No phone", "Phone only"], 2),
+    (False, ["phone"], ["Phone only", "No address"], 3),
+    (False, ["email", "phone", "website", "address"], ["Complete one", "Complete two"], 6),
+    (True, ["email", "phone", "address"], ["Direct email"], 6),
+    (True, ["phone"], ["Phone only"], 6),
+    (True, [], ["No details"], 6),
 ])
 def test_search_required_fields_filter_before_result_cap(
-    db_connection, monkeypatch, required_fields, expected, expected_visits,
+    db_connection, monkeypatch, exact, required_fields, expected, expected_visits,
 ):
     import job_service
     import main
@@ -372,6 +375,12 @@ def test_search_required_fields_filter_before_result_cap(
         "Complete two": ("123", "https://example.com", "11 Main Street"),
         "Complete three": ("123", "https://example.com", "12 Main Street"),
     }
+    if exact:
+        fields = {
+            "Direct email": ("123", "", "5 Main Street"),
+            "No details": ("", "", ""),
+            **fields,
+        }
     visits = []
 
     class Element:
@@ -402,6 +411,8 @@ def test_search_required_fields_filter_before_result_cap(
         async def query_selector(self, selector):
             if selector == 'div[role="feed"]':
                 return None
+            if selector == '[role="main"] a[href^="mailto:"]':
+                return Element("mailto:contact@example.com") if self.name == "Direct email" else None
             phone, website, address = fields[self.name]
             return Element({
                 "h1": self.name,
@@ -428,6 +439,14 @@ def test_search_required_fields_filter_before_result_cap(
     assert _ledger(db_connection, uid) == []
     if required_fields:
         payload["required_fields"] = required_fields
+    if exact:
+        payload["exact_lead_details"] = True
+
+    quote = client.post("/api/credits/estimate", json={**payload, "num_cities": 1})
+    assert quote.status_code == 200, quote.text
+    rate = 3 if len(required_fields) == 4 else 2 if "email" in required_fields else 1
+    assert quote.json()["exact_lead_details"] is exact
+    assert quote.json()["per_result"] == rate
 
     created = client.post("/api/jobs", json=payload)
     assert created.status_code == 200, created.text
@@ -440,10 +459,13 @@ def test_search_required_fields_filter_before_result_cap(
     detail = detail_response.json()
     assert detail["status"] == "completed"
     assert detail["required_fields"] == sorted(required_fields)
+    assert detail["exact_lead_details"] is exact
     assert [lead["business_name"] for lead in detail["results"]] == expected
-    assert detail["credit_charged"] == (21 if len(required_fields) == 4 else _cost(1, 2))
+    assert detail["credit_charged"] == _cost(1, 2) + 2 * (rate - 1)
+    assert detail["credit_refunded"] == (2 - len(expected)) * rate
     listing = client.get("/api/jobs").json()["jobs"][0]
     assert listing["required_fields"] == sorted(required_fields)
+    assert listing["exact_lead_details"] is exact
     assert len(visits) == expected_visits
 
 

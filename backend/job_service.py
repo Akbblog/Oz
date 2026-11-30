@@ -189,6 +189,7 @@ def dedupe_key_for(result: Dict[str, Any]) -> str:
 # --------------------------------------------------------------------------- #
 
 RequiredField = Literal["email", "phone", "website", "address"]
+LEAD_DETAIL_FIELDS: Tuple[RequiredField, ...] = ("email", "phone", "website", "address")
 
 
 def search_billing_config(
@@ -197,7 +198,7 @@ def search_billing_config(
     """Resolve the rate from the requested details before quoting or charging."""
     cfg = cfg or get_credit_config()
     fields = set(required_fields)
-    if fields == {"email", "phone", "website", "address"}:
+    if fields == set(LEAD_DETAIL_FIELDS):
         surcharge = 2
     else:
         surcharge = int("email" in fields)
@@ -316,8 +317,15 @@ def parse_required_fields(raw: Optional[str]) -> List[RequiredField]:
     return json.loads(raw) if raw else []
 
 
-def matches_required_fields(result: Dict[str, Any], required_fields: Iterable[RequiredField]) -> bool:
-    return all(str(result.get(field) or "").strip() for field in required_fields)
+def matches_required_fields(
+    result: Dict[str, Any],
+    required_fields: Iterable[RequiredField],
+    missing_fields: Iterable[RequiredField] = (),
+) -> bool:
+    return (
+        all(str(result.get(field) or "").strip() for field in required_fields)
+        and not any(str(result.get(field) or "").strip() for field in missing_fields)
+    )
 
 
 def create_job_atomic(
@@ -328,6 +336,7 @@ def create_job_atomic(
     max_results_per_city: int,
     idempotency_key: Optional[str],
     required_fields: Iterable[RequiredField] = (),
+    exact_lead_details: bool = False,
     cfg: Optional[dict] = None,
 ) -> Dict[str, Any]:
     """Charge credits and create the job in one transaction.
@@ -422,13 +431,13 @@ def create_job_atomic(
                 INSERT INTO jobs (job_id, user_id, category, cities_data, max_results_per_city, status,
                                   total_cities, credit_estimate, credit_charged, created_at,
                                   idempotency_key, completed_cities, failed_cities, attempts, credit_refunded,
-                                  billing_snapshot, required_fields)
-                VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, 0, 0, 0, 0, ?, ?)
+                                  billing_snapshot, required_fields, exact_lead_details)
+                VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, 0, 0, 0, 0, ?, ?, ?)
                 """,
                 (
                     job_id, user_id, category, json.dumps(cities), max_results_per_city,
                     len(cities), cost, cost, now_s, idempotency_key, billing_snapshot,
-                    json.dumps(fields),
+                    json.dumps(fields), int(exact_lead_details),
                 ),
             )
         except Exception as exc:
@@ -765,7 +774,7 @@ def parse_cities(raw: Any) -> List[str]:
 _JOB_COLUMNS = (
     "job_id, user_id, category, cities_data, max_results_per_city, status, progress, total_cities, "
     "current_city, error, created_at, completed_at, credit_charged, credit_refunded, completed_cities, "
-    "failed_cities, attempts, heartbeat_at, settled_at, worker_id, required_fields"
+    "failed_cities, attempts, heartbeat_at, settled_at, worker_id, required_fields, exact_lead_details"
 )
 
 RESULT_COLUMNS = "business_name, phone, website, email, address, category, city, state, google_maps_url"
@@ -984,6 +993,7 @@ def job_payload(
         **derive_job_location(cities),
         "max_results_per_city": job.get("max_results_per_city"),
         "required_fields": parse_required_fields(job.get("required_fields")),
+        "exact_lead_details": bool(job.get("exact_lead_details")),
         "progress": progress,
         "total_cities": total,
         "completed_cities": completed,

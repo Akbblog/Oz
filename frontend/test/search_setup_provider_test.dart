@@ -20,7 +20,10 @@ void main() {
 
   test('required fields survive draft restoration and run again', () async {
     final setup = await _loaded();
-    setup.setRequiredField('phone', true);
+    expect(setup.requiredFields, ['email', 'phone', 'website', 'address']);
+    for (final field in ['email', 'website', 'address']) {
+      setup.setRequiredField(field, false);
+    }
     await setup.persist();
     final restored = await _loaded();
     expect(restored.requiredFields, ['phone']);
@@ -29,6 +32,8 @@ void main() {
     });
     expect(restored.requiredFields, ['email', 'website']);
     restored.loadFromJob({'category': 'older search'});
+    expect(restored.requiredFields, ['email', 'phone', 'website', 'address']);
+    restored.loadFromJob({'exact_lead_details': true, 'required_fields': []});
     expect(restored.requiredFields, isEmpty);
     setup.dispose();
     restored.dispose();

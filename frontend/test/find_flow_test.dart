@@ -81,12 +81,13 @@ class _Api extends ApiService {
     required int numCities,
     int maxResultsPerCity = 10,
     List<String> requiredFields = const [],
+    bool exactLeadDetails = false,
   }) async {
     estimateCalls.add([numCities, maxResultsPerCity]);
     estimateFields.add(requiredFields);
     final rate = requiredFields.length == 4 ? 3 : (requiredFields.contains('email') ? 2 : 1);
     final cost = 10 + numCities * 5 + numCities * maxResultsPerCity * rate;
-    return {'estimated_cost': cost, 'per_result': rate, if (balance != null) 'current_balance': balance};
+    return {'estimated_cost': cost, 'per_result': rate, 'exact_lead_details': exactLeadDetails, if (balance != null) 'current_balance': balance};
   }
 
   @override
@@ -106,6 +107,7 @@ class _Scraper extends ScraperProvider {
     required List<String> citiesData,
     int maxResultsPerCity = 10,
     List<String> requiredFields = const [],
+    bool exactLeadDetails = false,
   }) async {
     calls++;
     await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -117,6 +119,7 @@ class _Scraper extends ScraperProvider {
         createdAt: DateTime.now(),
         totalCities: citiesData.length,
         requiredFields: requiredFields,
+        exactLeadDetails: exactLeadDetails,
       );
     }
     return result;
@@ -129,8 +132,13 @@ class _Scraper extends ScraperProvider {
 }
 
 class _Harness {
-  _Harness({this.signedIn = true}) : api = _Api() {
+  _Harness({this.signedIn = true, bool useDefaultDetails = false}) : api = _Api() {
     setup = SearchSetupProvider(autoLoad: false);
+    if (!useDefaultDetails) {
+      for (final field in setup.requiredFields) {
+        setup.setRequiredField(field, false);
+      }
+    }
     scraper = _Scraper(api);
   }
 
@@ -576,9 +584,9 @@ void main() {
   });
 
   group('Details step', () {
-    testWidgets('required details can be combined and submitted from a narrow screen', (tester) async {
+    testWidgets('deselecting website submits an exact search from a narrow screen', (tester) async {
       _size(tester, const Size(390, 844));
-      final h = _Harness();
+      final h = _Harness(useDefaultDetails: true);
       CreditProvider.instance
         ..setConfig(_config)
         ..setBalance(500);
@@ -588,22 +596,17 @@ void main() {
       await tester.pumpWidget(h.app('/find/details'));
       await _settle(tester);
 
-      expect(h.setup.requiredFields, isEmpty);
-      for (final label in ['Phone number', 'Email', 'Business address']) {
-        final chip = find.widgetWithText(FilterChip, label);
-        await tester.ensureVisible(chip);
-        await tester.tap(chip);
-        await tester.pump();
-        expect(tester.widget<FilterChip>(chip).selected, isTrue);
-      }
-      final email = find.widgetWithText(FilterChip, 'Email');
-      await tester.ensureVisible(email);
-      await tester.tap(email);
+      expect(h.setup.requiredFields, ['email', 'phone', 'website', 'address']);
+      final website = find.widgetWithText(FilterChip, 'Website');
+      await tester.ensureVisible(website);
+      await tester.tap(website);
       await _settle(tester);
+      expect(tester.widget<FilterChip>(website).selected, isFalse);
       final start = _buttonWithText('Start search');
       await tester.tap(start);
       await _settle(tester);
-      expect(h.scraper.currentJob?.requiredFields, ['phone', 'address']);
+      expect(h.scraper.currentJob?.requiredFields, ['email', 'phone', 'address']);
+      expect(h.scraper.currentJob?.exactLeadDetails, isTrue);
       expect(h.pushed.last, '/searches/j1');
       expect(tester.takeException(), isNull);
     });
@@ -796,7 +799,7 @@ void main() {
       SharedPreferences.setMockInitialValues({
         SearchSetupProvider.searchDraftKey: '{"category":"x","cities_text":"Laval, Quebec","max_results":500}',
       });
-      final h = _Harness();
+      final h = _Harness(useDefaultDetails: true);
       await tester.pumpWidget(h.app('/find/details'));
       await _settle(tester);
       expect(h.setup.maxResultsPerCity, 100);

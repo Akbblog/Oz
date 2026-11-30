@@ -380,13 +380,14 @@ class CostEstimator with ChangeNotifier {
     try {
       final data = await api.estimateJobCost(
         numCities: numCities, maxResultsPerCity: maxResults, requiredFields: fields,
+        exactLeadDetails: true,
       );
       if (seq != _seq || _disposed) return;
       final v = data['estimated_cost'];
       _estimate = v is num ? v.toInt() : int.tryParse('${v ?? ''}');
       final rate = data['per_result'];
       _perResult = rate is num && rate > 0 ? rate.toInt() : null;
-      if (fields.isNotEmpty && _perResult == null) _estimate = null;
+      if (data['exact_lead_details'] != true || _perResult == null) _estimate = null;
       final b = data['current_balance'];
       _currentBalance = b is num ? b.toInt() : null;
       _error = _estimate == null ? StateError('No estimate') : null;

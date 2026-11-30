@@ -297,6 +297,7 @@ class ApiService {
     required List<String> citiesData,
     int maxResultsPerCity = 10,
     List<String> requiredFields = const [],
+    bool exactLeadDetails = false,
     String? idempotencyKey,
   }) async {
     try {
@@ -311,6 +312,7 @@ class ApiService {
               'cities_data': citiesData,
               'max_results_per_city': maxResultsPerCity,
               if (requiredFields.isNotEmpty) 'required_fields': requiredFields,
+              if (exactLeadDetails) 'exact_lead_details': true,
             }),
           )
           .timeout(timeout);
@@ -756,6 +758,7 @@ class ApiService {
     required int numCities,
     int maxResultsPerCity = 10,
     List<String> requiredFields = const [],
+    bool exactLeadDetails = false,
   }) async {
     final headers = await _getHeaders();
     final response = await http.post(
@@ -765,6 +768,7 @@ class ApiService {
         'num_cities': numCities,
         'max_results_per_city': maxResultsPerCity,
         if (requiredFields.isNotEmpty) 'required_fields': requiredFields,
+        if (exactLeadDetails) 'exact_lead_details': true,
       }),
     );
 
