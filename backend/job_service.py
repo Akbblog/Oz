@@ -31,7 +31,7 @@ import os
 import re
 import uuid
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Literal, Optional, Tuple
 from urllib.parse import unquote, urlparse
 
 from database import _get_db_type, get_db, get_credit_config
@@ -188,6 +188,22 @@ def dedupe_key_for(result: Dict[str, Any]) -> str:
 # Credit cost / refund policy
 # --------------------------------------------------------------------------- #
 
+RequiredField = Literal["email", "phone", "website", "address"]
+
+
+def search_billing_config(
+    required_fields: Iterable[RequiredField], cfg: Optional[dict] = None,
+) -> dict:
+    """Resolve the rate from the requested details before quoting or charging."""
+    cfg = cfg or get_credit_config()
+    fields = set(required_fields)
+    if fields == {"email", "phone", "website", "address"}:
+        surcharge = 2
+    else:
+        surcharge = int("email" in fields)
+    return {**cfg, "per_result": cfg["per_result"] + surcharge}
+
+
 def estimate_cost(num_cities: int, max_results_per_city: int, cfg: Optional[dict] = None) -> int:
     cfg = cfg or get_credit_config()
     num_cities = max(0, int(num_cities))
@@ -296,6 +312,14 @@ def _find_job_by_key(cursor, user_id: int, key: str) -> Optional[str]:
     return row[0] if row else None
 
 
+def parse_required_fields(raw: Optional[str]) -> List[RequiredField]:
+    return json.loads(raw) if raw else []
+
+
+def matches_required_fields(result: Dict[str, Any], required_fields: Iterable[RequiredField]) -> bool:
+    return all(str(result.get(field) or "").strip() for field in required_fields)
+
+
 def create_job_atomic(
     *,
     user_id: int,
@@ -303,6 +327,7 @@ def create_job_atomic(
     cities: List[str],
     max_results_per_city: int,
     idempotency_key: Optional[str],
+    required_fields: Iterable[RequiredField] = (),
     cfg: Optional[dict] = None,
 ) -> Dict[str, Any]:
     """Charge credits and create the job in one transaction.
@@ -310,7 +335,8 @@ def create_job_atomic(
     Returns ``{"job_id", "replayed", "credit_cost", "balance_after"}``.
     Raises ``JobCreateError`` with an HTTP status for user-facing failures.
     """
-    cfg = cfg or get_credit_config()
+    fields = sorted(set(required_fields))
+    cfg = search_billing_config(fields, cfg)
     cost = estimate_cost(len(cities), max_results_per_city, cfg)
     now = now_local()
     now_s = now.isoformat()
@@ -387,20 +413,22 @@ def create_job_atomic(
         new_balance = balance - cost
 
         job_id = str(uuid.uuid4())
-        billing_snapshot = json.dumps({key: int(cfg[key]) for key in
-                                       ("base", "per_city", "per_result", "min_job")})
+        billing = {key: int(cfg[key]) for key in ("base", "per_city", "per_result", "min_job")}
+        billing["refund_policy"] = refund_policy()
+        billing_snapshot = json.dumps(billing)
         try:
             cursor.execute(
                 """
                 INSERT INTO jobs (job_id, user_id, category, cities_data, max_results_per_city, status,
                                   total_cities, credit_estimate, credit_charged, created_at,
                                   idempotency_key, completed_cities, failed_cities, attempts, credit_refunded,
-                                  billing_snapshot)
-                VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, 0, 0, 0, 0, ?)
+                                  billing_snapshot, required_fields)
+                VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, 0, 0, 0, 0, ?, ?)
                 """,
                 (
                     job_id, user_id, category, json.dumps(cities), max_results_per_city,
                     len(cities), cost, cost, now_s, idempotency_key, billing_snapshot,
+                    json.dumps(fields),
                 ),
             )
         except Exception as exc:
@@ -467,12 +495,16 @@ def settle_job_credits(job_id: str) -> int:
         cursor.execute("SELECT COUNT(*) FROM results WHERE job_id = ?", (job_id,))
         leads = int((cursor.fetchone() or [0])[0] or 0)
         attempted = int(completed or 0)
+        saved_policy = None
         try:
             saved_cfg = json.loads(billing_snapshot) if billing_snapshot else None
             if saved_cfg is not None:
+                policy = saved_cfg.get("refund_policy")
                 saved_cfg = {key: int(saved_cfg[key]) for key in
                              ("base", "per_city", "per_result", "min_job")}
-        except (TypeError, ValueError, KeyError):
+                if policy in REFUND_POLICIES:
+                    saved_policy = policy
+        except (AttributeError, TypeError, ValueError, KeyError):
             logger.warning("Job %s has an invalid billing snapshot; using current prices", job_id)
             saved_cfg = None
         refund = compute_refund(
@@ -483,6 +515,7 @@ def settle_job_credits(job_id: str) -> int:
             leads_delivered=leads,
             max_results_per_city=int(max_results or 0),
             cfg=saved_cfg,
+            policy=saved_policy,
         )
         now_s = now_iso()
         cursor.execute(
@@ -732,7 +765,7 @@ def parse_cities(raw: Any) -> List[str]:
 _JOB_COLUMNS = (
     "job_id, user_id, category, cities_data, max_results_per_city, status, progress, total_cities, "
     "current_city, error, created_at, completed_at, credit_charged, credit_refunded, completed_cities, "
-    "failed_cities, attempts, heartbeat_at, settled_at, worker_id"
+    "failed_cities, attempts, heartbeat_at, settled_at, worker_id, required_fields"
 )
 
 RESULT_COLUMNS = "business_name, phone, website, email, address, category, city, state, google_maps_url"
@@ -950,6 +983,7 @@ def job_payload(
         # Derived at read time from the stored city strings; never written back.
         **derive_job_location(cities),
         "max_results_per_city": job.get("max_results_per_city"),
+        "required_fields": parse_required_fields(job.get("required_fields")),
         "progress": progress,
         "total_cities": total,
         "completed_cities": completed,

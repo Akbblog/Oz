@@ -296,6 +296,7 @@ class ApiService {
     required String category,
     required List<String> citiesData,
     int maxResultsPerCity = 10,
+    List<String> requiredFields = const [],
     String? idempotencyKey,
   }) async {
     try {
@@ -309,6 +310,7 @@ class ApiService {
               'category': category,
               'cities_data': citiesData,
               'max_results_per_city': maxResultsPerCity,
+              if (requiredFields.isNotEmpty) 'required_fields': requiredFields,
             }),
           )
           .timeout(timeout);
@@ -753,6 +755,7 @@ class ApiService {
   Future<Map<String, dynamic>> estimateJobCost({
     required int numCities,
     int maxResultsPerCity = 10,
+    List<String> requiredFields = const [],
   }) async {
     final headers = await _getHeaders();
     final response = await http.post(
@@ -761,6 +764,7 @@ class ApiService {
       body: jsonEncode({
         'num_cities': numCities,
         'max_results_per_city': maxResultsPerCity,
+        if (requiredFields.isNotEmpty) 'required_fields': requiredFields,
       }),
     );
 

@@ -133,6 +133,7 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
       _estimator.request(
         numCities: k > FindDetailsStep.maxCities ? 0 : k,
         maxResults: _setup.maxResultsPerCity,
+        requiredFields: _setup.requiredFields,
       );
     }
   }
@@ -196,6 +197,7 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
         category: _setup.category.trim(),
         citiesData: _setup.allCities,
         maxResultsPerCity: _setup.maxResultsPerCity,
+        requiredFields: _setup.requiredFields,
       );
     } catch (_) {
       ok = false;
@@ -499,13 +501,37 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
           const SizedBox(height: 8),
           Text(
             'Google Maps often has fewer businesses than this in small towns.'
-            '${policy == 'delivered' ? ' You only pay for leads delivered.' : ''}',
+            '${policy == 'delivered' ? ' Credits for unused lead slots are returned.' : ''}',
             style: findSecondaryStyle,
           ),
           if (setup.maxResultsWasCapped) ...[
             const SizedBox(height: 4),
             const Text('Maximum is 100 leads per city.', style: TextStyle(color: UiTokens.partialFg, fontSize: 13)),
           ],
+          const SizedBox(height: 20),
+          _label('Required lead details'),
+          const SizedBox(height: 4),
+          const Text(
+            'Leads must have every detail you select. Leave all unchecked to include leads with missing details.',
+            style: findSecondaryStyle,
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final field in SearchSetupProvider.requiredFieldLabels.entries)
+                FilterChip(
+                  label: Text(field.value),
+                  selected: setup.requiredFields.contains(field.key),
+                  checkmarkColor: UiTokens.accent,
+                  selectedColor: UiTokens.selectedSurface,
+                  backgroundColor: UiTokens.background,
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  onSelected: _submitting ? null : (selected) => setup.setRequiredField(field.key, selected),
+                ),
+            ],
+          ),
           const SizedBox(height: 20),
           _label(setup.cityCount == 0 ? 'Cities' : 'Cities (${formatCount(setup.cityCount)})'),
           if (_placeLine(setup) case final place?) ...[place, const SizedBox(height: 8)],
@@ -704,7 +730,8 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
       final config = credit.config;
       final base = _configInt(config, 'base');
       final perCity = _configInt(config, 'per_city');
-      final perResult = _configInt(config, 'per_result');
+      final perResult = _estimator.perResult ??
+          (setup.requiredFields.isEmpty ? _configInt(config, 'per_result') : null);
       if (base != null && perCity != null && perResult != null && k > 0) {
         children
           ..add(_costRow('Job fee', formatCount(base)))

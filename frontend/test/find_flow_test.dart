@@ -43,6 +43,7 @@ class _Api extends ApiService {
   List<Map<String, dynamic>> jobs = [];
   int? balance;
   final List<List<int>> estimateCalls = [];
+  final List<List<String>> estimateFields = [];
 
   @override
   Future<bool> healthCheck() async => true;
@@ -76,10 +77,16 @@ class _Api extends ApiService {
       {'jobs': jobs, 'total': jobs.length, 'counts': <String, int>{}, 'paginated': true};
 
   @override
-  Future<Map<String, dynamic>> estimateJobCost({required int numCities, int maxResultsPerCity = 10}) async {
+  Future<Map<String, dynamic>> estimateJobCost({
+    required int numCities,
+    int maxResultsPerCity = 10,
+    List<String> requiredFields = const [],
+  }) async {
     estimateCalls.add([numCities, maxResultsPerCity]);
-    final cost = 10 + numCities * 5 + numCities * maxResultsPerCity;
-    return {'estimated_cost': cost, if (balance != null) 'current_balance': balance};
+    estimateFields.add(requiredFields);
+    final rate = requiredFields.length == 4 ? 3 : (requiredFields.contains('email') ? 2 : 1);
+    final cost = 10 + numCities * 5 + numCities * maxResultsPerCity * rate;
+    return {'estimated_cost': cost, 'per_result': rate, if (balance != null) 'current_balance': balance};
   }
 
   @override
@@ -98,6 +105,7 @@ class _Scraper extends ScraperProvider {
     required String category,
     required List<String> citiesData,
     int maxResultsPerCity = 10,
+    List<String> requiredFields = const [],
   }) async {
     calls++;
     await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -108,6 +116,7 @@ class _Scraper extends ScraperProvider {
         cities: citiesData,
         createdAt: DateTime.now(),
         totalCities: citiesData.length,
+        requiredFields: requiredFields,
       );
     }
     return result;
@@ -567,6 +576,38 @@ void main() {
   });
 
   group('Details step', () {
+    testWidgets('required details can be combined and submitted from a narrow screen', (tester) async {
+      _size(tester, const Size(390, 844));
+      final h = _Harness();
+      CreditProvider.instance
+        ..setConfig(_config)
+        ..setBalance(500);
+      h.setup
+        ..setCategory('plumbers')
+        ..addCities(['Montreal, Quebec']);
+      await tester.pumpWidget(h.app('/find/details'));
+      await _settle(tester);
+
+      expect(h.setup.requiredFields, isEmpty);
+      for (final label in ['Phone number', 'Email', 'Business address']) {
+        final chip = find.widgetWithText(FilterChip, label);
+        await tester.ensureVisible(chip);
+        await tester.tap(chip);
+        await tester.pump();
+        expect(tester.widget<FilterChip>(chip).selected, isTrue);
+      }
+      final email = find.widgetWithText(FilterChip, 'Email');
+      await tester.ensureVisible(email);
+      await tester.tap(email);
+      await _settle(tester);
+      final start = _buttonWithText('Start search');
+      await tester.tap(start);
+      await _settle(tester);
+      expect(h.scraper.currentJob?.requiredFields, ['phone', 'address']);
+      expect(h.pushed.last, '/searches/j1');
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('Start is disabled with a visible reason', (tester) async {
       _size(tester, const Size(1440, 900));
       final h = _Harness();
@@ -611,7 +652,7 @@ void main() {
       expect(find.text('4,032'), findsOneWidget);
       expect(find.text(CreditProvider.refundPolicySentenceFor('delivered')!), findsOneWidget);
       expect(
-        find.text('Google Maps often has fewer businesses than this in small towns. You only pay for leads delivered.'),
+        find.text('Google Maps often has fewer businesses than this in small towns. Credits for unused lead slots are returned.'),
         findsOneWidget,
       );
       final button = tester.widget<FilledButton>(_buttonWithText('Start search · 70 credits'));
@@ -622,6 +663,33 @@ void main() {
       await _settle(tester);
       expect(h.api.estimateCalls.last, [4, 20]);
       expect(find.text('Start search · 110 credits'), findsOneWidget);
+    });
+
+    testWidgets('changing required details refreshes the price and rate', (tester) async {
+      _size(tester, const Size(1440, 900));
+      final h = _Harness();
+      CreditProvider.instance
+        ..setConfig(_config)
+        ..setBalance(500);
+      h.setup
+        ..setCategory('plumbers')
+        ..addCities(['Montreal, Quebec']);
+      await tester.pumpWidget(h.app('/find/details'));
+      await _settle(tester);
+      expect(find.text('Start search · 25 credits'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilterChip, 'Email'));
+      await tester.pump();
+      expect(find.text('Start search · 25 credits'), findsNothing);
+      await _settle(tester);
+      expect(h.api.estimateFields.last, ['email']);
+      expect(find.text('Up to 10 leads × 2'), findsOneWidget);
+      expect(find.text('Start search · 35 credits'), findsOneWidget);
+      for (final field in ['phone', 'website', 'address']) {
+        h.setup.setRequiredField(field, true);
+      }
+      await _settle(tester);
+      expect(find.text('Up to 10 leads × 3'), findsOneWidget);
+      expect(find.text('Start search · 45 credits'), findsOneWidget);
     });
 
     testWidgets('policy "none": no delivered-only wording, its own sentence', (tester) async {

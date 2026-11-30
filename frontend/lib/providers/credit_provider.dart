@@ -93,8 +93,9 @@ class CreditProvider with ChangeNotifier {
   static String? refundPolicySentenceFor(String? policy) {
     switch (policy) {
       case 'delivered':
-        return 'You pay for what we deliver. Unused credits are returned when '
-            'the search ends. If it finds no leads, everything is returned.';
+        return 'Credits for unused lead slots are returned when the search ends. '
+            'Job and searched-city fees still apply to a completed search with no leads. '
+            'Failed searches that deliver no leads get a full refund.';
       case 'unattempted':
         return "If the search stops early, credits for cities that weren't "
             'searched are returned. If it fails without finding leads, '

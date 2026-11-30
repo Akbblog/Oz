@@ -24,6 +24,7 @@ class FakeApi extends ApiService {
     required String category,
     required List<String> citiesData,
     int maxResultsPerCity = 10,
+    List<String> requiredFields = const [],
     String? idempotencyKey,
   }) async {
     createKeys.add(idempotencyKey);

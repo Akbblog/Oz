@@ -51,6 +51,7 @@ if sys.platform == 'win32':
     asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
 
 from database import init_database, get_db, get_credit_config, CREDITS_STARTING
+from job_service import RequiredField
 from auth import (
     verify_password, get_password_hash,
     create_access_token, decode_access_token
@@ -629,6 +630,7 @@ class ScrapingRequest(BaseModel):
     category: str = Field(min_length=1, max_length=120)
     cities_data: List[str] = Field(min_length=1, max_length=500)
     max_results_per_city: int = Field(default=10, ge=1, le=100)
+    required_fields: List[RequiredField] = Field(default_factory=list, max_length=4)
     idempotency_key: Optional[str] = Field(default=None, max_length=64)
 
 class ScrapingJob(BaseModel):
@@ -2609,6 +2611,7 @@ async def update_setting(
 class CreditEstimateRequest(BaseModel):
     num_cities: int = Field(ge=1, le=500)
     max_results_per_city: int = Field(default=10, ge=1, le=100)
+    required_fields: List[RequiredField] = Field(default_factory=list, max_length=4)
 
 
 class CreditRequestModel(BaseModel):
@@ -2665,11 +2668,15 @@ async def get_credit_balance(current_user: dict = Depends(get_current_user)):
 @app.post("/api/credits/estimate")
 async def estimate_job_cost(request: CreditEstimateRequest, current_user: dict = Depends(get_current_user)):
     """Estimate credit cost for a job before submission"""
-    cost = estimate_credit_cost(request.num_cities, request.max_results_per_city)
+    from job_service import estimate_cost, search_billing_config
+
+    cfg = search_billing_config(request.required_fields)
+    cost = estimate_cost(request.num_cities, request.max_results_per_city, cfg)
     balance = get_user_credit_balance(current_user["id"])
 
     return {
         "estimated_cost": cost,
+        "per_result": cfg["per_result"],
         "current_balance": balance,
         "sufficient_credits": balance >= cost,
         "balance_after": balance - cost if balance >= cost else 0
@@ -3315,6 +3322,7 @@ class GoogleBusinessScraper:
         on_result=None,
         should_stop=None,
         exclude_keys=None,
+        required_fields: Tuple[RequiredField, ...] = (),
     ) -> List[Dict]:
         """Scrape businesses for a specific location using Playwright.
 
@@ -3326,8 +3334,12 @@ class GoogleBusinessScraper:
         exclude_keys: set of job_service.dedupe_key_for() values already saved
             for this job; those listings are skipped without visiting them.
         """
-        from job_service import dedupe_key_for
+        from job_service import dedupe_key_for, matches_required_fields
         exclude_keys = exclude_keys if exclude_keys is not None else set()
+        # Required fields can reduce the yield. Look beyond the requested
+        # count, while keeping the existing per-city time limit and a bounded pool.
+        candidate_limit = max_results * 3 if required_fields else max_results
+        listing_requirements = tuple(field for field in required_fields if field != "email")
         if not self.page:
             await self.init_browser()
 
@@ -3375,17 +3387,21 @@ class GoogleBusinessScraper:
             # Get unique business URLs (avoid duplicates)
             business_urls = []
             seen_urls = set()
+            candidate_keys = set()
             skipped_known = 0
             for link in business_links:
                 try:
                     href = await link.get_attribute('href')
                     if href and href not in seen_urls and '/maps/place/' in href:
                         seen_urls.add(href)
-                        if dedupe_key_for({"google_maps_url": href}) in exclude_keys:
+                        key = dedupe_key_for({"google_maps_url": href})
+                        if key in exclude_keys or key in candidate_keys:
                             skipped_known += 1
                             continue
+                        if required_fields:
+                            candidate_keys.add(key)
                         business_urls.append(href)
-                        if len(business_urls) >= max_results:
+                        if len(business_urls) >= candidate_limit:
                             break
                 except Exception as e:
                     logger.debug(f"Error getting link href: {e}")
@@ -3453,6 +3469,10 @@ class GoogleBusinessScraper:
                     except Exception:
                         pass
 
+                    listing = {"phone": phone, "website": website, "address": address}
+                    if not matches_required_fields(listing, listing_requirements):
+                        continue
+
                     # Extract contact details by visiting business website (best effort).
                     # Run this last because it navigates away from Google Maps detail page.
                     contact_details = self._empty_contact_details()
@@ -3471,10 +3491,14 @@ class GoogleBusinessScraper:
                         'google_maps_url': url
                     }
 
+                    if not matches_required_fields(business_data, required_fields):
+                        continue
                     results.append(business_data)
                     logger.info(f"Scraped: {business_name}")
                     if on_result is not None:
                         await on_result(idx, len(business_urls), business_data)
+                    if len(results) >= max_results:
+                        break
 
                 except PlaywrightTimeout:
                     logger.warning(f"Timeout loading business page: {url}")
@@ -3572,6 +3596,9 @@ async def run_job_by_id(job_id: str, worker_id: str) -> None:
         cur.execute("SELECT COUNT(*) FROM results WHERE job_id = ?", (job_id,))
         job["_result_count"] = int((cur.fetchone() or [0])[0] or 0)
         job["_keys"] = keys
+        job["_required_fields"] = tuple(job_service.parse_required_fields(job.get("required_fields")))
+        if job["_required_fields"]:
+            job["_lead_counts"] = job_service.lead_counts_by_city(cur, [job_id]).get(job_id, {})
         return job
 
     try:
@@ -3589,6 +3616,7 @@ async def run_job_by_id(job_id: str, worker_id: str) -> None:
     cities = job_service.parse_cities(job.get("cities_data"))
     total = len(cities)
     max_results = int(job.get("max_results_per_city") or 10)
+    required_fields = job["_required_fields"]
     start_index = min(int(job.get("completed_cities") or 0), total)
     seen_keys = job["_keys"]
     result_count = job["_result_count"]
@@ -3685,9 +3713,18 @@ async def run_job_by_id(job_id: str, worker_id: str) -> None:
 
             city_new = 0
             city_dupes = 0
+            city_limit = max_results
+            if required_fields:
+                city_key = job_service.city_key_from_entry(city_state)
+                already_saved = job["_lead_counts"].get(city_key, 0)
+                city_limit = max(0, max_results - already_saved)
 
             async def _on_result(b_idx, b_total, data, i=idx, c=city, s=state):
                 nonlocal city_new, city_dupes, result_count, stop_reason
+                if required_fields and (
+                    city_new >= city_limit or not job_service.matches_required_fields(data, required_fields)
+                ):
+                    return
                 key = job_service.dedupe_key_for(data)
                 if key in seen_keys:
                     city_dupes += 1
@@ -3735,13 +3772,16 @@ async def run_job_by_id(job_id: str, worker_id: str) -> None:
 
             timed_out = False
             try:
-                await asyncio.wait_for(
-                    scraper.scrape_location(
-                        category, city, state, max_results,
-                        on_result=_on_result, should_stop=_should_stop, exclude_keys=seen_keys,
-                    ),
-                    timeout=_PER_CITY_TIMEOUT,
-                )
+                if city_limit:
+                    filter_options = {"required_fields": required_fields} if required_fields else {}
+                    await asyncio.wait_for(
+                        scraper.scrape_location(
+                            category, city, state, city_limit,
+                            on_result=_on_result, should_stop=_should_stop, exclude_keys=seen_keys,
+                            **filter_options,
+                        ),
+                        timeout=_PER_CITY_TIMEOUT,
+                    )
             except asyncio.TimeoutError:
                 timed_out = True
                 logger.error(f"City scraping timed out after {int(_PER_CITY_TIMEOUT)}s for {city}, {state}")
@@ -3771,6 +3811,8 @@ async def run_job_by_id(job_id: str, worker_id: str) -> None:
                 failed_cities = fails
 
             await _db(_post_city)
+            if required_fields:
+                job["_lead_counts"][city_key] = already_saved + city_new
             logger.info(f"Job {job_id}: {city}, {state} done ({city_new} new, {city_dupes} duplicates)")
             await asyncio.sleep(1)
 
@@ -3908,6 +3950,7 @@ async def create_scraping_job(
             cities=cities,
             max_results_per_city=job_request.max_results_per_city,
             idempotency_key=key,
+            required_fields=job_request.required_fields,
         )
     except job_service.JobCreateError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.detail)
@@ -4258,7 +4301,7 @@ async def get_user_jobs(
                    j.created_at, j.completed_at, j.cities_data,
                    (SELECT COUNT(*) FROM results r WHERE r.job_id = j.job_id) AS result_count,
                    j.completed_cities, j.credit_refunded, j.error, j.current_city,
-                   j.max_results_per_city, j.failed_cities, j.settled_at
+                   j.max_results_per_city, j.failed_cities, j.settled_at, j.required_fields
             FROM jobs j WHERE {where} ORDER BY {_JOB_LIST_SORTS[sort_key]}{page_sql}
         """, tuple(params))
 
@@ -4325,6 +4368,7 @@ async def get_user_jobs(
             "max_results_per_city": int(row[15]) if row[15] is not None else None,
             "failed_cities": int(row[16] or 0),
             "settled": bool(row[17]),
+            "required_fields": job_service.parse_required_fields(row[18]),
             "settled_at": _api_ts(row[17]),
             "city_summary": outcomes["city_summary"],
             **_derive_job_location(cities),

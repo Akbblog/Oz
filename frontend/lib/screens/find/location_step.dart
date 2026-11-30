@@ -131,7 +131,11 @@ class _FindLocationStepState extends State<FindLocationStep> {
   void _onInputsChanged() {
     if (!mounted) return;
     if (!_auth.isAuthenticated) return;
-    _estimator.request(numCities: _setup.cityCount, maxResults: _setup.maxResultsPerCity);
+    _estimator.request(
+      numCities: _setup.cityCount,
+      maxResults: _setup.maxResultsPerCity,
+      requiredFields: _setup.requiredFields,
+    );
   }
 
   Future<void> _loadRecents() async {

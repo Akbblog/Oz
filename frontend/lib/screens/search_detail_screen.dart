@@ -208,6 +208,7 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
       'credit_refunded': _refunded(job),
       'settled': _settled(job),
       'max_results_per_city': job.maxResultsPerCity > 0 ? job.maxResultsPerCity : m['max_results_per_city'],
+      'required_fields': job.requiredFields,
       'error': job.error,
       'created_at': job.createdAt.toIso8601String(),
       'completed_at': job.completedAt?.toIso8601String(),
@@ -243,6 +244,11 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
     final parts = <String>[];
     final place = jobPlaceLabel(map);
     if (place != null) parts.add(place);
+    final requiredDetails = job.requiredFields
+        .map((field) => SearchSetupProvider.requiredFieldLabels[field])
+        .whereType<String>()
+        .join(', ');
+    if (requiredDetails.isNotEmpty) parts.add('Requires $requiredDetails');
     parts.add('started ${formatLocalDateTime(job.createdAt)}');
     final m = jobInt(map, 'max_results_per_city');
     if (m > 0) parts.add('up to ${plural(m, 'lead', 'leads')} per city');
@@ -854,12 +860,14 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
               ),
             ),
           if (noLeads)
-            const Padding(
-              padding: EdgeInsets.only(top: 6),
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
               child: Text(
-                'Nothing was saved, so there is nothing to download. You can run it again with a broader '
-                'business type or different cities.',
-                style: TextStyle(color: UiTokens.textSecondary, fontSize: 13.5, height: 1.35),
+                job.requiredFields.isNotEmpty
+                    ? 'No leads matched all required details. Run again to change the requirements.'
+                    : 'Nothing was saved, so there is nothing to download. You can run it again with a broader '
+                      'business type or different cities.',
+                style: const TextStyle(color: UiTokens.textSecondary, fontSize: 13.5, height: 1.35),
               ),
             ),
           if (reworded) ...[

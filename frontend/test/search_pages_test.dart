@@ -189,7 +189,7 @@ void main() {
       expect(searchRunningCreditsLine(70, CreditProvider.refundPolicySentenceFor('none')),
           '70 credits charged at start. Credits are not returned after the search starts.');
       expect(searchRunningCreditsLine(70, CreditProvider.refundPolicySentenceFor('delivered')),
-          startsWith('70 credits charged at start. You pay for what we deliver.'));
+          startsWith('70 credits charged at start. Credits for unused lead slots are returned'));
       expect(searchRunningCreditsLine(70, CreditProvider.refundPolicySentenceFor(null)), '70 credits charged at start.');
       expect(searchRunningCreditsLine(70, CreditProvider.refundPolicySentenceFor('weird')), '70 credits charged at start.');
     });
@@ -416,7 +416,7 @@ void main() {
     expect(find.text('2 of 4 cities done'), findsOneWidget);
     expect(find.text('Now searching Gatineau, Quebec'), findsOneWidget);
     expect(find.textContaining('%'), findsNothing);
-    expect(find.textContaining('70 credits charged at start. You pay for what we deliver.'), findsOneWidget);
+    expect(find.textContaining('70 credits charged at start. Credits for unused lead slots are returned'), findsOneWidget);
     expect(find.text('Technical log (2 lines)'), findsOneWidget);
 
     await tester.tap(find.text('Cancel search'));

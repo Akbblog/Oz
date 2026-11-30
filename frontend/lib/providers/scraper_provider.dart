@@ -47,6 +47,7 @@ class ScrapingJob {
   DateTime createdAt;
   int totalCities;
   int maxResultsPerCity;
+  List<String> requiredFields;
   ScrapingStatus status;
   bool isQueued;
   int progress;
@@ -74,6 +75,7 @@ class ScrapingJob {
     required this.createdAt,
     required this.totalCities,
     this.maxResultsPerCity = 0,
+    this.requiredFields = const [],
     this.status = ScrapingStatus.idle,
     this.isQueued = false,
     this.progress = 0,
@@ -134,6 +136,9 @@ class ScrapingJob {
     failedCities = (json['failed_cities'] as num?)?.toInt() ?? failedCities;
     currentCity = '${json['current_city'] ?? currentCity}';
     maxResultsPerCity = (json['max_results_per_city'] as num?)?.toInt() ?? maxResultsPerCity;
+    if (json['required_fields'] case final List fields) {
+      requiredFields = fields.whereType<String>().toList();
+    }
     creditCharged = (json['credit_charged'] as num?)?.toInt() ?? creditCharged;
     creditRefunded = (json['credit_refunded'] as num?)?.toInt() ?? creditRefunded;
     settled = json['settled'] == true;
@@ -243,6 +248,12 @@ class ScraperProvider with ChangeNotifier {
     return 'job-${bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join()}';
   }
 
+  static String _searchSignature(
+      String category, List<String> cities, int maxResults, List<String> requiredFields) {
+    final fields = requiredFields.toSet().toList()..sort();
+    return '$category|${cities.join(';')}|$maxResults|${fields.join(',')}';
+  }
+
   /// Creates a job. Returns true when a job is (or already was) running.
   ///
   /// Network failures are retried with the same idempotency key. If the
@@ -252,6 +263,7 @@ class ScraperProvider with ChangeNotifier {
     required String category,
     required List<String> citiesData,
     int maxResultsPerCity = 10,
+    List<String> requiredFields = const [],
   }) async {
     // Only block a second press while a start is in flight. A search that is
     // already running keeps running on the server (it stays in the live chip
@@ -263,7 +275,8 @@ class ScraperProvider with ChangeNotifier {
       return false;
     }
 
-    final signature = '$category|${citiesData.join(';')}|$maxResultsPerCity';
+    final fields = List<String>.of(requiredFields);
+    final signature = _searchSignature(category, citiesData, maxResultsPerCity, fields);
     if (_pendingKey == null || _pendingSignature != signature) {
       _pendingKey = newIdempotencyKey();
       _pendingSignature = signature;
@@ -282,6 +295,7 @@ class ScraperProvider with ChangeNotifier {
             category: category,
             citiesData: citiesData,
             maxResultsPerCity: maxResultsPerCity,
+            requiredFields: fields,
             idempotencyKey: key,
           );
           _pendingKey = null;
@@ -346,23 +360,30 @@ class ScraperProvider with ChangeNotifier {
   /// Reattach to a running job after refresh/login/navigation.
   /// Returns true if a job was attached.
   Future<bool> resumeActiveJob({String? preferSignature}) async {
-    if (_currentJob?.isActive ?? false) return true;
+    final current = _currentJob;
+    if (current != null && current.isActive &&
+        (preferSignature == null ||
+            _searchSignature(current.category, current.cities,
+                current.maxResultsPerCity, current.requiredFields) == preferSignature)) {
+      return true;
+    }
     try {
       final jobs = await _apiService.getActiveJobs();
       if (jobs.isNotEmpty) {
-        Map<String, dynamic> pick = jobs.first;
-        if (preferSignature != null) {
-          for (final j in jobs) {
-            final sig = '${j['category']}|${List<String>.from(j['cities'] ?? []).join(';')}|${j['max_results_per_city']}';
-            if (sig == preferSignature) {
-              pick = j;
-              break;
-            }
+        if (preferSignature == null) {
+          _attach(ScrapingJob.fromJson(jobs.first));
+          return true;
+        }
+        for (final data in jobs) {
+          final job = ScrapingJob.fromJson(data);
+          if (_searchSignature(job.category, job.cities,
+                  job.maxResultsPerCity, job.requiredFields) == preferSignature) {
+            _attach(job);
+            return true;
           }
         }
-        _attach(ScrapingJob.fromJson(pick));
-        return true;
       }
+      if (preferSignature != null) return false;
       // Nothing running: show the last job we were watching, if it still exists.
       final prefs = await SharedPreferences.getInstance();
       final lastId = prefs.getString(activeJobPrefKey);

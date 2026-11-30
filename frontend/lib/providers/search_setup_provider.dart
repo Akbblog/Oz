@@ -12,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///
 /// * [locationDraftKey] `{country, state, cities, include_suburbs, saved_at}`
 ///   (`include_suburbs` is ignored on read and always written `false`).
-/// * [searchDraftKey] `{category, cities_text, max_results, saved_at}` where
+/// * [searchDraftKey] `{category, cities_text, max_results, required_fields, saved_at}` where
 ///   `cities_text` is every city that will be searched, joined with "; ".
 ///
 /// Selection rules (plan §7 #4):
@@ -34,6 +34,12 @@ class SearchSetupProvider with ChangeNotifier {
   static const List<int> maxResultsChoices = <int>[10, 20, 50, 100];
   static const int maxResultsCap = 100;
   static const int defaultMaxResults = 10;
+  static const requiredFieldLabels = <String, String>{
+    'email': 'Email',
+    'phone': 'Phone number',
+    'website': 'Website',
+    'address': 'Business address',
+  };
 
   String? _country;
   String? _region;
@@ -41,6 +47,7 @@ class SearchSetupProvider with ChangeNotifier {
   final List<String> _extraCities = <String>[];
   String _category = '';
   int _maxResultsPerCity = defaultMaxResults;
+  final _requiredFields = <String>{};
   bool _maxResultsWasCapped = false;
   bool _loaded = false;
   bool _restoredFromDraft = false;
@@ -72,6 +79,8 @@ class SearchSetupProvider with ChangeNotifier {
 
   String get category => _category;
   int get maxResultsPerCity => _maxResultsPerCity;
+  List<String> get requiredFields =>
+      requiredFieldLabels.keys.where(_requiredFields.contains).toList();
 
   /// True when a saved draft or a previous search asked for more than
   /// [maxResultsCap] leads per city. The UI shows "Maximum is 100 leads per
@@ -215,6 +224,21 @@ class SearchSetupProvider with ChangeNotifier {
     _changed();
   }
 
+  void setRequiredField(String field, bool selected) {
+    if (!requiredFieldLabels.containsKey(field)) return;
+    final changed = selected
+        ? _requiredFields.add(field)
+        : _requiredFields.remove(field);
+    if (changed) _changed();
+  }
+
+  void _restoreRequiredFields(Object? value) {
+    final fields = value is List ? value : const [];
+    _requiredFields
+      ..clear()
+      ..addAll(requiredFieldLabels.keys.where(fields.contains));
+  }
+
   /// Sets leads per city (snapped to an allowed choice, never above 100).
   /// Clears the "was capped" note because the user chose a value.
   void setMaxResultsPerCity(int value) {
@@ -278,6 +302,7 @@ class SearchSetupProvider with ChangeNotifier {
       ..addAll(_dedupe(cities));
     _extraCities.clear();
     _category = '${job['category'] ?? ''}'.trim();
+    _restoreRequiredFields(job['required_fields']);
     final n = normalizeMaxResults(job['max_results_per_city']);
     _maxResultsPerCity = n.value;
     _maxResultsWasCapped = n.capped;
@@ -293,6 +318,7 @@ class SearchSetupProvider with ChangeNotifier {
     _cities.clear();
     _extraCities.clear();
     _category = '';
+    _requiredFields.clear();
     _maxResultsPerCity = defaultMaxResults;
     _maxResultsWasCapped = false;
     _restoredFromDraft = false;
@@ -337,6 +363,7 @@ class SearchSetupProvider with ChangeNotifier {
       }
       if (search != null) {
         _category = '${search['category'] ?? ''}'.trim();
+        _restoreRequiredFields(search['required_fields']);
         final text = '${search['cities_text'] ?? ''}';
         final fromText = text
             .split(RegExp(r'[;\n]'))
@@ -417,7 +444,7 @@ class SearchSetupProvider with ChangeNotifier {
           }),
         );
       }
-      if (_category.isEmpty && !hasSelection && _maxResultsPerCity == defaultMaxResults) {
+      if (_category.isEmpty && !hasSelection && _maxResultsPerCity == defaultMaxResults && _requiredFields.isEmpty) {
         await prefs.remove(searchDraftKey);
       } else {
         await prefs.setString(
@@ -426,6 +453,7 @@ class SearchSetupProvider with ChangeNotifier {
             'category': _category,
             'cities_text': allCities.join('; '),
             'max_results': _maxResultsPerCity,
+            'required_fields': requiredFields,
             'saved_at': now,
           }),
         );

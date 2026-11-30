@@ -351,6 +351,150 @@ def _results(conn, job_id):
     return cur.fetchall()
 
 
+@pytest.mark.parametrize(("required_fields", "expected", "expected_visits"), [
+    ([], ["No phone", "Phone only"], 2),
+    (["phone"], ["Phone only", "No address"], 3),
+    (["email", "phone", "website", "address"], ["Complete one", "Complete two"], 6),
+])
+def test_search_required_fields_filter_before_result_cap(
+    db_connection, monkeypatch, required_fields, expected, expected_visits,
+):
+    import job_service
+    import main
+    from auth import create_access_token
+
+    fields = {
+        "No phone": ("", "https://example.com", "8 Main Street"),
+        "Phone only": ("123", "", ""),
+        "No address": ("123", "https://example.com", ""),
+        "No email": ("123", "https://example.com", "9 Main Street"),
+        "Complete one": ("123", "https://example.com", "10 Main Street"),
+        "Complete two": ("123", "https://example.com", "11 Main Street"),
+        "Complete three": ("123", "https://example.com", "12 Main Street"),
+    }
+    visits = []
+
+    class Element:
+        def __init__(self, text):
+            self.text = text
+
+        async def get_attribute(self, name):
+            return self.text
+
+        async def text_content(self):
+            return self.text
+
+    class Page:
+        async def goto(self, url, **kwargs):
+            self.name = url.rsplit("/", 1)[-1]
+            if self.name in fields:
+                visits.append(self.name)
+
+        async def wait_for_selector(self, selector, **kwargs):
+            pass
+
+        async def close(self):
+            pass
+
+        async def query_selector_all(self, selector):
+            return [Element(f"https://www.google.com/maps/place/{name}") for name in fields]
+
+        async def query_selector(self, selector):
+            if selector == 'div[role="feed"]':
+                return None
+            phone, website, address = fields[self.name]
+            return Element({
+                "h1": self.name,
+                'button[data-item-id*="phone"]': f"Phone: {phone}",
+                'a[data-item-id*="authority"]': website,
+                'button[data-item-id*="address"]': f"Address: {address}",
+            }[selector])
+
+    class Scraper(main.GoogleBusinessScraper):
+        def __init__(self):
+            super().__init__()
+            self.page = Page()
+
+        async def _extract_contact_from_website(self, website):
+            return {"email": "" if self.page.name == "No email" else "contact@example.com"}
+
+    monkeypatch.setattr(main, "GoogleBusinessScraper", Scraper)
+    uid = _insert_user(db_connection)
+    token = create_access_token({"sub": "u1"})
+    client = TestClient(main.app, headers={"Authorization": f"Bearer {token}"})
+    payload = {"category": "ecommerce", "cities_data": ["Doha, Qatar"], "max_results_per_city": 2}
+    invalid = client.post("/api/jobs", json={**payload, "required_fields": ["city"]})
+    assert invalid.status_code == 422
+    assert _ledger(db_connection, uid) == []
+    if required_fields:
+        payload["required_fields"] = required_fields
+
+    created = client.post("/api/jobs", json=payload)
+    assert created.status_code == 200, created.text
+    job_id = created.json()["job_id"]
+    assert job_service.claim_job(job_id, "w1")
+    _run(job_id)
+
+    detail_response = client.get(f"/api/jobs/{job_id}")
+    assert detail_response.status_code == 200, detail_response.text
+    detail = detail_response.json()
+    assert detail["status"] == "completed"
+    assert detail["required_fields"] == sorted(required_fields)
+    assert [lead["business_name"] for lead in detail["results"]] == expected
+    assert detail["credit_charged"] == (21 if len(required_fields) == 4 else _cost(1, 2))
+    listing = client.get("/api/jobs").json()["jobs"][0]
+    assert listing["required_fields"] == sorted(required_fields)
+    assert len(visits) == expected_visits
+
+
+@pytest.mark.parametrize(("fields", "rate", "delivered", "status", "refund"), [
+    (["phone"], 1, 2, "completed", 8),
+    (["email", "phone"], 2, 2, "completed", 16),
+    (["address", "email", "phone", "website"], 3, 2, "completed", 24),
+    (["email"], 2, 0, "completed", 20),
+    (["email"], 2, 0, "failed", 35),
+])
+def test_required_fields_quote_charge_and_refund(
+    db_connection, monkeypatch, fields, rate, delivered, status, refund,
+):
+    import job_service
+    from auth import create_access_token
+    from main import app
+
+    uid = _insert_user(db_connection)
+    token = create_access_token({"sub": "u1"})
+    client = TestClient(app, headers={"Authorization": f"Bearer {token}"})
+    quote = client.post("/api/credits/estimate", json={
+        "num_cities": 1, "max_results_per_city": 10, "required_fields": fields,
+    })
+    assert quote.status_code == 200, quote.text
+    upfront = quote.json()["estimated_cost"]
+    assert upfront == 15 + 10 * rate
+    assert quote.json()["per_result"] == rate
+    created = client.post("/api/jobs", json={
+        "category": "cafes", "cities_data": ["Doha, Qatar"], "required_fields": fields,
+    })
+    assert created.status_code == 200, created.text
+    job_id = created.json()["job_id"]
+    assert created.json()["credit_charged"] == upfront
+
+    cur = db_connection.cursor()
+    for index in range(delivered):
+        cur.execute(
+            "INSERT INTO results (job_id, business_name, city, state, phone, email, website, address) "
+            "VALUES (?, ?, 'Doha', 'Qatar', '123', 'c@example.com', 'https://example.com', '1 Main Street')",
+            (job_id, f"Test lead {index}"),
+        )
+    cur.execute("UPDATE jobs SET status = ?, completed_cities = 1 WHERE job_id = ?", (status, job_id))
+    db_connection.commit()
+
+    # A later operator change must leave a running job on the terms it started with.
+    monkeypatch.setenv("JOB_REFUND_POLICY", "none")
+    assert job_service.settle_job_credits(job_id) == refund
+    assert job_service.settle_job_credits(job_id) == 0
+    assert _balance(db_connection, uid) == 1000 - upfront + refund
+
+
 def test_runner_dedupes_across_cities_and_keeps_timeout_partials(db_connection, fake_scraper, monkeypatch):
     import job_service
 

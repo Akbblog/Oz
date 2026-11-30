@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -304,7 +305,9 @@ class CostEstimator with ChangeNotifier {
   int _seq = 0;
   int? _cities;
   int? _maxResults;
+  List<String> _requiredFields = const [];
   int? _estimate;
+  int? _perResult;
   int? _currentBalance;
   bool _loading = false;
   Object? _error;
@@ -312,6 +315,7 @@ class CostEstimator with ChangeNotifier {
 
   /// Estimated (maximum) charge for the last requested inputs.
   int? get estimate => _estimate;
+  int? get perResult => _perResult;
 
   /// `current_balance` reported with the estimate, when present.
   int? get currentBalance => _currentBalance;
@@ -320,10 +324,19 @@ class CostEstimator with ChangeNotifier {
 
   /// Asks for the cost of [numCities] × [maxResults]. Same inputs as the
   /// last request do nothing (unless [force]).
-  void request({required int numCities, required int maxResults, bool force = false}) {
-    if (!force && numCities == _cities && maxResults == _maxResults) return;
+  void request({
+    required int numCities,
+    required int maxResults,
+    List<String> requiredFields = const [],
+    bool force = false,
+  }) {
+    final fields = requiredFields.toSet().toList()..sort();
+    if (!force && numCities == _cities && maxResults == _maxResults &&
+        listEquals(fields, _requiredFields)) return;
     _cities = numCities;
     _maxResults = maxResults;
+    _requiredFields = fields;
+    _perResult = null;
     _timer?.cancel();
     _seq++;
     if (numCities <= 0) {
@@ -338,14 +351,14 @@ class CostEstimator with ChangeNotifier {
     _loading = true;
     _notify();
     final seq = _seq;
-    _timer = Timer(debounce, () => _fetch(seq, numCities, maxResults));
+    _timer = Timer(debounce, () => _fetch(seq, numCities, maxResults, fields));
   }
 
   void retry() {
     final c = _cities;
     final m = _maxResults;
     if (c == null || m == null) return;
-    request(numCities: c, maxResults: m, force: true);
+    request(numCities: c, maxResults: m, requiredFields: _requiredFields, force: true);
   }
 
   /// Signed out: forget everything.
@@ -354,6 +367,8 @@ class CostEstimator with ChangeNotifier {
     _seq++;
     _cities = null;
     _maxResults = null;
+    _requiredFields = const [];
+    _perResult = null;
     _estimate = null;
     _currentBalance = null;
     _error = null;
@@ -361,12 +376,17 @@ class CostEstimator with ChangeNotifier {
     _notify();
   }
 
-  Future<void> _fetch(int seq, int numCities, int maxResults) async {
+  Future<void> _fetch(int seq, int numCities, int maxResults, List<String> fields) async {
     try {
-      final data = await api.estimateJobCost(numCities: numCities, maxResultsPerCity: maxResults);
+      final data = await api.estimateJobCost(
+        numCities: numCities, maxResultsPerCity: maxResults, requiredFields: fields,
+      );
       if (seq != _seq || _disposed) return;
       final v = data['estimated_cost'];
       _estimate = v is num ? v.toInt() : int.tryParse('${v ?? ''}');
+      final rate = data['per_result'];
+      _perResult = rate is num && rate > 0 ? rate.toInt() : null;
+      if (fields.isNotEmpty && _perResult == null) _estimate = null;
       final b = data['current_balance'];
       _currentBalance = b is num ? b.toInt() : null;
       _error = _estimate == null ? StateError('No estimate') : null;

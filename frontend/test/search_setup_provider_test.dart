@@ -18,6 +18,22 @@ Future<SearchSetupProvider> _loaded() async {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  test('required fields survive draft restoration and run again', () async {
+    final setup = await _loaded();
+    setup.setRequiredField('phone', true);
+    await setup.persist();
+    final restored = await _loaded();
+    expect(restored.requiredFields, ['phone']);
+    restored.loadFromJob({
+      'required_fields': ['website', 'email', 'unknown', 'website'],
+    });
+    expect(restored.requiredFields, ['email', 'website']);
+    restored.loadFromJob({'category': 'older search'});
+    expect(restored.requiredFields, isEmpty);
+    setup.dispose();
+    restored.dispose();
+  });
+
   group('selection semantics', () {
     test('addCities is a union that keeps order and skips duplicates', () async {
       final p = await _loaded();
