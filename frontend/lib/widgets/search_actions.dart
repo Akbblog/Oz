@@ -27,14 +27,6 @@ String searchRefundLine({
       '${formatCount(used < 0 ? 0 : used)} used.';
 }
 
-/// Credits line while a search runs: "70 credits charged at start." plus the
-/// configured refund policy sentence (omitted when the policy is unknown).
-String searchRunningCreditsLine(int charged, String? policySentence) {
-  final first = '${formatCount(charged)} credits charged at start.';
-  if (policySentence == null || policySentence.trim().isEmpty) return first;
-  return '$first ${policySentence.trim()}';
-}
-
 /// Raw failure text -> plain words (without a final period).
 String plainFailureReason(String? error) {
   final raw = (error ?? '').trim();

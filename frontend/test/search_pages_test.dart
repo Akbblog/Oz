@@ -185,15 +185,6 @@ void main() {
       expect(searchRefundLine(charged: 70, refunded: 0, settled: false), '70 credits charged · calculating refund…');
     });
 
-    test('running credits line uses the configured policy and never guesses', () {
-      expect(searchRunningCreditsLine(70, CreditProvider.refundPolicySentenceFor('none')),
-          '70 credits charged at start. Credits are not returned after the search starts.');
-      expect(searchRunningCreditsLine(70, CreditProvider.refundPolicySentenceFor('delivered')),
-          startsWith('70 credits charged at start. Credits for unused lead slots are returned'));
-      expect(searchRunningCreditsLine(70, CreditProvider.refundPolicySentenceFor(null)), '70 credits charged at start.');
-      expect(searchRunningCreditsLine(70, CreditProvider.refundPolicySentenceFor('weird')), '70 credits charged at start.');
-    });
-
     test('badges: no-leads vs useful completed, timeouts, partial results, stopping', () {
       // A completed search with leads stays green even when some cities were empty.
       expect(searchPageStatus(_payload(status: 'completed', leads: 5), zeroCities: 1).label, 'Completed');
@@ -416,7 +407,8 @@ void main() {
     expect(find.text('2 of 4 cities done'), findsOneWidget);
     expect(find.text('Now searching Gatineau, Quebec'), findsOneWidget);
     expect(find.textContaining('%'), findsNothing);
-    expect(find.textContaining('70 credits charged at start. Credits for unused lead slots are returned'), findsOneWidget);
+    expect(find.text('Cities'), findsOneWidget);
+    expect(find.textContaining('70 credits charged at start'), findsNothing);
     expect(find.text('Technical log (2 lines)'), findsOneWidget);
 
     await tester.tap(find.text('Cancel search'));

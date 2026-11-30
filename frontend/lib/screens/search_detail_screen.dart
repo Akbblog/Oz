@@ -8,7 +8,6 @@ import '../core/error_handler.dart';
 import '../core/theme/app_breakpoints.dart';
 import '../core/utils/refresh_bus.dart';
 import '../providers/active_searches_provider.dart';
-import '../providers/credit_provider.dart';
 import '../providers/crm_provider.dart';
 import '../providers/scraper_provider.dart';
 import '../providers/search_setup_provider.dart';
@@ -72,7 +71,6 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(CreditProvider.instance.loadConfig());
     _watch();
     _fetchMeta();
     _sideTimer = Timer.periodic(const Duration(seconds: 3), (_) => _sideTick());
@@ -507,7 +505,6 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
     final status = searchPageStatus(map, stopping: stopping);
     final total = _totalCities(job);
     final done = job.completedCities.clamp(0, total);
-    final width = MediaQuery.sizeOf(context).width;
 
     String headline;
     if (stopping) {
@@ -610,44 +607,13 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
       ),
     );
 
-    final cities = SearchCard(child: _CitiesList(job: job, title: 'Cities'));
-    final credits = SearchCard(
-      child: ListenableBuilder(
-        listenable: CreditProvider.instance,
-        builder: (context, _) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Credits', style: TextStyle(color: UiTokens.text, fontSize: 17, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 8),
-            Text(
-              searchRunningCreditsLine(_charged(job), CreditProvider.instance.refundPolicySentence),
-              style: const TextStyle(color: UiTokens.textSecondary, fontSize: 14, height: 1.4),
-            ),
-          ],
-        ),
-      ),
-    );
-
     final back = _backLink(context);
     return _pad(context, [
       if (back != null) back,
       header,
       for (final n in _notices(scraper, job)) ...[const SizedBox(height: 16), n],
       const SizedBox(height: 16),
-      if (width >= 900)
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(flex: 3, child: cities),
-            const SizedBox(width: 16),
-            Expanded(flex: 2, child: credits),
-          ],
-        )
-      else ...[
-        cities,
-        const SizedBox(height: 16),
-        credits,
-      ],
+      SearchCard(child: _CitiesList(job: job, title: 'Cities')),
       if (crm != null && crm.isEnabled && !job.isQueued) ...[
         const SizedBox(height: 16),
         CrmRunningSearchCard(jobId: _id, api: crm.api, savedLeads: job.resultCount),
