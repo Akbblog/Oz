@@ -88,10 +88,10 @@ class CrmRecordCard extends StatelessWidget {
     if (context.mounted) crmSnack(context, "Couldn't open $label", error: true);
   }
 
-  Widget _contactAction(IconData icon, String label, VoidCallback action) =>
+  Widget _contactAction(IconData icon, String label, VoidCallback action, {Color? color}) =>
       TextButton(
         style: TextButton.styleFrom(
-          foregroundColor: UiTokens.accent,
+          foregroundColor: color ?? UiTokens.accent,
           minimumSize: const Size(0, 52),
           padding: EdgeInsets.zero,
           tapTargetSize: MaterialTapTargetSize.padded,
@@ -118,6 +118,7 @@ class CrmRecordCard extends StatelessWidget {
         record['next_activity'] is Map ? crmMap(record['next_activity']) : null;
     final hint = crmContactHint(company);
     final phone = crmStr(company['phone']);
+    final onWhatsApp = phone.isNotEmpty && crmStr(company['whatsapp']).isNotEmpty;
     final email = crmStr(company['email']);
     final website = crmStr(company['website']);
     final address = crmStr(company['address']);
@@ -286,16 +287,24 @@ class CrmRecordCard extends StatelessWidget {
                             Row(children: [
                               if (phone.isNotEmpty)
                                 Expanded(
-                                  child: _contactAction(
-                                      Icons.call_outlined,
-                                      'Call',
-                                      () => _openLink(
-                                          context,
-                                          Uri(
-                                              scheme: 'tel',
-                                              path: phone.replaceAll(
-                                                  RegExp(r'[^0-9+]'), '')),
-                                          'phone')),
+                                  // Green when the number is a mobile that is
+                                  // likely on WhatsApp (the server's estimate).
+                                  child: Tooltip(
+                                    message: onWhatsApp
+                                        ? 'Call. Mobile number, likely on WhatsApp'
+                                        : 'Call',
+                                    child: _contactAction(
+                                        Icons.call_outlined,
+                                        'Call',
+                                        () => _openLink(
+                                            context,
+                                            Uri(
+                                                scheme: 'tel',
+                                                path: phone.replaceAll(
+                                                    RegExp(r'[^0-9+]'), '')),
+                                            'phone'),
+                                        color: onWhatsApp ? UiTokens.completedFg : null),
+                                  ),
                                 ),
                               if (email.isNotEmpty)
                                 Expanded(

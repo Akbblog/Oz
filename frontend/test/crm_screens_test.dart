@@ -313,6 +313,30 @@ void main() {
       expect(api.callsOf('delete').single.args, {'id': 'rec-1', 'version': 3});
     });
 
+    testWidgets('Call is green only for a number that is likely on WhatsApp', (tester) async {
+      _size(tester, const Size(1440, 900));
+      final data = _pipeline();
+      final items = ((data['stages'] as List).first as Map<String, dynamic>)['items'] as List;
+      ((items[0] as Map<String, dynamic>)['company'] as Map<String, dynamic>)
+        ..['phone'] = '050 858 4182'
+        ..['whatsapp'] = '+971508584182';
+      ((items[1] as Map<String, dynamic>)['company'] as Map<String, dynamic>)
+        ..['phone'] = '600 523321'
+        ..['whatsapp'] = null;
+      final api = FakeCrmApi()..pipeline = data;
+      await tester.pumpWidget(_host(_crm(api), CrmPipelineScreen(api: api)));
+      await _settle(tester);
+      Color? callColor(String id) {
+        final button = tester.widget<TextButton>(find.descendant(
+            of: find.byKey(ValueKey('crm-card-$id')), matching: find.widgetWithText(TextButton, 'Call')));
+        return button.style?.foregroundColor?.resolve(const <WidgetState>{});
+      }
+
+      expect(callColor('rec-1'), UiTokens.completedFg);
+      expect(callColor('rec-2'), UiTokens.accent);
+      expect(find.byTooltip('Call. Mobile number, likely on WhatsApp'), findsOneWidget);
+    });
+
     testWidgets('a deleted card disappears at once, before the server answers', (tester) async {
       _size(tester, const Size(1440, 900));
       final gate = Completer<void>();

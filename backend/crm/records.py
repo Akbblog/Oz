@@ -12,6 +12,7 @@ from .common import (
     for_update, from_db_ts, from_json, invalid, invalid_transition, like_param, local_day_bounds, new_id,
     not_found, num, page_limit, placeholders, scalar, to_json, tz_offset, utcnow,
 )
+from .phone_hint import whatsapp_number
 from .workspace import stage_api, stages
 
 RECORD_COLS = (
@@ -163,6 +164,7 @@ def build_items(cur, ws: Dict[str, Any], rows: Sequence[Dict[str, Any]], now: Op
                 "id": c.get("id"), "name": c.get("name"), "city": c.get("city"), "region": c.get("region"),
                 "country": c.get("country"), "phone": c.get("phone"), "email": c.get("email"), "website": c.get("website"),
                 "address": c.get("address"), "maps_url": c.get("maps_url"),
+                "whatsapp": whatsapp_number(c.get("phone"), c.get("country")),
             },
             "tags": tags.get(r["id"], []),
             "next_activity": next_act.get(r["id"]),
@@ -415,6 +417,7 @@ def detail(conn, ws: Dict[str, Any], record_id: str) -> Dict[str, Any]:
         "id": c["id"], "name": c["name"], "phone": c["phone"], "email": c["email"], "website": c["website"],
         "address": c["address"], "city": c["city"], "region": c["region"], "country": c["country"],
         "maps_url": c["maps_url"], "category": c["category"],
+        "whatsapp": whatsapp_number(c["phone"], c["country"]),
         "source_snapshot": from_json(c["source_snapshot"]),
         "source_snapshot_label": "found online",
     }
