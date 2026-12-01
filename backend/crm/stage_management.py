@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
-from .common import CRMError, begin_write, clean_text, db_ts, fetch_all, fetch_one, for_update, invalid, new_id, not_found, utcnow
+from .common import CRMError, begin_write, chunks, clean_text, db_ts, fetch_all, fetch_one, for_update, invalid, new_id, not_found, placeholders, utcnow
 from .records import add_event
 from .workspace import stage_api, stages
 
@@ -158,3 +158,51 @@ def delete(conn, ws, user, stage_id: str, body: Dict[str, Any]):
         conn.rollback()
         raise
     return {"moved_records": len(records), **list_stages(conn, ws)}
+
+
+_RECORD_CHILD_TABLES = ("crm_activities", "crm_notes", "crm_events", "crm_record_tags",
+                        "crm_source_links", "crm_people")
+
+
+def clear(conn, ws, user, stage_id: str):
+    """Permanently remove every record the board shows in one stage.
+
+    That is the stage's open records (won records for Won) that are not
+    archived: exactly the number on the column. Lost and archived records and
+    the scraped search results are left alone, and the stage itself stays.
+    """
+    begin_write(conn)
+    try:
+        cur = conn.cursor()
+        _lock(cur, ws)
+        stage = _find(cur, ws, stage_id)
+        outcome = "won" if stage["outcome_kind"] == "won" else "open"
+        rows = fetch_all(cur, "SELECT id, company_id FROM crm_records WHERE workspace_id = ? AND stage_id = ? "
+                         "AND outcome = ? AND archived_at IS NULL" + for_update(),
+                         (ws["id"], stage_id, outcome))
+        ids = [r["id"] for r in rows]
+        for part in chunks(ids, 200):
+            marks = placeholders(len(part))
+            for table in _RECORD_CHILD_TABLES:
+                cur.execute(f"DELETE FROM {table} WHERE workspace_id = ? AND record_id IN ({marks})",
+                            (ws["id"], *part))
+            cur.execute(f"DELETE FROM crm_records WHERE workspace_id = ? AND id IN ({marks})", (ws["id"], *part))
+        # A business with no record left goes too, as when one record is deleted.
+        companies = sorted({r["company_id"] for r in rows if r["company_id"]})
+        for part in chunks(companies, 200):
+            marks = placeholders(len(part))
+            used = {r["company_id"] for r in fetch_all(
+                cur, f"SELECT DISTINCT company_id FROM crm_records WHERE workspace_id = ? AND company_id IN ({marks})",
+                (ws["id"], *part))}
+            orphans = [c for c in part if c not in used]
+            if orphans:
+                marks = placeholders(len(orphans))
+                cur.execute(f"DELETE FROM crm_people WHERE workspace_id = ? AND company_id IN ({marks})",
+                            (ws["id"], *orphans))
+                cur.execute(f"DELETE FROM crm_companies WHERE workspace_id = ? AND id IN ({marks})",
+                            (ws["id"], *orphans))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    return {"deleted_records": len(ids), **list_stages(conn, ws)}

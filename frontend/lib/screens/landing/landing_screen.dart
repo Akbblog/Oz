@@ -416,49 +416,70 @@ class _LandingScreenState extends State<LandingScreen>
 
   // ----------------------------------------------------------------- stats
 
+  /// Coverage numbers, always side by side in one strip: on a phone the cells
+  /// shrink instead of stacking, so the block stays one short row.
   Widget _stats(bool wide) {
     return _Shown(builder: (context, shown) {
-      Widget stat(int value, String label, {String suffix = ''}) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CountUp(
-                value: value,
-                play: shown,
-                suffix: suffix,
-                style: const TextStyle(
-                    fontFamily: LT.font,
-                    color: LC.text,
-                    fontSize: 38,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -1,
-                    fontFeatures: [FontFeature.tabularFigures()]),
-              ),
-              const SizedBox(height: 4),
-              Text(label, textAlign: TextAlign.center, style: LT.small),
-            ],
-          );
-      final items = <Widget>[
-        stat(_coverage.countries.length, 'countries'),
-        stat(_coverage.regions, 'states and regions'),
-        if (_coverage.cities > 0) stat(_coverage.cities, 'cities to search'),
-        stat(9, 'details per lead'),
+      final stats = <(int, String)>[
+        (_coverage.countries.length, 'countries'),
+        (_coverage.regions, wide ? 'states and regions' : 'states & regions'),
+        if (_coverage.cities > 0) (_coverage.cities, wide ? 'cities to search' : 'cities'),
+        (9, 'details per lead'),
       ];
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
-        decoration: BoxDecoration(
-          color: LC.surface,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: LC.border),
-        ),
-        child: wide
-            ? Row(children: [for (final i in items) Expanded(child: i)])
-            : Wrap(
-                alignment: WrapAlignment.spaceEvenly,
-                spacing: 28,
-                runSpacing: 26,
-                children: [for (final i in items) SizedBox(width: 140, child: i)],
+      return LayoutBuilder(builder: (context, box) {
+        final pad = wide ? 20.0 : 6.0;
+        final cell = (box.maxWidth - pad * 2) / stats.length;
+        final number = (cell * 0.3).clamp(20.0, 38.0);
+        final compact = cell < 130;
+        Widget stat(int value, String label) => Padding(
+              padding: EdgeInsets.symmetric(horizontal: compact ? 4 : 10),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: CountUp(
+                      value: value,
+                      play: shown,
+                      style: TextStyle(
+                          fontFamily: LT.font,
+                          color: LC.text,
+                          fontSize: number,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: compact ? -0.5 : -1,
+                          fontFeatures: const [FontFeature.tabularFigures()]),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: compact ? LT.small.copyWith(fontSize: 11, height: 1.25) : LT.small),
+                ],
               ),
-      );
+            );
+        return Container(
+          key: const ValueKey('landing-stats'),
+          padding: EdgeInsets.symmetric(horizontal: pad, vertical: wide ? 30 : 18),
+          decoration: BoxDecoration(
+            color: LC.surface,
+            borderRadius: BorderRadius.circular(compact ? 18 : 22),
+            border: Border.all(color: LC.border),
+          ),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < stats.length; i++) ...[
+                  if (i > 0 && compact) const VerticalDivider(width: 1, thickness: 1, color: LC.border),
+                  Expanded(child: stat(stats[i].$1, stats[i].$2)),
+                ],
+              ],
+            ),
+          ),
+        );
+      });
     });
   }
 

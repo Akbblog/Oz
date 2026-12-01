@@ -39,3 +39,39 @@ def test_stage_restrictions_and_workspace_scope(crm):
     assert a.put("/stages/reorder", {"stage_ids": list(reversed([s["id"] for s in stages]))}).status_code == 422
     assert b.patch(f"/stages/{stages[0]['id']}", {"name": "Stolen"}).status_code == 404
     assert b.post(f"/stages/{stages[0]['id']}/delete", {}).status_code == 404
+
+
+def test_clear_stage_removes_only_what_the_board_shows(crm):
+    a = crm.user("clear-a")
+    b = crm.user("clear-b")
+    stages = a.ok(a.get("/stages"))["stages"]
+    first, second, won = stages[0], stages[1], stages[-1]
+
+    doomed = [a.new_record(f"Doomed {i}")["id"] for i in range(3)]
+    a.ok(a.post(f"/records/{doomed[0]}/notes", {"body": "call back"}))
+    kept_other = a.new_record("Other stage")["id"]
+    a.ok(a.post(f"/records/{kept_other}/stage", {"stage_id": second["id"], "version": a.record(kept_other)["version"]}))
+    kept_archived = a.new_record("Archived")["id"]
+    a.ok(a.post(f"/records/{kept_archived}/archive", {}))
+    kept_lost = a.new_record("Lost")["id"]
+    a.ok(a.post(f"/records/{kept_lost}/lost", {"custom_reason": "No budget"}))
+    theirs = b.new_record("Not yours")["id"]
+
+    # Another account cannot clear this stage.
+    assert b.post(f"/stages/{first['id']}/clear").status_code == 404
+
+    cleared = a.ok(a.post(f"/stages/{first['id']}/clear"))
+    assert cleared["deleted_records"] == 3
+    assert [s["id"] for s in cleared["stages"]] == [s["id"] for s in stages]
+    for rid in doomed:
+        assert a.get(f"/records/{rid}").status_code == 404
+    for rid in (kept_other, kept_archived, kept_lost):
+        assert a.get(f"/records/{rid}").status_code == 200
+    assert b.get(f"/records/{theirs}").status_code == 200
+    board = {s["stage"]["id"]: s["count"] for s in a.ok(a.get("/pipeline"))["stages"]}
+    assert board[first["id"]] == 0 and board[second["id"]] == 1
+
+    # Clearing again, or clearing an empty Won, is a harmless no-op.
+    assert a.ok(a.post(f"/stages/{first['id']}/clear"))["deleted_records"] == 0
+    assert a.ok(a.post(f"/stages/{won['id']}/clear"))["deleted_records"] == 0
+    assert a.post("/stages/nope/clear").status_code == 404

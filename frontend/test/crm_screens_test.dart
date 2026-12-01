@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:business_scraper_app/app_router.dart';
@@ -310,6 +311,104 @@ void main() {
       await tester.tap(find.text('Delete record').last);
       await _settle(tester);
       expect(api.callsOf('delete').single.args, {'id': 'rec-1', 'version': 3});
+    });
+
+    testWidgets('a deleted card disappears at once, before the server answers', (tester) async {
+      _size(tester, const Size(1440, 900));
+      final gate = Completer<void>();
+      final api = FakeCrmApi()
+        ..pipeline = _pipeline()
+        ..slowWrite = gate;
+      await tester.pumpWidget(_host(_crm(api), CrmPipelineScreen(api: api)));
+      await _settle(tester);
+      await tester.tap(find.byTooltip('Delete Acme Plumbing from CRM'));
+      await _settle(tester);
+      await tester.tap(find.text('Delete record').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      // The server has not answered yet.
+      expect(gate.isCompleted, isFalse);
+      final newCol = find.byKey(const ValueKey('crm-column-s-new'));
+      expect(find.descendant(of: newCol, matching: find.text('Acme Plumbing')), findsNothing);
+      expect(find.descendant(of: newCol, matching: find.text('Beta Heating')), findsOneWidget);
+      expect(find.descendant(of: newCol, matching: find.text('1')), findsOneWidget, reason: 'count drops with it');
+      expect(find.text('Acme Plumbing removed from CRM.'), findsOneWidget);
+      gate.complete();
+      await _settle(tester);
+    });
+
+    testWidgets('a delete that fails brings the card back and says so', (tester) async {
+      _size(tester, const Size(1440, 900));
+      final api = FakeCrmApi()..pipeline = _pipeline();
+      await tester.pumpWidget(_host(_crm(api), CrmPipelineScreen(api: api)));
+      await _settle(tester);
+      api.failNext = CrmException('The server is busy.', statusCode: 500);
+      await tester.tap(find.byTooltip('Delete Acme Plumbing from CRM'));
+      await _settle(tester);
+      await tester.tap(find.text('Delete record').last);
+      await _settle(tester);
+      final newCol = find.byKey(const ValueKey('crm-column-s-new'));
+      expect(find.descendant(of: newCol, matching: find.text('Acme Plumbing')), findsOneWidget);
+      expect(find.textContaining("Acme Plumbing couldn't be deleted"), findsOneWidget);
+    });
+
+    testWidgets('a stage can be emptied after a confirmation naming the count', (tester) async {
+      _size(tester, const Size(1440, 900));
+      final gate = Completer<void>();
+      final api = FakeCrmApi()
+        ..pipeline = _pipeline()
+        ..slowWrite = gate;
+      await tester.pumpWidget(_host(_crm(api), CrmPipelineScreen(api: api)));
+      await _settle(tester);
+      // Nothing to empty in an empty stage.
+      expect(tester.widget<IconButton>(find.byKey(const ValueKey('crm-clear-stage-s-qual'))).onPressed, isNull);
+
+      await tester.tap(find.byTooltip('Delete all records in New'));
+      await _settle(tester);
+      expect(find.text('Delete all 2 records in New?'), findsOneWidget);
+      await tester.tap(find.text('Cancel').last);
+      await _settle(tester);
+      expect(api.callsOf('clearStage'), isEmpty);
+
+      await tester.tap(find.byTooltip('Delete all records in New'));
+      await _settle(tester);
+      await tester.tap(find.text('Delete 2 records').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(gate.isCompleted, isFalse);
+      final newCol = find.byKey(const ValueKey('crm-column-s-new'));
+      expect(find.descendant(of: newCol, matching: find.text('Acme Plumbing')), findsNothing);
+      expect(find.descendant(of: newCol, matching: find.text('Beta Heating')), findsNothing);
+      expect(api.callsOf('clearStage').single.args, {'id': 's-new'});
+      gate.complete();
+      await _settle(tester);
+      expect(find.text('2 records removed from New.'), findsOneWidget);
+    });
+
+    testWidgets('emptying a stage is refused while the board is filtered', (tester) async {
+      _size(tester, const Size(1440, 900));
+      final api = FakeCrmApi()..pipeline = _pipeline();
+      await tester.pumpWidget(_host(_crm(api), CrmPipelineScreen(api: api, initialQuery: const {'q': 'acme'})));
+      await _settle(tester);
+      await tester.tap(find.byTooltip('Delete all records in New'));
+      await _settle(tester);
+      expect(find.textContaining('Clear the search and filters first'), findsOneWidget);
+      expect(api.callsOf('clearStage'), isEmpty);
+    });
+
+    testWidgets('a stage that could not be emptied keeps its cards', (tester) async {
+      _size(tester, const Size(1440, 900));
+      final api = FakeCrmApi()..pipeline = _pipeline();
+      await tester.pumpWidget(_host(_crm(api), CrmPipelineScreen(api: api)));
+      await _settle(tester);
+      api.failNext = CrmException('Not found', statusCode: 404);
+      await tester.tap(find.byTooltip('Delete all records in New'));
+      await _settle(tester);
+      await tester.tap(find.text('Delete 2 records').last);
+      await _settle(tester);
+      final newCol = find.byKey(const ValueKey('crm-column-s-new'));
+      expect(find.descendant(of: newCol, matching: find.text('Acme Plumbing')), findsOneWidget);
+      expect(find.textContaining("New couldn't be emptied"), findsOneWidget);
     });
 
     testWidgets('empty pipeline offers "Add from a search" and "Create manually"', (tester) async {

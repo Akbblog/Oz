@@ -97,6 +97,10 @@ def create_router(get_current_user: Callable) -> APIRouter:
     def crm_delete_stage(stage_id: str, body: Any = Body(...), user: dict = Depends(get_current_user)):
         return run(user, lambda c, ws: stage_management.delete(c, ws, user, stage_id, body_dict(body)))
 
+    @router.post("/stages/{stage_id}/clear")
+    def crm_clear_stage(stage_id: str, user: dict = Depends(get_current_user)):
+        return run(user, lambda c, ws: stage_management.clear(c, ws, user, stage_id))
+
     @router.get("/jobs/{job_id}/state")
     def crm_job_state(job_id: str, user: dict = Depends(get_current_user)):
         return run(user, lambda c, ws: importer.job_state(c, ws, user, job_id))

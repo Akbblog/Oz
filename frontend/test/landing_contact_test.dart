@@ -118,6 +118,23 @@ void main() {
       }, () => _noNetwork);
     });
 
+    testWidgets('on a phone the coverage numbers sit side by side in one row', (tester) async {
+      await http.runWithClient(() async {
+        await _pump(tester, LandingScreen(api: _FakeApi()), size: const Size(390, 844));
+        await _settle(tester);
+        final strip = find.byKey(const ValueKey('landing-stats'));
+        await tester.scrollUntilVisible(strip, 300, scrollable: find.byType(Scrollable).first);
+        await _settle(tester, 1600);
+        final labels = ['countries', 'states & regions', 'details per lead'];
+        final tops = [
+          for (final l in labels) tester.getTopLeft(find.descendant(of: strip, matching: find.text(l))).dy
+        ];
+        expect(tops.toSet().length, 1, reason: 'all labels on the same line: $tops');
+        expect(tester.getSize(strip).height, lessThan(130));
+        expect(tester.takeException(), isNull);
+      }, () => _noNetwork);
+    });
+
     for (final size in const [Size(390, 844), Size(820, 1100)]) {
       testWidgets('lays out at ${size.width.toInt()}px without overflow', (tester) async {
         await http.runWithClient(() async {

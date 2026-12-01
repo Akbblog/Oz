@@ -96,6 +96,10 @@ class _CrmPipelineScreenState extends State<CrmPipelineScreen> {
   List<CrmPipelineColumn> _columns = const [];
   Map<String, dynamic> _summary = const {};
   final Set<String> _busy = {};
+  /// Records hidden at once while their delete runs in the background.
+  final Set<String> _removing = {};
+  /// Stages emptied at once while the server clears them.
+  final Set<String> _clearing = {};
   String? _exportingStage;
   String? _dragOver;
   int _generation = 0;
@@ -130,8 +134,10 @@ class _CrmPipelineScreenState extends State<CrmPipelineScreen> {
     try {
       final data = await _api.getPipeline(q: _filters.q, tagId: _filters.tagId, sourceJobId: _filters.sourceJobId);
       if (!mounted || generation != _generation) return;
+      final columns = CrmPipelineColumn.parse(data);
+      _hidePending(columns);
       setState(() {
-        _columns = CrmPipelineColumn.parse(data);
+        _columns = columns;
         _summary = crmMap(data['summary']);
         _loading = false;
         _error = null;
@@ -142,6 +148,29 @@ class _CrmPipelineScreenState extends State<CrmPipelineScreen> {
         _loading = false;
         _error = e;
       });
+    }
+  }
+
+  /// A reload that lands while a delete is still running must not bring the
+  /// card back for a moment.
+  void _hidePending(List<CrmPipelineColumn> columns) {
+    for (final c in columns) {
+      if (_clearing.contains(c.id)) {
+        c
+          ..items = []
+          ..values = []
+          ..count = 0
+          ..cursor = null;
+        continue;
+      }
+      if (_removing.isEmpty) continue;
+      final gone = [for (final r in c.items) if (_removing.contains(crmStr(r['id']))) r];
+      if (gone.isEmpty) continue;
+      for (final r in gone) {
+        c.addValue(r, -1);
+      }
+      c.items = [for (final r in c.items) if (!_removing.contains(crmStr(r['id']))) r];
+      c.count = math.max(0, c.count - gone.length);
     }
   }
 
@@ -305,23 +334,94 @@ class _CrmPipelineScreenState extends State<CrmPipelineScreen> {
       body: 'This permanently removes the CRM record, its notes and activities. '
           'The original search result stays available and can be added again.',
       confirmLabel: 'Delete record', danger: true);
-    if (!ok || !mounted || _busy.contains(id)) return;
-    setState(() => _busy.add(id));
+    if (!ok || !mounted || _busy.contains(id) || _removing.contains(id)) return;
+    // The card goes at once; the delete itself runs in the background.
+    final column = _columnOf(id);
+    setState(() {
+      _removing.add(id);
+      if (column != null) {
+        column.items = [for (final r in column.items) if (crmStr(r['id']) != id) r];
+        column.count = math.max(0, column.count - 1);
+        column.addValue(record, -1);
+      }
+    });
+    crmSnack(context, '$title removed from CRM.');
     try {
       await _api.deleteRecord(id, version: crmIntOrNull(record['version']));
+      _removing.remove(id);
       if (!mounted) return;
-      await _load(silent: true);
-      if (!mounted) return;
+      // Top the column up from the server once nothing else is being deleted.
+      if (_removing.isEmpty) unawaited(_load(silent: true));
       unawaited(context.read<CrmProvider?>()?.refreshCounts());
-      crmSnack(context, '$title removed from CRM.');
     } catch (e) {
+      _removing.remove(id);
       if (!mounted) return;
-      crmSnack(context, crmActionError('Deleting $title', e), error: true);
-      if (crmErrorKind(e) == CrmErrorKind.conflict) unawaited(_load(silent: true));
-    } finally {
-      if (mounted) setState(() => _busy.remove(id));
+      crmSnack(context, "$title couldn't be deleted: ${crmErrorText(e)} It is back in your pipeline.", error: true);
+      unawaited(_load(silent: true));
     }
   }
+
+  /// Empties one stage: every record on that column is deleted for good.
+  Future<void> _clearStage(CrmPipelineColumn column) async {
+    final stageId = column.id;
+    if (column.count == 0 || _clearing.contains(stageId)) return;
+    if (_filters.narrowed) {
+      crmSnack(
+          context,
+          'Clear the search and filters first. Emptying a stage deletes every record in it, '
+          'not only the ones shown.',
+          error: true);
+      return;
+    }
+    final name = column.name;
+    final amount = plural(column.count, 'record', 'records');
+    final ok = await crmConfirm(context,
+        title: 'Delete all $amount in $name?',
+        body: 'This permanently removes every record in $name, with its notes and activities. '
+            'Other stages, lost records and archived records are not touched. '
+            'The original search results stay available and can be added again. '
+            'This cannot be undone.',
+        confirmLabel: 'Delete $amount',
+        danger: true);
+    if (!ok || !mounted || _clearing.contains(stageId)) return;
+    final snapshot = column.copy();
+    setState(() {
+      _clearing.add(stageId);
+      column
+        ..items = []
+        ..values = []
+        ..count = 0
+        ..cursor = null;
+    });
+    try {
+      final result = await _api.clearStage(stageId);
+      _clearing.remove(stageId);
+      if (!mounted) return;
+      crmSnack(context, '${plural(crmInt(result['deleted_records']), 'record', 'records')} removed from $name.');
+      unawaited(_load(silent: true));
+      unawaited(context.read<CrmProvider?>()?.refreshCounts());
+    } catch (e) {
+      _clearing.remove(stageId);
+      if (!mounted) return;
+      setState(() {
+        final i = _columns.indexWhere((c) => c.id == stageId);
+        if (i >= 0) _columns[i] = snapshot;
+      });
+      crmSnack(context, "$name couldn't be emptied: ${crmErrorText(e)} Nothing was deleted.", error: true);
+      unawaited(_load(silent: true));
+    }
+  }
+
+  Widget _stageClearButton(CrmPipelineColumn column) => IconButton(
+        key: ValueKey('crm-clear-stage-${column.id}'),
+        tooltip: 'Delete all records in ${column.name}',
+        onPressed: column.count == 0 || _clearing.contains(column.id) ? null : () => _clearStage(column),
+        icon: const Icon(Icons.delete_sweep_outlined, size: 20),
+        color: UiTokens.failedFg,
+        disabledColor: UiTokens.textMuted,
+        visualDensity: VisualDensity.compact,
+        constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+      );
 
   Future<void> _loadMore(CrmPipelineColumn column) async {
     if (column.loadingMore || column.cursor == null) return;
@@ -595,6 +695,7 @@ class _CrmPipelineScreenState extends State<CrmPipelineScreen> {
                       style: const TextStyle(color: UiTokens.text, fontSize: 15, fontWeight: FontWeight.w700)),
                 ),
                 _stageDownloadButton(c),
+                _stageClearButton(c),
                 CrmBadge(label: formatCount(c.count)),
               ],
             ),
@@ -780,10 +881,11 @@ class _CrmPipelineScreenState extends State<CrmPipelineScreen> {
           child: Row(
             children: [
               Expanded(
-                child: Text('Download ${selected.name} leads',
+                child: Text('Download or empty ${selected.name}',
                     style: const TextStyle(color: UiTokens.textSecondary, fontSize: 13)),
               ),
               _stageDownloadButton(selected),
+              _stageClearButton(selected),
             ],
           ),
         ),

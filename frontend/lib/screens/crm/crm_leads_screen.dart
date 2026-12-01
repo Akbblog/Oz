@@ -139,20 +139,23 @@ class _CrmLeadsScreenState extends State<CrmLeadsScreen> {
           'The original search result stays available and can be added again.',
       confirmLabel: 'Delete record', danger: true);
     if (!ok || !mounted || _deleting.contains(id)) return;
-    setState(() => _deleting.add(id));
+    // The row goes at once; the delete itself runs in the background.
+    setState(() {
+      _deleting.add(id);
+      _items = [for (final r in _items) if (crmStr(r['id']) != id) r];
+      _total = _total > 0 ? _total - 1 : 0;
+    });
+    crmSnack(context, '$title removed from CRM.');
     try {
       await _api.deleteRecord(id, version: crmIntOrNull(record['version']));
-      if (!mounted) return;
-      await _load();
+      _deleting.remove(id);
       if (!mounted) return;
       unawaited(context.read<CrmProvider?>()?.refreshCounts());
-      crmSnack(context, '$title removed from CRM.');
     } catch (e) {
+      _deleting.remove(id);
       if (!mounted) return;
-      crmSnack(context, crmActionError('Deleting $title', e), error: true);
-      if (crmErrorKind(e) == CrmErrorKind.conflict) unawaited(_load());
-    } finally {
-      if (mounted) setState(() => _deleting.remove(id));
+      crmSnack(context, "$title couldn't be deleted: ${crmErrorText(e)} It is back in the list.", error: true);
+      unawaited(_load());
     }
   }
 

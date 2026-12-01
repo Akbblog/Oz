@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:business_scraper_app/services/crm_api.dart';
 
 /// One recorded call of [FakeCrmApi].
@@ -257,7 +259,28 @@ class FakeCrmApi extends CrmApi {
   @override
   Future<Map<String, dynamic>> deleteRecord(String id, {int? version}) async {
     calls.add(CrmCall('delete', {'id': id, 'version': version}));
+    await slowWrite?.future;
+    final f = failNext;
+    if (f != null) {
+      failNext = null;
+      throw f;
+    }
     return {'deleted': true, 'id': id};
+  }
+
+  /// When set, deletes and stage clears wait for it (a slow server).
+  Completer<void>? slowWrite;
+
+  @override
+  Future<Map<String, dynamic>> clearStage(String id) async {
+    calls.add(CrmCall('clearStage', {'id': id}));
+    await slowWrite?.future;
+    final f = failNext;
+    if (f != null) {
+      failNext = null;
+      throw f;
+    }
+    return {'deleted_records': 2, 'stages': const []};
   }
 
   @override

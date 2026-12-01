@@ -233,6 +233,10 @@ class CrmApi {
         if (replacementId != null) 'replacement_stage_id': replacementId,
       });
 
+  /// `POST /api/crm/stages/{id}/clear`: permanently removes every record the
+  /// board shows in that stage. Answers `deleted_records` and the stages.
+  Future<Map<String, dynamic>> clearStage(String id) => _post('/api/crm/stages/${_seg(id)}/clear', {});
+
   /// `GET /api/crm/jobs/{job_id}/state`: CRM state per result of a search.
   Future<Map<String, dynamic>> getJobState(String jobId) => _get('/api/crm/jobs/${_seg(jobId)}/state');
 
