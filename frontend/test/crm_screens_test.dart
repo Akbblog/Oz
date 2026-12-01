@@ -334,7 +334,35 @@ void main() {
 
       expect(callColor('rec-1'), UiTokens.completedFg);
       expect(callColor('rec-2'), UiTokens.accent);
-      expect(find.byTooltip('Call. Mobile number, likely on WhatsApp'), findsOneWidget);
+      expect(find.byTooltip('Likely on WhatsApp. Tap for WhatsApp or a call, hold to copy the number'),
+          findsOneWidget);
+
+      // A green button asks which app to use.
+      final green = find.descendant(
+          of: find.byKey(const ValueKey('crm-card-rec-1')), matching: find.widgetWithText(TextButton, 'Call'));
+      await tester.tap(green);
+      await _settle(tester);
+      expect(find.widgetWithText(PopupMenuItem<String>, 'WhatsApp'), findsOneWidget);
+      expect(find.widgetWithText(PopupMenuItem<String>, 'Call'), findsOneWidget);
+      await tester.tapAt(const Offset(5, 5));
+      await _settle(tester);
+
+      // Holding either button copies the number.
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') copied.add((call.arguments as Map)['text'] as String);
+        return null;
+      });
+      addTearDown(() =>
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      await tester.longPress(green);
+      await _settle(tester);
+      await tester.longPress(find.descendant(
+          of: find.byKey(const ValueKey('crm-card-rec-2')), matching: find.widgetWithText(TextButton, 'Call')));
+      await _settle(tester);
+      expect(copied, ['050 858 4182', '600 523321']);
+      expect(find.widgetWithText(PopupMenuItem<String>, 'WhatsApp'), findsNothing,
+          reason: 'holding copies, it does not open the menu');
     });
 
     testWidgets('a deleted card disappears at once, before the server answers', (tester) async {

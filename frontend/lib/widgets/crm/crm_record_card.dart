@@ -88,7 +88,49 @@ class CrmRecordCard extends StatelessWidget {
     if (context.mounted) crmSnack(context, "Couldn't open $label", error: true);
   }
 
-  Widget _contactAction(IconData icon, String label, VoidCallback action, {Color? color}) =>
+  /// Green Call button: the number is likely on WhatsApp, so a tap asks
+  /// which app to use.
+  Future<void> _chooseCallOrWhatsApp(BuildContext context, String phone, String whatsapp) async {
+    final box = context.findRenderObject() as RenderBox?;
+    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox?;
+    if (box == null || overlay == null) return;
+    final at = RelativeRect.fromRect(
+      Rect.fromPoints(
+        box.localToGlobal(Offset.zero, ancestor: overlay),
+        box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: overlay),
+      ),
+      Offset.zero & overlay.size,
+    );
+    final choice = await showMenu<String>(context: context, position: at, color: UiTokens.card, items: const [
+      PopupMenuItem(
+        value: 'whatsapp',
+        child: Row(children: [
+          Icon(Icons.chat_outlined, size: 18, color: UiTokens.completedFg),
+          SizedBox(width: 10),
+          Text('WhatsApp'),
+        ]),
+      ),
+      PopupMenuItem(
+        value: 'call',
+        child: Row(children: [
+          Icon(Icons.call_outlined, size: 18, color: UiTokens.accent),
+          SizedBox(width: 10),
+          Text('Call'),
+        ]),
+      ),
+    ]);
+    if (choice == null || !context.mounted) return;
+    if (choice == 'whatsapp') {
+      await _openLink(context, Uri.parse('https://wa.me/${whatsapp.replaceAll(RegExp(r'[^0-9]'), '')}'), 'WhatsApp');
+    } else {
+      await _openLink(context, _telUri(phone), 'phone');
+    }
+  }
+
+  static Uri _telUri(String phone) => Uri(scheme: 'tel', path: phone.replaceAll(RegExp(r'[^0-9+]'), ''));
+
+  Widget _contactAction(IconData icon, String label, VoidCallback action,
+          {Color? color, VoidCallback? onLongPress}) =>
       TextButton(
         style: TextButton.styleFrom(
           foregroundColor: color ?? UiTokens.accent,
@@ -97,6 +139,7 @@ class CrmRecordCard extends StatelessWidget {
           tapTargetSize: MaterialTapTargetSize.padded,
         ),
         onPressed: action,
+        onLongPress: onLongPress,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 17),
           const SizedBox(height: 3),
@@ -118,7 +161,8 @@ class CrmRecordCard extends StatelessWidget {
         record['next_activity'] is Map ? crmMap(record['next_activity']) : null;
     final hint = crmContactHint(company);
     final phone = crmStr(company['phone']);
-    final onWhatsApp = phone.isNotEmpty && crmStr(company['whatsapp']).isNotEmpty;
+    final whatsapp = crmStr(company['whatsapp']);
+    final onWhatsApp = phone.isNotEmpty && whatsapp.isNotEmpty;
     final email = crmStr(company['email']);
     final website = crmStr(company['website']);
     final address = crmStr(company['address']);
@@ -288,22 +332,27 @@ class CrmRecordCard extends StatelessWidget {
                               if (phone.isNotEmpty)
                                 Expanded(
                                   // Green when the number is a mobile that is
-                                  // likely on WhatsApp (the server's estimate).
+                                  // likely on WhatsApp (the server's estimate):
+                                  // a tap then offers WhatsApp or a call. Any
+                                  // other number dials at once. Holding the
+                                  // button copies the number.
                                   child: Tooltip(
+                                    // Hover only: a long press copies instead.
+                                    triggerMode: TooltipTriggerMode.manual,
                                     message: onWhatsApp
-                                        ? 'Call. Mobile number, likely on WhatsApp'
-                                        : 'Call',
-                                    child: _contactAction(
-                                        Icons.call_outlined,
-                                        'Call',
-                                        () => _openLink(
-                                            context,
-                                            Uri(
-                                                scheme: 'tel',
-                                                path: phone.replaceAll(
-                                                    RegExp(r'[^0-9+]'), '')),
-                                            'phone'),
-                                        color: onWhatsApp ? UiTokens.completedFg : null),
+                                        ? 'Likely on WhatsApp. Tap for WhatsApp or a call, hold to copy the number'
+                                        : 'Call. Hold to copy the number',
+                                    child: Builder(
+                                      builder: (buttonContext) => _contactAction(
+                                          Icons.call_outlined,
+                                          'Call',
+                                          onWhatsApp
+                                              ? () => _chooseCallOrWhatsApp(buttonContext, phone, whatsapp)
+                                              : () => _openLink(context, _telUri(phone), 'phone'),
+                                          color: onWhatsApp ? UiTokens.completedFg : null,
+                                          onLongPress: () =>
+                                              copyWithSnack(context, phone, message: 'Phone copied')),
+                                    ),
                                   ),
                                 ),
                               if (email.isNotEmpty)
