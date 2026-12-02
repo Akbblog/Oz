@@ -530,6 +530,56 @@ class FindSteps extends StatelessWidget {
   }
 }
 
+/// Admin-only switch between a normal (Google Maps) search and "Active
+/// advertisers". The pages show it to admins only.
+class FindModeSwitch extends StatelessWidget {
+  final bool advertisers;
+  final ValueChanged<bool> onChanged;
+
+  const FindModeSwitch({super.key, required this.advertisers, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 10,
+      runSpacing: 6,
+      children: [
+        SegmentedButton<bool>(
+          showSelectedIcon: false,
+          style: ButtonStyle(
+            minimumSize: const WidgetStatePropertyAll(Size(56, 44)),
+            foregroundColor:
+                WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : UiTokens.text),
+            backgroundColor: WidgetStateProperty.resolveWith(
+                (s) => s.contains(WidgetState.selected) ? UiTokens.primary : UiTokens.background),
+            side: const WidgetStatePropertyAll(BorderSide(color: UiTokens.border)),
+          ),
+          segments: const [
+            ButtonSegment<bool>(value: false, label: Text('Google Maps'), tooltip: 'Businesses listed on Google Maps'),
+            ButtonSegment<bool>(
+              value: true,
+              label: Text(SearchSource.advertisersLabel),
+              tooltip: 'Businesses running ads right now (Meta Ad Library)',
+            ),
+          ],
+          selected: {advertisers},
+          onSelectionChanged: (s) => onChanged(s.first),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: UiTokens.border),
+          ),
+          child: const Text('Admin',
+              style: TextStyle(color: UiTokens.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
+        ),
+      ],
+    );
+  }
+}
+
 /// Outline of text fields in Find leads: 3.6:1 against the card and 4.1:1
 /// against the field fill (WCAG 1.4.11), unlike [UiTokens.border] (≈1.4:1).
 const Color findFieldBorder = Color(0xFF737A85);

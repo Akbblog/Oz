@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'dart:async';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/environment.dart';
 import '../core/error_handler.dart';
+import '../core/search_source.dart';
 
 class ApiService {
   // Dynamic base URL based on environment
@@ -299,7 +301,44 @@ class ApiService {
     List<String> requiredFields = const [],
     bool exactLeadDetails = false,
     String? idempotencyKey,
-  }) async {
+  }) =>
+      postJob(
+        {
+          'category': category,
+          'cities_data': citiesData,
+          'max_results_per_city': maxResultsPerCity,
+          if (requiredFields.isNotEmpty) 'required_fields': requiredFields,
+          if (exactLeadDetails) 'exact_lead_details': true,
+        },
+        idempotencyKey: idempotencyKey,
+      );
+
+  /// Creates an "Active advertisers" job (admins only; others get 403):
+  /// `source: meta_ads` and one `"All areas, <Region>"` entry per region
+  /// instead of cities. `max_results_per_city` then counts per region.
+  Future<Map<String, dynamic>> createAdvertiserJob({
+    required String category,
+    required List<String> regions,
+    int maxResultsPerRegion = 10,
+    List<String> requiredFields = const [],
+    bool exactLeadDetails = false,
+    String? idempotencyKey,
+  }) =>
+      postJob(
+        {
+          'category': category,
+          'cities_data': regions.map(SearchSource.allAreasEntry).toList(),
+          'max_results_per_city': maxResultsPerRegion,
+          if (requiredFields.isNotEmpty) 'required_fields': requiredFields,
+          if (exactLeadDetails) 'exact_lead_details': true,
+          'source': SearchSource.metaAds,
+        },
+        idempotencyKey: idempotencyKey,
+      );
+
+  /// POST /api/jobs with [body] (see [createScrapingJob] for the key).
+  @visibleForTesting
+  Future<Map<String, dynamic>> postJob(Map<String, dynamic> body, {String? idempotencyKey}) async {
     try {
       final headers = await _getHeaders();
       if (idempotencyKey != null) headers['Idempotency-Key'] = idempotencyKey;
@@ -307,13 +346,7 @@ class ApiService {
           .post(
             Uri.parse('$baseUrl/api/jobs'),
             headers: headers,
-            body: jsonEncode({
-              'category': category,
-              'cities_data': citiesData,
-              'max_results_per_city': maxResultsPerCity,
-              if (requiredFields.isNotEmpty) 'required_fields': requiredFields,
-              if (exactLeadDetails) 'exact_lead_details': true,
-            }),
+            body: jsonEncode(body),
           )
           .timeout(timeout);
 

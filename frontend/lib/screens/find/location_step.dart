@@ -24,6 +24,10 @@ import 'selection_bar.dart';
 /// Selections live in [SearchSetupProvider], which never drops cities by
 /// itself: this page asks before switching region or country (and before
 /// "Clear all" with more than 5 cities) and then calls `discardCities`.
+///
+/// Admins also get a mode switch on the country level. In "Active
+/// advertisers" mode `/find?country=X` is a list of regions to tick (no city
+/// level), kept apart from the city selection.
 class FindLocationStep extends StatefulWidget {
   /// Optional API (tests); defaults to the app's shared catalog.
   final ApiService? api;
@@ -128,11 +132,14 @@ class _FindLocationStepState extends State<FindLocationStep> {
     }
   }
 
+  /// "Active advertisers" mode, for admins only.
+  bool get _adMode => _auth.isAdmin && _setup.isAdvertiserMode;
+
   void _onInputsChanged() {
     if (!mounted) return;
     if (!_auth.isAuthenticated) return;
     _estimator.request(
-      numCities: _setup.cityCount,
+      numCities: _adMode ? _setup.adRegions.length : _setup.cityCount,
       maxResults: _setup.maxResultsPerCity,
       requiredFields: _setup.requiredFields,
     );
@@ -232,6 +239,10 @@ class _FindLocationStepState extends State<FindLocationStep> {
     _synced = true;
     final country = _urlCountry;
     if (country == null || !_catalog.hasCountry(country)) return;
+    if (_adMode) {
+      if (!SearchSource.advertisersUnsupportedCountries.contains(country)) _setup.setAdCountry(country);
+      return;
+    }
     if (_setup.country != country) {
       if (!await _confirmCountry(country)) {
         if (mounted) {
@@ -264,6 +275,13 @@ class _FindLocationStepState extends State<FindLocationStep> {
     if (!await _confirmCountry(country)) return;
     if (!mounted) return;
     _setup.setCountry(country);
+    _regionQuery.clear();
+    _regionFilter = '';
+    Navigator.of(context).pushNamed(findUrl(country: country), arguments: findChildArgs);
+  }
+
+  void _pickAdCountry(String country) {
+    _setup.setAdCountry(country);
     _regionQuery.clear();
     _regionFilter = '';
     Navigator.of(context).pushNamed(findUrl(country: country), arguments: findChildArgs);
@@ -348,6 +366,20 @@ class _FindLocationStepState extends State<FindLocationStep> {
     return ListenableBuilder(
       listenable: Listenable.merge([_catalog, _estimator]),
       builder: (context, _) {
+        if (_adMode) {
+          return Column(
+            children: [
+              Expanded(child: _content(setup, const [], signedIn)),
+              FindSelectionBar(
+                catalog: _catalog,
+                estimate: signedIn ? _estimator.estimate : null,
+                country: setup.adCountry,
+                advertiserTerm: _catalog.regionTerm(setup.adCountry),
+                onContinue: _continue,
+              ),
+            ],
+          );
+        }
         final country = _selectionCountry;
         _catalog.prefetchFor(setup.cities, country: country);
         final unlisted = _catalog.noLongerListed(setup.cities, country: country);
@@ -383,6 +415,7 @@ class _FindLocationStepState extends State<FindLocationStep> {
     final country = _urlCountry;
     if (country == null) return _countryLevel(setup, unlisted, signedIn);
     if (!_catalog.hasCountry(country)) return _unknownCountry(country);
+    if (_adMode) return _adRegionLevel(setup, country);
     if (_isPhone) {
       final region = _urlRegion;
       if (region == null) return _phoneRegionLevel(setup, country, unlisted);
@@ -485,13 +518,18 @@ class _FindLocationStepState extends State<FindLocationStep> {
     final width = MediaQuery.sizeOf(context).width;
     final showAside = width >= 1320;
     final q = _countryFilter.trim().toLowerCase();
-    final countries = _catalog.countries
+    final ad = _adMode;
+    // Countries the advertiser search cannot cover are not offered in that mode.
+    bool offered(String c) => !ad || !SearchSource.advertisersUnsupportedCountries.contains(c);
+    final allCountries = _catalog.countries.where(offered).toList();
+    final countries = allCountries
         .where((c) => q.isEmpty || c.toLowerCase().contains(q) || countryDisplayName(c).toLowerCase().contains(q))
         .toList();
-    final regionHits = _regionMatches(q);
-    final recents = signedIn ? _recentPlaces() : const <_RecentPlace>[];
+    final regionHits = _regionMatches(q).where((hit) => offered(hit.$1)).toList();
+    final recents = signedIn && !ad ? _recentPlaces() : const <_RecentPlace>[];
     final draftCountry = _selectionCountry;
-    final showDraft = setup.cities.isNotEmpty && draftCountry != null && _catalog.hasCountry(draftCountry);
+    final showDraft =
+        !ad && setup.cities.isNotEmpty && draftCountry != null && _catalog.hasCountry(draftCountry);
     var regionTotal = 0, cityTotal = 0;
     for (final c in _catalog.countries) {
       regionTotal += _catalog.regionsOf(c).length;
@@ -507,6 +545,10 @@ class _FindLocationStepState extends State<FindLocationStep> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const FindSteps(current: 1),
+                if (_auth.isAdmin) ...[
+                  const SizedBox(height: 14),
+                  FindModeSwitch(advertisers: ad, onChanged: setup.setAdvertiserMode),
+                ],
                 const SizedBox(height: 18),
                 Semantics(
                   header: true,
@@ -515,11 +557,14 @@ class _FindLocationStepState extends State<FindLocationStep> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  cityTotal > 0
-                      ? 'Start with a country, then pick its states and cities. '
-                          '${formatCount(_catalog.countries.length)} countries, ${formatCount(regionTotal)} regions and '
-                          '${formatCount(cityTotal)} cities to choose from.'
-                      : 'Start with a country, then pick its states and cities.',
+                  ad
+                      ? 'Start with a country, then pick its states or regions. We find businesses that are '
+                          'running ads right now (source: Meta Ad Library).'
+                      : cityTotal > 0
+                          ? 'Start with a country, then pick its states and cities. '
+                              '${formatCount(_catalog.countries.length)} countries, ${formatCount(regionTotal)} regions and '
+                              '${formatCount(cityTotal)} cities to choose from.'
+                          : 'Start with a country, then pick its states and cities.',
                   style: findSecondaryStyle.copyWith(fontSize: 14, height: 1.45),
                 ),
                 const SizedBox(height: 16),
@@ -559,8 +604,8 @@ class _FindLocationStepState extends State<FindLocationStep> {
                 const SizedBox(height: 18),
                 Text(
                   q.isEmpty
-                      ? 'All countries (${_catalog.countries.length})'
-                      : '${countries.length} of ${_catalog.countries.length} countries match “${_countryFilter.trim()}”',
+                      ? 'All countries (${allCountries.length})'
+                      : '${countries.length} of ${allCountries.length} countries match “${_countryFilter.trim()}”',
                   style: findSecondaryStyle,
                 ),
                 const SizedBox(height: 10),
@@ -614,7 +659,7 @@ class _FindLocationStepState extends State<FindLocationStep> {
 
   /// A region found by the search: opens that region directly.
   Widget _regionHit(String country, String region) {
-    final cities = _catalog.cityCount(country, region);
+    final cities = _adMode ? null : _catalog.cityCount(country, region);
     final label = '$region, ${countryDisplayName(country)}';
     return Semantics(
       button: true,
@@ -629,6 +674,11 @@ class _FindLocationStepState extends State<FindLocationStep> {
         side: const BorderSide(color: UiTokens.border),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
         onPressed: () async {
+          if (_adMode) {
+            _pickAdCountry(country);
+            _setup.addAdRegions([region]);
+            return;
+          }
           await _pickCountry(country);
           if (mounted) await _pickRegion(country, region, push: _isPhone);
         },
@@ -824,12 +874,15 @@ class _FindLocationStepState extends State<FindLocationStep> {
     final name = countryDisplayName(key);
     final n = _catalog.regionsOf(key).length;
     final countText = termCount(n, _catalog.regionTerm(key));
-    final cities = _cityTotal(key);
-    final current = key == _selectionCountry && setup.cities.isNotEmpty;
+    final ad = _adMode;
+    final cities = ad ? 0 : _cityTotal(key);
+    final current = ad
+        ? key == setup.adCountry && setup.adRegions.isNotEmpty
+        : key == _selectionCountry && setup.cities.isNotEmpty;
     return FindRow(
       semanticLabel: '$name, $countText${current ? ', has your selection' : ''}',
       selected: current,
-      onActivate: () => _pickCountry(key),
+      onActivate: () => ad ? _pickAdCountry(key) : _pickCountry(key),
       color: UiTokens.card,
       borderRadius: BorderRadius.circular(14),
       side: BorderSide(color: current ? UiTokens.accent : UiTokens.border, width: current ? 1.5 : 1),
@@ -907,33 +960,7 @@ class _FindLocationStepState extends State<FindLocationStep> {
         children: [
           const FindSteps(current: 1),
           const SizedBox(height: 12),
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: UiTokens.card,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: UiTokens.border),
-                ),
-                child: Semantics(
-                  header: true,
-                  child: FindCountryLabel(countryKey: country, flagSize: 18),
-                ),
-              ),
-              TextButton(
-                style: TextButton.styleFrom(
-                  foregroundColor: UiTokens.accent,
-                  minimumSize: const Size(64, 48),
-                  textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                ),
-                onPressed: () => goUpTo(context, '/find'),
-                child: const Text('Change country'),
-              ),
-            ],
-          ),
+          _countryHeader(country),
           if (unlisted.isNotEmpty) ...[
             const SizedBox(height: 8),
             _unlistedNotice(unlisted, country),
@@ -970,6 +997,126 @@ class _FindLocationStepState extends State<FindLocationStep> {
                   ),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// "[flag] Canada   Change country" above the lists (tablet/desktop).
+  Widget _countryHeader(String country) {
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 12,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: UiTokens.card,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: UiTokens.border),
+          ),
+          child: Semantics(
+            header: true,
+            child: FindCountryLabel(countryKey: country, flagSize: 18),
+          ),
+        ),
+        TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: UiTokens.accent,
+            minimumSize: const Size(64, 48),
+            textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          ),
+          onPressed: () => goUpTo(context, '/find'),
+          child: const Text('Change country'),
+        ),
+      ],
+    );
+  }
+
+  // ------------------------------------------- "Active advertisers" level
+
+  /// Regions of [country] as checkbox rows: the whole region is searched,
+  /// so there is no city level in this mode.
+  Widget _adRegionLevel(SearchSetupProvider setup, String country) {
+    if (SearchSource.advertisersUnsupportedCountries.contains(country)) {
+      return _messageWithAction(
+        '${SearchSource.advertisersLabel} is not available for ${countryDisplayName(country)}.',
+        'See all countries',
+        () => goUpTo(context, '/find'),
+      );
+    }
+    final term = _catalog.regionTerm(country);
+    final q = _regionFilter.trim().toLowerCase();
+    final regions = _catalog.regionsOf(country).where((r) => q.isEmpty || r.toLowerCase().contains(q)).toList();
+    return Padding(
+      padding: _pagePadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_isPhone)
+            _phoneHeader(back: 'Countries', onBack: () => goUpTo(context, '/find'), country: country)
+          else ...[
+            const FindSteps(current: 1),
+            const SizedBox(height: 12),
+            _countryHeader(country),
+          ],
+          const SizedBox(height: 10),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              const AdvertiserModeTag(),
+              Text(
+                'Pick the ${pluralTerm(term)} to search. Each one is searched as a whole, so there are no cities to choose.',
+                style: findSecondaryStyle,
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Expanded(
+            child: Container(
+              decoration: findCardDecoration(),
+              padding: const EdgeInsets.all(12),
+              child: FocusTraversalGroup(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FindSearchField(
+                      controller: _regionQuery,
+                      hint: 'Search ${pluralTerm(term)}',
+                      onChanged: (v) => setState(() => _regionFilter = v),
+                    ),
+                    const SizedBox(height: 8),
+                    if (regions.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Text('No $term matches your search.', style: findSecondaryStyle),
+                      ),
+                    Expanded(
+                      child: LayoutBuilder(builder: (context, constraints) {
+                        final w = constraints.maxWidth;
+                        return GridView.builder(
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: w >= 720 ? 3 : (w >= 400 ? 2 : 1),
+                            mainAxisExtent: 48,
+                            crossAxisSpacing: 8,
+                          ),
+                          itemCount: regions.length,
+                          itemBuilder: (context, i) => _CityRow(
+                            city: regions[i],
+                            label: regions[i],
+                            selected: setup.isAdRegionSelected(regions[i]),
+                            onToggle: () => setup.toggleAdRegion(regions[i]),
+                          ),
+                        );
+                      }),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ],
@@ -1292,14 +1439,17 @@ class _FindLocationStepState extends State<FindLocationStep> {
 /// moves focus to the row (see [FindRow]).
 class _CityRow extends StatelessWidget {
   final String city;
+
+  /// Text shown instead of the city's name (region rows).
+  final String? label;
   final bool selected;
   final VoidCallback onToggle;
 
-  const _CityRow({required this.city, required this.selected, required this.onToggle});
+  const _CityRow({required this.city, required this.selected, required this.onToggle, this.label});
 
   @override
   Widget build(BuildContext context) {
-    final name = displayCityName(city);
+    final name = label ?? displayCityName(city);
     return FindRow(
       semanticLabel: name,
       checked: selected,

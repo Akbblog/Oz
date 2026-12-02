@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/search_source.dart';
+
 /// The search being set up in "Find leads" (step 1 Location, step 2 Details).
 ///
 /// App-global so the selection survives navigation, the guest sign-in and a
@@ -22,6 +24,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// * [setCountry] / [setRegion] never drop cities by themselves. The UI asks
 ///   [citiesOutside] / [hasSelection], confirms with the user, and only then
 ///   calls [discardCities].
+///
+/// "Active advertisers" mode (admins only, [isAdvertiserMode]) searches whole
+/// states/regions instead of cities. Its country and regions ([adCountry],
+/// [adRegions]) are kept apart from the city selection and only in memory,
+/// so the saved drafts of a normal search are never changed by it. Business
+/// type, leads per unit and lead details are shared by both modes.
 class SearchSetupProvider with ChangeNotifier {
   SearchSetupProvider({bool autoLoad = true}) {
     if (autoLoad) unawaited(load());
@@ -45,6 +53,9 @@ class SearchSetupProvider with ChangeNotifier {
   String? _region;
   final List<String> _cities = <String>[];
   final List<String> _extraCities = <String>[];
+  bool _advertiserMode = false;
+  String? _adCountry;
+  final List<String> _adRegions = <String>[];
   String _category = '';
   int _maxResultsPerCity = defaultMaxResults;
   final _requiredFields = requiredFieldLabels.keys.toSet();
@@ -89,6 +100,19 @@ class SearchSetupProvider with ChangeNotifier {
 
   bool get hasSelection => _cities.isNotEmpty || _extraCities.isNotEmpty;
   int get cityCount => allCities.length;
+
+  /// True while the "Active advertisers" mode is on. The pages also check
+  /// that the user is an admin before they act on it.
+  bool get isAdvertiserMode => _advertiserMode;
+
+  /// Country picked in "Active advertisers" mode.
+  String? get adCountry => _adCountry;
+
+  /// Regions (states, provinces, ...) picked in "Active advertisers" mode,
+  /// by the names the location data uses, in the order they were added.
+  List<String> get adRegions => List<String>.unmodifiable(_adRegions);
+
+  bool isAdRegionSelected(String region) => _adRegions.contains(region);
   bool get isLoaded => _loaded;
 
   /// True when [load] found a saved draft (for a "restored" notice).
@@ -158,6 +182,49 @@ class SearchSetupProvider with ChangeNotifier {
     _country = next;
     _region = null;
     _changed();
+  }
+
+  // "Active advertisers" mode: in memory only (never written to the drafts).
+
+  void setAdvertiserMode(bool on) {
+    if (on == _advertiserMode) return;
+    _advertiserMode = on;
+    _notify();
+  }
+
+  /// Sets the country of the advertiser search; its regions belong to the
+  /// country, so a different country starts with none selected.
+  void setAdCountry(String? country) {
+    final next = (country == null || country.trim().isEmpty) ? null : country.trim();
+    if (next == _adCountry) return;
+    // "Run again" may restore regions without a country: naming it keeps them.
+    if (_adCountry != null) _adRegions.clear();
+    _adCountry = next;
+    _notify();
+  }
+
+  void toggleAdRegion(String region) {
+    final r = region.trim();
+    if (r.isEmpty) return;
+    if (!_adRegions.remove(r)) _adRegions.add(r);
+    _notify();
+  }
+
+  void addAdRegions(Iterable<String> regions) {
+    var changed = false;
+    for (final raw in regions) {
+      final r = raw.trim();
+      if (r.isEmpty || _adRegions.contains(r)) continue;
+      _adRegions.add(r);
+      changed = true;
+    }
+    if (changed) _notify();
+  }
+
+  void clearAdRegions() {
+    if (_adRegions.isEmpty) return;
+    _adRegions.clear();
+    _notify();
   }
 
   /// Sets the region being browsed. Does not remove any selected city.
@@ -279,7 +346,35 @@ class SearchSetupProvider with ChangeNotifier {
   /// own `max_results_per_city` (capped at 100 and flagged when larger),
   /// `country`/`region` when the server provides them, otherwise the region
   /// shared by all of its cities.
+  ///
+  /// An "Active advertisers" search restores that mode with its regions and
+  /// leaves the city selection (and its draft) as it is.
   void loadFromJob(Map<String, dynamic> job) {
+    if (SearchSource.isAdvertisers(job['source'])) {
+      final jobCountry = job['country'];
+      final regions = <String>[];
+      final rawCities = job['cities'];
+      if (rawCities is List) {
+        for (final c in rawCities) {
+          final r = SearchSource.regionOfAllAreas('$c') ?? regionOf('$c');
+          if (r != null && !regions.contains(r)) regions.add(r);
+        }
+      }
+      _advertiserMode = true;
+      _adCountry = (jobCountry is String && jobCountry.trim().isNotEmpty) ? jobCountry.trim() : null;
+      _adRegions
+        ..clear()
+        ..addAll(regions);
+      _category = '${job['category'] ?? ''}'.trim();
+      _restoreRequiredFields(job['required_fields'], exact: job['exact_lead_details'] == true);
+      final n = normalizeMaxResults(job['max_results_per_city']);
+      _maxResultsPerCity = n.value;
+      _maxResultsWasCapped = n.capped;
+      _restoredFromDraft = false;
+      _changed();
+      return;
+    }
+    _advertiserMode = false;
     final cities = <String>[];
     final raw = job['cities'];
     if (raw is List) {
@@ -319,6 +414,9 @@ class SearchSetupProvider with ChangeNotifier {
     _region = null;
     _cities.clear();
     _extraCities.clear();
+    _advertiserMode = false;
+    _adCountry = null;
+    _adRegions.clear();
     _category = '';
     _restoreRequiredFields(null, exact: false);
     _maxResultsPerCity = defaultMaxResults;

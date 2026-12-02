@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/error_handler.dart';
+import '../core/search_source.dart';
 import '../services/api_service.dart';
 import '../core/utils/server_time.dart';
 import '../core/utils/refresh_bus.dart';
@@ -49,6 +50,9 @@ class ScrapingJob {
   int maxResultsPerCity;
   List<String> requiredFields;
   bool exactLeadDetails;
+
+  /// [SearchSource.maps] or [SearchSource.metaAds] ("Active advertisers").
+  String source;
   ScrapingStatus status;
   bool isQueued;
   int progress;
@@ -78,6 +82,7 @@ class ScrapingJob {
     this.maxResultsPerCity = 0,
     this.requiredFields = const [],
     this.exactLeadDetails = false,
+    this.source = SearchSource.maps,
     this.status = ScrapingStatus.idle,
     this.isQueued = false,
     this.progress = 0,
@@ -97,6 +102,7 @@ class ScrapingJob {
   })  : results = results ?? <Map<String, dynamic>>[],
         logs = logs ?? <String>[];
 
+  bool get isAdvertiserSearch => SearchSource.isAdvertisers(source);
   bool get isActive => status == ScrapingStatus.running;
   bool get isTerminal =>
       status == ScrapingStatus.completed ||
@@ -143,6 +149,10 @@ class ScrapingJob {
     }
     if (json['exact_lead_details'] case final bool exact) {
       exactLeadDetails = exact;
+    }
+    // Missing or null on old jobs and partial payloads: keep what we know.
+    if (json['source'] case final String src when src.isNotEmpty) {
+      source = src;
     }
     creditCharged = (json['credit_charged'] as num?)?.toInt() ?? creditCharged;
     creditRefunded = (json['credit_refunded'] as num?)?.toInt() ?? creditRefunded;
@@ -254,10 +264,15 @@ class ScraperProvider with ChangeNotifier {
   }
 
   static String _searchSignature(
-      String category, List<String> cities, int maxResults, List<String> requiredFields, bool exactLeadDetails) {
+      String category, List<String> cities, int maxResults, List<String> requiredFields, bool exactLeadDetails,
+      [String source = SearchSource.maps]) {
     final fields = requiredFields.toSet().toList()..sort();
-    return '$category|${cities.join(';')}|$maxResults|${fields.join(',')}|$exactLeadDetails';
+    final base = '$category|${cities.join(';')}|$maxResults|${fields.join(',')}|$exactLeadDetails';
+    return SearchSource.isAdvertisers(source) ? '$base|$source' : base;
   }
+
+  static String _jobSignature(ScrapingJob job) => _searchSignature(
+      job.category, job.cities, job.maxResultsPerCity, job.requiredFields, job.exactLeadDetails, job.source);
 
   /// Creates a job. Returns true when a job is (or already was) running.
   ///
@@ -270,6 +285,42 @@ class ScraperProvider with ChangeNotifier {
     int maxResultsPerCity = 10,
     List<String> requiredFields = const [],
     bool exactLeadDetails = false,
+  }) =>
+      _start(
+        category: category,
+        citiesData: citiesData,
+        maxResultsPerCity: maxResultsPerCity,
+        requiredFields: requiredFields,
+        exactLeadDetails: exactLeadDetails,
+        source: SearchSource.maps,
+      );
+
+  /// Creates an "Active advertisers" job (admins only) for [regions]: same
+  /// retry and idempotency rules as [startScraping].
+  Future<bool> startAdvertiserSearch({
+    required String category,
+    required List<String> regions,
+    int maxResultsPerRegion = 10,
+    List<String> requiredFields = const [],
+    bool exactLeadDetails = false,
+  }) =>
+      _start(
+        category: category,
+        citiesData: regions,
+        maxResultsPerCity: maxResultsPerRegion,
+        requiredFields: requiredFields,
+        exactLeadDetails: exactLeadDetails,
+        source: SearchSource.metaAds,
+      );
+
+  /// [citiesData] holds region names when [source] is [SearchSource.metaAds].
+  Future<bool> _start({
+    required String category,
+    required List<String> citiesData,
+    required int maxResultsPerCity,
+    required List<String> requiredFields,
+    required bool exactLeadDetails,
+    required String source,
   }) async {
     // Only block a second press while a start is in flight. A search that is
     // already running keeps running on the server (it stays in the live chip
@@ -282,7 +333,16 @@ class ScraperProvider with ChangeNotifier {
     }
 
     final fields = List<String>.of(requiredFields);
-    final signature = _searchSignature(category, citiesData, maxResultsPerCity, fields, exactLeadDetails);
+    final advertisers = SearchSource.isAdvertisers(source);
+    // Signature of the job as the server will report it (reattach after an
+    // uncertain response compares against the job's own cities).
+    final signature = _searchSignature(
+        category,
+        advertisers ? citiesData.map(SearchSource.allAreasEntry).toList() : citiesData,
+        maxResultsPerCity,
+        fields,
+        exactLeadDetails,
+        source);
     if (_pendingKey == null || _pendingSignature != signature) {
       _pendingKey = newIdempotencyKey();
       _pendingSignature = signature;
@@ -297,19 +357,28 @@ class ScraperProvider with ChangeNotifier {
     try {
       for (var attempt = 0; attempt < 3; attempt++) {
         try {
-          final jobData = await _apiService.createScrapingJob(
-            category: category,
-            citiesData: citiesData,
-            maxResultsPerCity: maxResultsPerCity,
-            requiredFields: fields,
-            exactLeadDetails: exactLeadDetails,
-            idempotencyKey: key,
-          );
+          final jobData = advertisers
+              ? await _apiService.createAdvertiserJob(
+                  category: category,
+                  regions: citiesData,
+                  maxResultsPerRegion: maxResultsPerCity,
+                  requiredFields: fields,
+                  exactLeadDetails: exactLeadDetails,
+                  idempotencyKey: key,
+                )
+              : await _apiService.createScrapingJob(
+                  category: category,
+                  citiesData: citiesData,
+                  maxResultsPerCity: maxResultsPerCity,
+                  requiredFields: fields,
+                  exactLeadDetails: exactLeadDetails,
+                  idempotencyKey: key,
+                );
           _pendingKey = null;
           _pendingSignature = null;
           final balance = jobData['credit_balance'];
           if (balance is num) CreditProvider.instance.setBalance(balance.toInt());
-          _attach(ScrapingJob.fromJson(Map<String, dynamic>.from(jobData)));
+          _attach(ScrapingJob.fromJson(Map<String, dynamic>.from(jobData))..source = source);
           RefreshBus.notifyJobsChanged();
           return true;
         } catch (e) {
@@ -370,8 +439,7 @@ class ScraperProvider with ChangeNotifier {
     final current = _currentJob;
     if (current != null && current.isActive &&
         (preferSignature == null ||
-            _searchSignature(current.category, current.cities,
-                current.maxResultsPerCity, current.requiredFields, current.exactLeadDetails) == preferSignature)) {
+            _jobSignature(current) == preferSignature)) {
       return true;
     }
     try {
@@ -383,8 +451,7 @@ class ScraperProvider with ChangeNotifier {
         }
         for (final data in jobs) {
           final job = ScrapingJob.fromJson(data);
-          if (_searchSignature(job.category, job.cities,
-                  job.maxResultsPerCity, job.requiredFields, job.exactLeadDetails) == preferSignature) {
+          if (_jobSignature(job) == preferSignature) {
             _attach(job);
             return true;
           }

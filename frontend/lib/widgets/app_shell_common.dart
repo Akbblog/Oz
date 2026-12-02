@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../core/search_source.dart';
 import '../core/utils/server_time.dart';
 import 'country_flag_badge.dart';
+
+export '../core/search_source.dart';
 
 /// Visual tokens of the user-facing redesign (dark theme, plan §10).
 class UiTokens {
@@ -145,8 +148,37 @@ String? jobPlaceLabel(Map<String, dynamic> job) {
   return parts.isEmpty ? null : parts.join(', ');
 }
 
+/// What one requested place of a search is called: a city, or a whole region
+/// for an "Active advertisers" search ("All areas, California").
+({String one, String many}) jobUnitWords(Map<String, dynamic> job) =>
+    jobIsAdvertiserSearch(job) ? (one: 'region', many: 'regions') : (one: 'city', many: 'cities');
+
+/// "1 city" / "4 cities" (or "2 regions" for an "Active advertisers" search).
+String jobUnitCount(Map<String, dynamic> job, num n) {
+  final u = jobUnitWords(job);
+  return plural(n, u.one, u.many);
+}
+
+/// "California +2 · USA" for an "Active advertisers" search.
+String _advertiserRegionsSummary(Map<String, dynamic> job) {
+  final regions = jobCities(job).map(SearchSource.displayPlace).toList();
+  String names;
+  if (regions.isEmpty) {
+    final total = jobInt(job, 'total_cities');
+    names = total > 0 ? plural(total, 'region', 'regions') : '';
+  } else if (regions.length <= 2) {
+    names = regions.join(', ');
+  } else {
+    names = '${regions.first} +${regions.length - 1}';
+  }
+  final country = jobCountry(job);
+  if (country == null || names.toLowerCase() == country.toLowerCase()) return names;
+  return names.isEmpty ? country : '$names · $country';
+}
+
 /// "Montreal +3 · Quebec, Canada", "Montreal, Laval · Quebec, Canada".
 String jobCitiesSummary(Map<String, dynamic> job) {
+  if (jobIsAdvertiserSearch(job)) return _advertiserRegionsSummary(job);
   final cities = jobCities(job);
   String names;
   if (cities.isEmpty) {
@@ -166,7 +198,8 @@ String jobCitiesSummary(Map<String, dynamic> job) {
 }
 
 /// [jobCitiesSummary] with the country's flag in front (decorative; the
-/// country name is in the text). No flag when the country is unknown.
+/// country name is in the text). No flag when the country is unknown. An
+/// "Active advertisers" search gets its [AdvertiserModeTag] above the line.
 class JobCitiesLine extends StatelessWidget {
   final Map<String, dynamic> job;
   final double fontSize;
@@ -175,6 +208,19 @@ class JobCitiesLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final line = _line();
+    if (!jobIsAdvertiserSearch(job)) return line;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Padding(padding: EdgeInsets.only(top: 1, bottom: 3), child: AdvertiserModeTag()),
+        line,
+      ],
+    );
+  }
+
+  Widget _line() {
     final text = Text(jobCitiesSummary(job), style: TextStyle(color: UiTokens.textSecondary, fontSize: fontSize));
     final country = jobCountry(job);
     if (country == null) return text;
@@ -195,9 +241,46 @@ class JobCitiesLine extends StatelessWidget {
 String jobCitiesInPlace(Map<String, dynamic> job) {
   final total = jobInt(job, 'total_cities');
   final n = total > 0 ? total : jobCities(job).length;
+  if (jobIsAdvertiserSearch(job)) {
+    final country = jobCountry(job);
+    final regions = plural(n, 'region', 'regions');
+    return country == null ? regions : '$regions in $country';
+  }
   final place = jobPlaceLabel(job);
   final cities = plural(n, 'city', 'cities');
   return place == null ? cities : '$cities in $place';
+}
+
+/// Small "Active advertisers" label for a search made in that mode (shown
+/// next to the search wherever it is listed).
+class AdvertiserModeTag extends StatelessWidget {
+  const AdvertiserModeTag({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: UiTokens.selectedSurface,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: UiTokens.accent.withValues(alpha: 0.45)),
+      ),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.campaign_outlined, size: 14, color: UiTokens.accent),
+          SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              SearchSource.advertisersLabel,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: UiTokens.accent, fontSize: 12, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 String jobCategory(Map<String, dynamic> job) {
@@ -290,10 +373,11 @@ String? jobCityOutcomeLine(Map<String, dynamic> job) {
   if (!jobIsTerminal(job)) return null;
   final c = CitySummary.of(job);
   if (c == null || c.total == 0) return null;
+  final u = jobUnitWords(job);
   final parts = <String>[
     c.searched == c.total
-        ? (c.total == 1 ? '1 city searched' : 'All ${formatCount(c.total)} cities searched')
-        : '${formatCount(c.searched)} of ${plural(c.total, 'city', 'cities')} searched',
+        ? (c.total == 1 ? '1 ${u.one} searched' : 'All ${formatCount(c.total)} ${u.many} searched')
+        : '${formatCount(c.searched)} of ${plural(c.total, u.one, u.many)} searched',
     '${formatCount(c.withLeads)} with leads',
     if (c.empty > 0) '${formatCount(c.empty)} with no leads',
     if (c.timedOut > 0) '${formatCount(c.timedOut)} timed out',
@@ -324,7 +408,7 @@ SearchStatusInfo searchStatusOf(Map<String, dynamic> job) {
       if (timedOut > 0) {
         return SearchStatusInfo(
           SearchStatusKind.partial,
-          'Completed · ${plural(timedOut, 'city', 'cities')} timed out',
+          'Completed · ${jobUnitCount(job, timedOut)} timed out',
           UiTokens.partialFg,
           UiTokens.partialBg,
           Icons.warning_amber_rounded,

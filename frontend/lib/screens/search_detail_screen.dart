@@ -194,6 +194,7 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
       'job_id': job.jobId,
       'status': _statusString(job),
       'category': job.category,
+      'source': job.source,
       'cities': job.cities,
       'country': m['country'],
       'region': m['region'],
@@ -234,14 +235,20 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
 
   int _totalCities(ScrapingJob job) => job.totalCities > 0 ? job.totalCities : job.cities.length;
 
+  /// "city"/"cities", or "region"/"regions" for an "Active advertisers" search.
+  ({String one, String many}) _unit(ScrapingJob job) =>
+      job.isAdvertiserSearch ? (one: 'region', many: 'regions') : (one: 'city', many: 'cities');
+
   String _title(ScrapingJob job) {
     final category = job.category.trim().isEmpty ? 'Search' : job.category.trim();
-    return '$category in ${plural(_totalCities(job), 'city', 'cities')}';
+    final u = _unit(job);
+    return '$category in ${plural(_totalCities(job), u.one, u.many)}';
   }
 
   String _subtitle(Map<String, dynamic> map, ScrapingJob job) {
     final parts = <String>[];
-    final place = jobPlaceLabel(map);
+    // The regions of an advertiser search are listed below; name the country.
+    final place = job.isAdvertiserSearch ? jobCountry(map) : jobPlaceLabel(map);
     if (place != null) parts.add(place);
     final requiredDetails = job.requiredFields
         .map((field) => SearchSetupProvider.requiredFieldLabels[field])
@@ -257,7 +264,7 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
     }
     parts.add('started ${formatLocalDateTime(job.createdAt)}');
     final m = jobInt(map, 'max_results_per_city');
-    if (m > 0) parts.add('up to ${plural(m, 'lead', 'leads')} per city');
+    if (m > 0) parts.add('up to ${plural(m, 'lead', 'leads')} per ${_unit(job).one}');
     return parts.join(' · ');
   }
 
@@ -315,7 +322,7 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
     if (!job.resultsLoaded || job.results.isEmpty) return;
     final shortId = _id.length > 8 ? _id.substring(0, 8) : _id;
     await saveCsv(
-      leadsToCsv(job.results),
+      leadsToCsv(job.results, columns: leadExportColumns(job.results)),
       'leads_${safeFileNamePart(job.category, maxLength: 30)}_$shortId',
       context: context,
     );
@@ -513,6 +520,7 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
     final status = searchPageStatus(map, stopping: stopping);
     final total = _totalCities(job);
     final done = job.completedCities.clamp(0, total);
+    final u = _unit(job);
 
     String headline;
     if (stopping) {
@@ -520,7 +528,7 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
     } else if (job.isQueued) {
       headline = 'Waiting for a free search slot.';
     } else {
-      headline = '$done of $total cities done · ${plural(job.resultCount, 'lead', 'leads')} so far';
+      headline = '$done of $total ${u.many} done · ${plural(job.resultCount, 'lead', 'leads')} so far';
     }
 
     final header = SearchCard(
@@ -533,6 +541,7 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
             runSpacing: 6,
             children: [
               SearchStatusBadge(job: map, info: status),
+              if (job.isAdvertiserSearch) const AdvertiserModeTag(),
               _UpdatedAgo(lastSyncedAt: scraper.lastSyncedAt),
               if (!stopping)
                 TextButton.icon(
@@ -570,7 +579,7 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
             Row(
               children: [
                 Expanded(
-                  child: Text('$done of $total cities done',
+                  child: Text('$done of $total ${u.many} done',
                       style: const TextStyle(color: UiTokens.text, fontSize: 15, fontWeight: FontWeight.w700)),
                 ),
                 Text('${plural(job.resultCount, 'lead', 'leads')} so far',
@@ -579,7 +588,7 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
             ),
             const SizedBox(height: 8),
             Semantics(
-              label: '$done of $total cities done',
+              label: '$done of $total ${u.many} done',
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(4),
                 child: LinearProgressIndicator(
@@ -597,7 +606,9 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
             child: Text(
               stopping || job.isQueued
                   ? headline
-                  : (job.currentCity.trim().isNotEmpty ? 'Now searching ${job.currentCity.trim()}' : headline),
+                  : (job.currentCity.trim().isNotEmpty
+                      ? 'Now searching ${SearchSource.displayPlace(job.currentCity.trim())}'
+                      : headline),
               style: TextStyle(
                 color: stopping || job.isQueued ? UiTokens.text : UiTokens.textSecondary,
                 fontSize: 14,
@@ -607,7 +618,7 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
           if (job.failedCities > 0) ...[
             const SizedBox(height: 6),
             Text(
-              '${plural(job.failedCities, 'city', 'cities')} timed out; leads found before the timeout were kept.',
+              '${plural(job.failedCities, u.one, u.many)} timed out; leads found before the timeout were kept.',
               style: const TextStyle(color: UiTokens.partialFg, fontSize: 13),
             ),
           ],
@@ -621,7 +632,7 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
       header,
       for (final n in _notices(scraper, job)) ...[const SizedBox(height: 16), n],
       const SizedBox(height: 16),
-      SearchCard(child: _CitiesList(job: job, title: 'Cities')),
+      SearchCard(child: _CitiesList(job: job, title: job.isAdvertiserSearch ? 'Regions' : 'Cities')),
       if (crm != null && crm.isEnabled && !job.isQueued) ...[
         const SizedBox(height: 16),
         CrmRunningSearchCard(jobId: _id, api: crm.api, savedLeads: job.resultCount),
@@ -699,6 +710,7 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
     final charged = _charged(job);
     final refunded = _refunded(job);
     final phone = MediaQuery.sizeOf(context).width < AppBreakpoints.mobile;
+    final u = _unit(job);
 
     // Stats from data only; parts that are unknown are left out.
     final stats = <String>[];
@@ -708,7 +720,7 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
       final counts = leadCountsByCity(job.results);
       if (counts.isNotEmpty) {
         final top = counts.entries.reduce((a, b) => a.value >= b.value ? a : b);
-        stats.add('Top city: ${top.key} (${formatCount(top.value)})');
+        stats.add('Top ${u.one}: ${SearchSource.displayPlace(top.key)} (${formatCount(top.value)})');
       }
     }
     final total = _totalCities(job);
@@ -716,7 +728,7 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
     if (!phone && total > 0 && leads > 0) {
       final avg = leads / total;
       final avgText = avg == avg.roundToDouble() ? avg.toStringAsFixed(0) : avg.toStringAsFixed(1);
-      stats.add('Avg $avgText per city');
+      stats.add('Avg $avgText per ${u.one}');
     }
 
     final reworded = job.status == ScrapingStatus.failed && failureReasonWasReworded(job.error);
@@ -788,6 +800,7 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
             runSpacing: 4,
             children: [
               SearchStatusBadge(job: map, info: status),
+              if (job.isAdvertiserSearch) const AdvertiserModeTag(),
               if (completed != null)
                 Text('Finished ${formatLocalDateTime(completed)} · $took',
                     style: const TextStyle(color: UiTokens.textSecondary, fontSize: 13)),
@@ -828,8 +841,8 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
               padding: const EdgeInsets.only(top: 6),
               child: Text(
                 zero.length <= 3
-                    ? 'No leads in ${zero.map((c) => c.split(',').first.trim()).join(', ')}.'
-                    : 'No leads in ${plural(zero.length, 'city', 'cities')} (see Cities below).',
+                    ? 'No leads in ${zero.map((c) => SearchSource.regionOfAllAreas(c) ?? c.split(',').first.trim()).join(', ')}.'
+                    : 'No leads in ${plural(zero.length, u.one, u.many)} (see ${job.isAdvertiserSearch ? 'Regions' : 'Cities'} below).',
                 style: const TextStyle(color: UiTokens.textSecondary, fontSize: 13.5),
               ),
             ),
@@ -840,7 +853,7 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
                 job.exactLeadDetails || job.requiredFields.isNotEmpty
                     ? 'No leads matched your lead details. Run again to change them.'
                     : 'Nothing was saved, so there is nothing to download. You can run it again with a broader '
-                      'business type or different cities.',
+                      'business type or different ${u.many}.',
                 style: const TextStyle(color: UiTokens.textSecondary, fontSize: 13.5, height: 1.35),
               ),
             ),
@@ -880,7 +893,7 @@ class _SearchDetailScreenState extends State<SearchDetailScreen> {
             spacing: 4,
             children: [
               _Disclosure(
-                label: 'Cities (${formatCount(_totalCities(job))})',
+                label: '${job.isAdvertiserSearch ? 'Regions' : 'Cities'} (${formatCount(_totalCities(job))})',
                 open: _citiesOpen,
                 compact: true,
                 onTap: () => setState(() => _citiesOpen = !_citiesOpen),
@@ -928,7 +941,11 @@ class _OutcomeStats extends StatelessWidget {
     final items = <(String, String, Color?)>[
       (formatCount(leads), leads == 1 ? 'Lead found' : 'Leads found', null),
       if (c != null) ...[
-        ('${formatCount(c.searched)} of ${formatCount(c.total)}', 'Cities searched', null),
+        (
+          '${formatCount(c.searched)} of ${formatCount(c.total)}',
+          jobIsAdvertiserSearch(job) ? 'Regions searched' : 'Cities searched',
+          null
+        ),
         (formatCount(c.withLeads), 'With leads', null),
         (formatCount(c.empty), 'With no leads', c.empty > 0 ? UiTokens.partialFg : null),
         if (c.timedOut > 0) (formatCount(c.timedOut), 'Timed out', UiTokens.partialFg),
@@ -1142,6 +1159,7 @@ class _CitiesList extends StatelessWidget {
 
     Widget row(int i) {
       final city = cities[i];
+      final name = SearchSource.displayPlace(city);
       final st = stateOf(i);
       final o = server[city.trim()];
       final n = o != null && o['leads'] is num ? (o['leads'] as num).toInt() : leadsForCity(city, counts);
@@ -1197,7 +1215,7 @@ class _CitiesList extends StatelessWidget {
           break;
       }
       return Semantics(
-        label: '$city: $label',
+        label: '$name: $label',
         excludeSemantics: true,
         child: Container(
           constraints: const BoxConstraints(minHeight: 40),
@@ -1209,7 +1227,7 @@ class _CitiesList extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 flex: 3,
-                child: Text(city, style: const TextStyle(color: UiTokens.text, fontSize: 14)),
+                child: Text(name, style: const TextStyle(color: UiTokens.text, fontSize: 14)),
               ),
               const SizedBox(width: 8),
               Flexible(
@@ -1237,7 +1255,9 @@ class _CitiesList extends StatelessWidget {
         ],
         if (cities.isEmpty)
           Text(
-            job.totalCities > 0 ? plural(job.totalCities, 'city', 'cities') : 'No cities listed.',
+            job.isAdvertiserSearch
+                ? (job.totalCities > 0 ? plural(job.totalCities, 'region', 'regions') : 'No regions listed.')
+                : (job.totalCities > 0 ? plural(job.totalCities, 'city', 'cities') : 'No cities listed.'),
             style: const TextStyle(color: UiTokens.textSecondary),
           )
         else if (cities.length > 12)

@@ -19,6 +19,10 @@ import 'find_common.dart';
 /// not listed"), the cost panel (from GET /api/credits/config and POST
 /// /api/credits/estimate — the estimate is the maximum and is charged at
 /// start) and the labelled Start button with visible reasons when disabled.
+///
+/// In "Active advertisers" mode (admins) the unit is a state/region instead
+/// of a city: the cities section lists the picked regions and Start creates
+/// a `meta_ads` job.
 class FindDetailsStep extends StatefulWidget {
   /// Optional API (tests); defaults to the app's services.
   final ApiService? api;
@@ -122,6 +126,19 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
     }
   }
 
+  /// "Active advertisers" mode, for admins only.
+  bool get _adMode => _auth.isAdmin && _setup.isAdvertiserMode;
+
+  /// Country of the advertiser search (the catalog names it after "Run again").
+  String? get _adCountry =>
+      _setup.adCountry ?? (_setup.adRegions.isEmpty ? null : _catalog.countryOfRegion(_setup.adRegions.first));
+
+  /// "state", "province", "emirate", ... of the advertiser search's country.
+  String get _adTerm => _catalog.regionTerm(_adCountry);
+
+  /// Cities, or regions in "Active advertisers" mode.
+  int get _unitCount => _adMode ? _setup.adRegions.length : _setup.cityCount;
+
   void _onSetupChanged() {
     if (!mounted) return;
     // A draft restored after this page opened fills the empty field.
@@ -129,7 +146,7 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
       _category.text = _setup.category;
     }
     if (_auth.isAuthenticated) {
-      final k = _setup.cityCount;
+      final k = _unitCount;
       _estimator.request(
         numCities: k > FindDetailsStep.maxCities ? 0 : k,
         maxResults: _setup.maxResultsPerCity,
@@ -143,6 +160,10 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
   void _editCities() {
     if (isFindChild(context) && Navigator.of(context).canPop()) {
       Navigator.of(context).pop();
+      return;
+    }
+    if (_adMode) {
+      Navigator.of(context).pushNamed(findUrl(country: _adCountry));
       return;
     }
     final country = _setup.country ?? _catalog.countryOfRegion(_setup.region);
@@ -193,13 +214,22 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
     });
     bool ok;
     try {
-      ok = await scraper.startScraping(
-        category: _setup.category.trim(),
-        citiesData: _setup.allCities,
-        maxResultsPerCity: _setup.maxResultsPerCity,
-        requiredFields: _setup.requiredFields,
-        exactLeadDetails: true,
-      );
+      // Only admins can be in this mode; everyone else sends a normal search.
+      ok = _adMode
+          ? await scraper.startAdvertiserSearch(
+              category: _setup.category.trim(),
+              regions: _setup.adRegions,
+              maxResultsPerRegion: _setup.maxResultsPerCity,
+              requiredFields: _setup.requiredFields,
+              exactLeadDetails: true,
+            )
+          : await scraper.startScraping(
+              category: _setup.category.trim(),
+              citiesData: _setup.allCities,
+              maxResultsPerCity: _setup.maxResultsPerCity,
+              requiredFields: _setup.requiredFields,
+              exactLeadDetails: true,
+            );
     } catch (_) {
       ok = false;
     }
@@ -308,6 +338,13 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
     required CreditProvider credit,
   }) {
     if (_setup.category.trim().isEmpty) return (text: 'Enter a business type', action: null, onAction: null);
+    if (_adMode) {
+      if (_setup.adRegions.isEmpty) {
+        final term = _adTerm;
+        return (text: 'Select at least one $term', action: 'Edit ${pluralTerm(term)}', onAction: _editCities);
+      }
+      return _costBlockReason(signedIn: signedIn, credit: credit);
+    }
     final k = _setup.cityCount;
     if (k == 0) return (text: 'Select at least one city', action: 'Edit cities', onAction: _editCities);
     if (k > FindDetailsStep.maxCities) {
@@ -317,6 +354,13 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
         onAction: _editCities,
       );
     }
+    return _costBlockReason(signedIn: signedIn, credit: credit);
+  }
+
+  ({String text, String? action, VoidCallback? onAction})? _costBlockReason({
+    required bool signedIn,
+    required CreditProvider credit,
+  }) {
     if (!signedIn) return null;
     final estimate = _estimator.estimate;
     if (estimate == null) {
@@ -355,8 +399,8 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
       listenable: Listenable.merge([_catalog, _estimator]),
       builder: (context, _) {
         final country = setup.country ?? _catalog.countryOfRegion(setup.region);
-        _catalog.prefetchFor(setup.cities, country: country);
-        final unlisted = _catalog.noLongerListed(setup.cities, country: country);
+        if (!_adMode) _catalog.prefetchFor(setup.cities, country: country);
+        final unlisted = _adMode ? const <String>[] : _catalog.noLongerListed(setup.cities, country: country);
         final block = _blockReason(signedIn: signedIn, credit: credit);
         final starting = _submitting || scraper.isStarting;
         final error = (_attempted && !starting) ? scraper.startError : null;
@@ -414,6 +458,8 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
   Widget _formCard(SearchSetupProvider setup, List<String> unlisted) {
     final showCategoryError = _categoryTouched && setup.category.trim().isEmpty;
     final policy = context.read<CreditProvider>().refundPolicy;
+    final ad = _adMode;
+    final unit = ad ? _adTerm : 'city';
     return Container(
       decoration: findCardDecoration(),
       padding: const EdgeInsets.all(18),
@@ -421,6 +467,18 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Semantics(header: true, child: const Text('Search details', style: findTitleStyle)),
+          if (ad) ...[
+            const SizedBox(height: 8),
+            const Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                AdvertiserModeTag(),
+                Text('Businesses running ads right now (source: Meta Ad Library).', style: findSecondaryStyle),
+              ],
+            ),
+          ],
           const SizedBox(height: 14),
           _label('Business type'),
           TextField(
@@ -478,7 +536,7 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
             ],
           ),
           const SizedBox(height: 20),
-          _label('Leads per city (maximum)'),
+          _label('Leads per $unit (maximum)'),
           Align(
             alignment: Alignment.centerLeft,
             child: SegmentedButton<int>(
@@ -493,7 +551,7 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
               ),
               segments: [
                 for (final n in SearchSetupProvider.maxResultsChoices)
-                  ButtonSegment<int>(value: n, label: Text('$n'), tooltip: '$n leads per city at most'),
+                  ButtonSegment<int>(value: n, label: Text('$n'), tooltip: '$n leads per $unit at most'),
               ],
               selected: {setup.maxResultsPerCity},
               onSelectionChanged: (s) => _setup.setMaxResultsPerCity(s.first),
@@ -501,13 +559,13 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Google Maps often has fewer businesses than this in small towns.'
+            '${ad ? 'Some ${pluralTerm(unit)} have fewer active advertisers than this.' : 'Google Maps often has fewer businesses than this in small towns.'}'
             '${policy == 'delivered' ? ' Credits for unused lead slots are returned.' : ''}',
             style: findSecondaryStyle,
           ),
           if (setup.maxResultsWasCapped) ...[
             const SizedBox(height: 4),
-            const Text('Maximum is 100 leads per city.', style: TextStyle(color: UiTokens.partialFg, fontSize: 13)),
+            Text('Maximum is 100 leads per $unit.', style: const TextStyle(color: UiTokens.partialFg, fontSize: 13)),
           ],
           const SizedBox(height: 20),
           _label('Lead details'),
@@ -535,37 +593,86 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
             ],
           ),
           const SizedBox(height: 20),
-          _label(setup.cityCount == 0 ? 'Cities' : 'Cities (${formatCount(setup.cityCount)})'),
-          if (_placeLine(setup) case final place?) ...[place, const SizedBox(height: 8)],
-          _cityChips(setup, unlisted),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 8,
-            children: [
-              TextButton(
-                style: TextButton.styleFrom(
-                  foregroundColor: UiTokens.accent,
-                  minimumSize: const Size(64, 44),
-                  textStyle: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                onPressed: _editCities,
-                child: const Text('Edit cities'),
-              ),
-              if (!_showExtra)
+          if (ad)
+            ..._adRegionsSection(setup, unit)
+          else ...[
+            _label(setup.cityCount == 0 ? 'Cities' : 'Cities (${formatCount(setup.cityCount)})'),
+            if (_placeLine(setup) case final place?) ...[place, const SizedBox(height: 8)],
+            _cityChips(setup, unlisted),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 8,
+              children: [
                 TextButton(
-                  style: TextButton.styleFrom(foregroundColor: UiTokens.accent, minimumSize: const Size(64, 44)),
-                  onPressed: () {
-                    setState(() => _showExtra = true);
-                    WidgetsBinding.instance.addPostFrameCallback((_) => _extraFocus.requestFocus());
-                  },
-                  child: const Text('Add a city not listed'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: UiTokens.accent,
+                    minimumSize: const Size(64, 44),
+                    textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  onPressed: _editCities,
+                  child: const Text('Edit cities'),
                 ),
-            ],
-          ),
-          if (_showExtra) _extraField(),
+                if (!_showExtra)
+                  TextButton(
+                    style: TextButton.styleFrom(foregroundColor: UiTokens.accent, minimumSize: const Size(64, 44)),
+                    onPressed: () {
+                      setState(() => _showExtra = true);
+                      WidgetsBinding.instance.addPostFrameCallback((_) => _extraFocus.requestFocus());
+                    },
+                    child: const Text('Add a city not listed'),
+                  ),
+              ],
+            ),
+            if (_showExtra) _extraField(),
+          ],
         ],
       ),
     );
+  }
+
+  /// "States (2)", the country, one removable chip per region and
+  /// "Edit states" ("Active advertisers" mode; no cities to add).
+  List<Widget> _adRegionsSection(SearchSetupProvider setup, String term) {
+    final regions = setup.adRegions;
+    final title = capitalize(pluralTerm(term));
+    final country = _adCountry;
+    return [
+      _label(regions.isEmpty ? title : '$title (${formatCount(regions.length)})'),
+      if (country != null && regions.isNotEmpty) ...[
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FindCountryLabel(
+            countryKey: country,
+            flagSize: 14,
+            style: const TextStyle(color: UiTokens.textSecondary, fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+        ),
+        const SizedBox(height: 8),
+      ],
+      if (regions.isEmpty)
+        Text('No ${pluralTerm(term)} selected yet.', style: findSecondaryStyle)
+      else
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final r in regions) CityChip(city: r, label: r, onRemove: () => _setup.toggleAdRegion(r)),
+          ],
+        ),
+      const SizedBox(height: 4),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: UiTokens.accent,
+            minimumSize: const Size(64, 44),
+            textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          onPressed: _editCities,
+          child: Text('Edit ${pluralTerm(term)}'),
+        ),
+      ),
+    ];
   }
 
   /// "[flag] Canada · Quebec" above the city chips (null without a country).
@@ -719,7 +826,7 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
       Semantics(header: true, child: const Text('Cost', style: findTitleStyle)),
       const SizedBox(height: 10),
     ];
-    final k = setup.cityCount;
+    final k = _unitCount;
     final m = setup.maxResultsPerCity;
     final estimate = signedIn ? _estimator.estimate : null;
 
@@ -737,7 +844,8 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
       if (base != null && perCity != null && perResult != null && k > 0) {
         children
           ..add(_costRow('Job fee', formatCount(base)))
-          ..add(_costRow('${citiesLabel(k)} × ${formatCount(perCity)}', formatCount(k * perCity)))
+          ..add(_costRow('${_adMode ? termCount(k, _adTerm) : citiesLabel(k)} × ${formatCount(perCity)}',
+              formatCount(k * perCity)))
           ..add(_costRow('Up to ${formatCount(k * m)} leads × ${formatCount(perResult)}',
               formatCount(k * m * perResult)));
         final sum = base + k * perCity + k * m * perResult;
@@ -802,7 +910,7 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
 
   String _startLabel(bool signedIn, int? estimate) {
     if (!signedIn) return 'Sign in to start';
-    if (estimate != null && _setup.cityCount > 0) return 'Start search · ${formatCount(estimate)} credits';
+    if (estimate != null && _unitCount > 0) return 'Start search · ${formatCount(estimate)} credits';
     return 'Start search';
   }
 
@@ -898,7 +1006,7 @@ class _FindDetailsStepState extends State<FindDetailsStep> {
     final estimate = signedIn ? _estimator.estimate : null;
     final headline = !signedIn
         ? 'Sign in to see the cost'
-        : (estimate != null && _setup.cityCount > 0)
+        : (estimate != null && _unitCount > 0)
             ? '${formatCount(estimate)} credits charged now'
             : null;
     return Container(

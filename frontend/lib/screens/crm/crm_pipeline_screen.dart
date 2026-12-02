@@ -328,13 +328,8 @@ class _CrmPipelineScreenState extends State<CrmPipelineScreen> {
   Future<void> _deleteRecord(Map<String, dynamic> record) async {
     final id = crmStr(record['id']);
     if (id.isEmpty || _busy.contains(id)) return;
+    if (_removing.contains(id)) return;
     final title = crmRecordTitle(record);
-    final ok = await crmConfirm(context,
-      title: 'Delete $title from CRM?',
-      body: 'This permanently removes the CRM record, its notes and activities. '
-          'The original search result stays available and can be added again.',
-      confirmLabel: 'Delete record', danger: true);
-    if (!ok || !mounted || _busy.contains(id) || _removing.contains(id)) return;
     // The card goes at once; the delete itself runs in the background.
     final column = _columnOf(id);
     setState(() {

@@ -286,15 +286,7 @@ class _CrmRecordScreenState extends State<CrmRecordScreen> {
           done: 'Restored.');
 
   Future<void> _deleteRecord() async {
-    final ok = await crmConfirm(
-      context,
-      title: 'Delete this CRM record?',
-      body: 'This permanently removes the CRM record, its notes and activities. '
-          'The original search result stays available and can be added again.',
-      confirmLabel: 'Delete record',
-      danger: true,
-    );
-    if (!ok || !mounted || _busy != null) return;
+    if (_busy != null) return;
     setState(() => _busy = 'Deleting');
     try {
       await _api.deleteRecord(_id, version: _version);
@@ -856,7 +848,7 @@ class _CrmRecordScreenState extends State<CrmRecordScreen> {
               const PopupMenuItem(value: 'archive', child: Text('Archive…')),
             const PopupMenuItem(
               value: 'delete',
-              child: Text('Delete record…',
+              child: Text('Delete record',
                   style: TextStyle(color: UiTokens.failedFg)),
             ),
           ],

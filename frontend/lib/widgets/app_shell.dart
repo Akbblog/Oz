@@ -187,12 +187,16 @@ class LiveSearch {
   final int done;
   final int total;
 
+  /// "Active advertisers" search: progress counts regions, not cities.
+  final bool advertisers;
+
   const LiveSearch({
     required this.jobId,
     required this.category,
     required this.queued,
     required this.done,
     required this.total,
+    this.advertisers = false,
   });
 
   /// Active searches from [ActiveSearchesProvider] (10 s), refreshed with the
@@ -218,6 +222,7 @@ class LiveSearch {
         queued: '${j['status']}' == 'pending',
         done: jobInt(j, 'completed_cities'),
         total: jobInt(j, 'total_cities'),
+        advertisers: jobIsAdvertiserSearch(j),
       ));
     }
     if (!followedSeen && followed != null && followed.isActive) {
@@ -232,6 +237,7 @@ class LiveSearch {
         queued: job.isQueued,
         done: job.completedCities,
         total: job.totalCities,
+        advertisers: job.isAdvertiserSearch,
       );
 
   /// "Searching · plumbers · 2 of 4 cities", "Queued · plumbers" or
@@ -240,7 +246,7 @@ class LiveSearch {
     if (live.length > 1) return '${live.length} searches running';
     final s = live.first;
     if (s.queued) return 'Queued · ${s.category}';
-    return 'Searching · ${s.category} · ${s.done} of ${s.total} cities';
+    return 'Searching · ${s.category} · ${s.done} of ${s.total} ${s.advertisers ? 'regions' : 'cities'}';
   }
 
   static String route(List<LiveSearch> live) =>

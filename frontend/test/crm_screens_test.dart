@@ -295,21 +295,14 @@ void main() {
       expect(find.textContaining('It is back in New.'), findsOneWidget);
     });
 
-    testWidgets('card delete asks for confirmation and sends record version', (tester) async {
+    testWidgets('card delete removes at once, without a dialog, and sends record version', (tester) async {
       _size(tester, const Size(1440, 900));
       final api = FakeCrmApi()..pipeline = _pipeline();
       await tester.pumpWidget(_host(_crm(api), CrmPipelineScreen(api: api)));
       await _settle(tester);
       await tester.tap(find.byTooltip('Delete Acme Plumbing from CRM'));
       await _settle(tester);
-      expect(api.callsOf('delete'), isEmpty);
-      await tester.tap(find.text('Cancel').last);
-      await _settle(tester);
-      expect(api.callsOf('delete'), isEmpty);
-      await tester.tap(find.byTooltip('Delete Acme Plumbing from CRM'));
-      await _settle(tester);
-      await tester.tap(find.text('Delete record').last);
-      await _settle(tester);
+      expect(find.text('Delete record'), findsNothing);
       expect(api.callsOf('delete').single.args, {'id': 'rec-1', 'version': 3});
     });
 
@@ -374,8 +367,6 @@ void main() {
       await tester.pumpWidget(_host(_crm(api), CrmPipelineScreen(api: api)));
       await _settle(tester);
       await tester.tap(find.byTooltip('Delete Acme Plumbing from CRM'));
-      await _settle(tester);
-      await tester.tap(find.text('Delete record').last);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       // The server has not answered yet.
@@ -396,8 +387,6 @@ void main() {
       await _settle(tester);
       api.failNext = CrmException('The server is busy.', statusCode: 500);
       await tester.tap(find.byTooltip('Delete Acme Plumbing from CRM'));
-      await _settle(tester);
-      await tester.tap(find.text('Delete record').last);
       await _settle(tester);
       final newCol = find.byKey(const ValueKey('crm-column-s-new'));
       expect(find.descendant(of: newCol, matching: find.text('Acme Plumbing')), findsOneWidget);
@@ -642,19 +631,12 @@ void main() {
       expect(api2.callsOf('restore'), hasLength(1));
     });
 
-    testWidgets('Delete is visible, requires confirmation, and sends the record version', (tester) async {
+    testWidgets('Delete is visible, needs no confirmation, and sends the record version', (tester) async {
       final api = await open(tester, size: const Size(390, 844));
       expect(find.widgetWithText(OutlinedButton, 'Delete'), findsOneWidget);
       await tester.tap(find.text('Delete'));
       await _settle(tester);
-      expect(find.text('Delete this CRM record?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
-      await _settle(tester);
-      expect(api.callsOf('delete'), isEmpty);
-      await tester.tap(find.text('Delete'));
-      await _settle(tester);
-      await tester.tap(find.widgetWithText(FilledButton, 'Delete record'));
-      await _settle(tester);
+      expect(find.text('Delete this CRM record?'), findsNothing);
       expect(api.callsOf('delete').single.args, {'id': 'rec-1', 'version': 3});
     });
 

@@ -77,17 +77,18 @@ String finishedSearchHeadline(Map<String, dynamic> job) {
   final leads = jobInt(job, 'result_count');
   final total = jobInt(job, 'total_cities');
   final c = CitySummary.of(job);
+  final u = jobUnitWords(job);
   switch ('${job['status']}') {
     case 'completed':
       if (leads == 0) {
         return 'This search finished, but no leads were found in '
-            '${total == 1 ? 'the city' : 'any of the ${formatCount(total)} cities'} searched.';
+            '${total == 1 ? 'the ${u.one}' : 'any of the ${formatCount(total)} ${u.many}'} searched.';
       }
       if (c != null && c.withLeads > 0 && c.withLeads < total) {
         return '${plural(leads, 'lead', 'leads')} found in '
-            '${formatCount(c.withLeads)} of ${plural(total, 'city', 'cities')}.';
+            '${formatCount(c.withLeads)} of ${plural(total, u.one, u.many)}.';
       }
-      return '${plural(leads, 'lead', 'leads')} from ${plural(total, 'city', 'cities')}.';
+      return '${plural(leads, 'lead', 'leads')} from ${plural(total, u.one, u.many)}.';
     case 'cancelled':
       return leads > 0
           ? 'You cancelled this search. ${plural(leads, 'lead was', 'leads were')} saved.'

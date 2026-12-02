@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException, BackgroundTasks, Depends, status, Re
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, EmailStr, Field, field_validator
-from typing import Any, List, Dict, Optional, Tuple
+from typing import Any, List, Dict, Literal, Optional, Tuple
 import os
 import uuid
 import json
@@ -52,6 +52,7 @@ if sys.platform == 'win32':
 
 from database import init_database, get_db, get_credit_config, CREDITS_STARTING
 from job_service import RequiredField
+import meta_ads
 from auth import (
     verify_password, get_password_hash,
     create_access_token, decode_access_token
@@ -633,6 +634,8 @@ class ScrapingRequest(BaseModel):
     required_fields: List[RequiredField] = Field(default_factory=list, max_length=4)
     exact_lead_details: bool = False
     idempotency_key: Optional[str] = Field(default=None, max_length=64)
+    # "maps" (default) or "meta_ads" (Active Advertisers, admins only).
+    source: Literal["maps", "meta_ads"] = "maps"
 
 class ScrapingJob(BaseModel):
     job_id: str
@@ -3315,6 +3318,108 @@ class GoogleBusinessScraper:
         return details
 
 
+    async def _read_listing(self) -> Dict[str, str]:
+        """Name, phone, website and address from the Maps place page that is open."""
+        business_name = ""
+        try:
+            name_elem = await self.page.query_selector('h1')
+            if name_elem:
+                business_name = (await name_elem.text_content()).strip()
+        except Exception:
+            pass
+
+        phone = ""
+        try:
+            phone_button = await self.page.query_selector('button[data-item-id*="phone"]')
+            if phone_button:
+                phone_text = await phone_button.get_attribute('aria-label')
+                if phone_text:
+                    # Extract just the number from aria-label
+                    phone_match = re.search(r'[\d\s\-\(\)\+]+', phone_text)
+                    if phone_match:
+                        phone = phone_match.group(0).strip()
+        except Exception:
+            pass
+
+        website = ""
+        try:
+            website_link = await self.page.query_selector('a[data-item-id*="authority"]')
+            if website_link:
+                website = await website_link.get_attribute('href')
+        except Exception:
+            pass
+        website = self._normalize_website_url(website)
+
+        address = ""
+        try:
+            address_button = await self.page.query_selector('button[data-item-id*="address"]')
+            if address_button:
+                address_text = await address_button.get_attribute('aria-label')
+                if address_text:
+                    # Remove "Address: " prefix if present
+                    address = address_text.replace('Address:', '').strip()
+        except Exception:
+            pass
+
+        return {"business_name": business_name, "phone": phone, "website": website, "address": address}
+
+    async def lookup_business(self, name: str, area: str, *, accept=None, want_email: bool = False,
+                              max_candidates: int = 3) -> Optional[Dict[str, str]]:
+        """Find one named business on Google Maps near ``area``.
+
+        Returns the first listing for which ``accept(listing)`` is true (any
+        listing when ``accept`` is None), with ``google_maps_url`` and, when
+        ``want_email`` is set, the email found on its website. ``None`` when
+        Maps has no acceptable match.
+        """
+        if not self.page:
+            await self.init_browser()
+        query = f"{name}, {area}"
+        await self.page.goto(f"https://www.google.com/maps/search/{quote_plus(query)}",
+                             wait_until="domcontentloaded", timeout=30000)
+        try:
+            await self.page.wait_for_selector(
+                'div[role="feed"], button[data-item-id*="address"]', timeout=8000)
+        except Exception:
+            pass
+        await asyncio.sleep(1)
+
+        # Maps answers a name search with a result list, or opens the place
+        # itself when there is exactly one match.
+        candidates: List[Optional[str]] = []
+        if await self.page.query_selector('div[role="feed"]'):
+            for link in await self.page.query_selector_all('a[href*="/maps/place/"]'):
+                try:
+                    href = await link.get_attribute('href')
+                except Exception:
+                    continue
+                if href and '/maps/place/' in href and href not in candidates:
+                    candidates.append(href)
+                    if len(candidates) >= max_candidates:
+                        break
+        elif '/maps/place/' in self.page.url:
+            candidates.append(None)  # the open page
+
+        for url in candidates:
+            try:
+                if url:
+                    await self.page.goto(url, wait_until="domcontentloaded", timeout=15000)
+                    await asyncio.sleep(1)
+                listing = await self._read_listing()
+            except Exception as exc:
+                logger.debug(f"Maps lookup: could not read a listing for {query}: {exc}")
+                continue
+            if not listing["business_name"]:
+                continue
+            listing["google_maps_url"] = url or self.page.url
+            if accept is not None and not accept(listing):
+                continue
+            listing["email"] = ""
+            if want_email and listing["website"]:
+                listing["email"] = (await self._extract_contact_from_website(listing["website"])).get("email", "")
+            return listing
+        return None
+
     async def scrape_location(
         self,
         category: str,
@@ -3430,50 +3535,9 @@ class GoogleBusinessScraper:
                     await self.page.goto(url, wait_until="domcontentloaded", timeout=15000)
                     await asyncio.sleep(1)
 
-                    # Extract business name
-                    business_name = "Unknown"
-                    try:
-                        name_elem = await self.page.query_selector('h1')
-                        if name_elem:
-                            business_name = (await name_elem.text_content()).strip()
-                    except Exception:
-                        pass
-
-                    # Extract phone number
-                    phone = ""
-                    try:
-                        phone_button = await self.page.query_selector('button[data-item-id*="phone"]')
-                        if phone_button:
-                            phone_text = await phone_button.get_attribute('aria-label')
-                            if phone_text:
-                                # Extract just the number from aria-label
-                                phone_match = re.search(r'[\d\s\-\(\)\+]+', phone_text)
-                                if phone_match:
-                                    phone = phone_match.group(0).strip()
-                    except Exception:
-                        pass
-
-                    # Extract website
-                    website = ""
-                    try:
-                        website_link = await self.page.query_selector('a[data-item-id*="authority"]')
-                        if website_link:
-                            website = await website_link.get_attribute('href')
-                    except Exception:
-                        pass
-                    website = self._normalize_website_url(website)
-
-                    # Extract address
-                    address = ""
-                    try:
-                        address_button = await self.page.query_selector('button[data-item-id*="address"]')
-                        if address_button:
-                            address_text = await address_button.get_attribute('aria-label')
-                            if address_text:
-                                # Remove "Address: " prefix if present
-                                address = address_text.replace('Address:', '').strip()
-                    except Exception:
-                        pass
+                    details = await self._read_listing()
+                    business_name = details["business_name"] or "Unknown"
+                    phone, website, address = details["phone"], details["website"], details["address"]
 
                     listing = {"phone": phone, "website": website, "address": address}
                     if not matches_required_fields(listing, listing_requirements, listing_exclusions):
@@ -3666,6 +3730,11 @@ async def run_job_by_id(job_id: str, worker_id: str) -> None:
         return "lost"  # requeued, completed elsewhere, or owned by another worker
 
     scraper = GoogleBusinessScraper()
+    unit_timeout = _PER_CITY_TIMEOUT
+    if (job.get("source") or meta_ads.SOURCE_MAPS) == meta_ads.SOURCE_META_ADS:
+        # Same job loop, credits and retries; only the search behind each unit differs.
+        scraper = meta_ads.ActiveAdvertiserSearch(scraper)
+        unit_timeout = meta_ads.unit_timeout_seconds(max_results)
     stop_reason: Optional[str] = None  # "cancelled" | "failed" | "deleted" | "lost"
     hb_task: Optional[asyncio.Task] = None
 
@@ -3761,12 +3830,12 @@ async def run_job_by_id(job_id: str, worker_id: str) -> None:
                     cur.execute(
                         job_service.insert_ignore_sql(
                             "results (job_id, business_name, phone, website, email, address, category, "
-                            "city, state, google_maps_url, dedupe_key)",
-                            "?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?",
+                            "city, state, google_maps_url, dedupe_key, ad_url)",
+                            "?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?",
                         ),
                         (job_id, data.get("business_name"), data.get("phone"), data.get("website"),
                          data.get("email"), data.get("address"), data.get("category"), data.get("city"),
-                         data.get("state"), data.get("google_maps_url"), key),
+                         data.get("state"), data.get("google_maps_url"), key, data.get("ad_url") or None),
                     )
                     inserted = cur.rowcount == 1
                     frac = (i + (b_idx + 1) / max(1, b_total)) / max(1, total)
@@ -3806,11 +3875,11 @@ async def run_job_by_id(job_id: str, worker_id: str) -> None:
                             on_result=_on_result, should_stop=_should_stop, exclude_keys=seen_keys,
                             **filter_options,
                         ),
-                        timeout=_PER_CITY_TIMEOUT,
+                        timeout=unit_timeout,
                     )
             except asyncio.TimeoutError:
                 timed_out = True
-                logger.error(f"City scraping timed out after {int(_PER_CITY_TIMEOUT)}s for {city}, {state}")
+                logger.error(f"City scraping timed out after {int(unit_timeout)}s for {city}, {state}")
 
             if stop_reason:
                 break
@@ -3825,7 +3894,7 @@ async def run_job_by_id(job_id: str, worker_id: str) -> None:
                 if to:
                     job_service.add_log(
                         job_id,
-                        f"Timeout scraping {c}, {s} after {int(_PER_CITY_TIMEOUT)}s - kept {new} leads found before the timeout",
+                        f"Timeout scraping {c}, {s} after {int(unit_timeout)}s - kept {new} leads found before the timeout",
                         cur,
                     )
                 # NOTE: "Found N businesses in" is parsed by requeue for legacy jobs; keep the prefix.
@@ -3964,6 +4033,15 @@ async def create_scraping_job(
     if not category:
         raise HTTPException(status_code=422, detail="Enter a lead category")
     cities = _clean_cities(job_request.cities_data)
+    source = job_request.source
+    if source == meta_ads.SOURCE_META_ADS:
+        # Active Advertisers is an admin tool: enforced here, not only in the app.
+        if _user_role_level(current_user) < ROLE_HIERARCHY["admin"]:
+            raise HTTPException(status_code=403, detail="Active Advertisers is available to admins only")
+        try:
+            cities = meta_ads.normalize_units(cities)
+        except meta_ads.UnitError as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
 
     try:
         key = job_service.normalize_idempotency_key(
@@ -3978,6 +4056,7 @@ async def create_scraping_job(
             idempotency_key=key,
             required_fields=job_request.required_fields,
             exact_lead_details=job_request.exact_lead_details,
+            source=source,
         )
     except job_service.JobCreateError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.detail)
@@ -3998,7 +4077,7 @@ async def create_scraping_job(
         record_audit_event(
             "job.create", request_id=req.state.request_id, actor_user_id=user_id,
             actor_username=current_user["username"], target_type="job", target_id=job_id,
-            after={"category": category, "cities": len(cities), "credit_cost": credit_cost},
+            after={"category": category, "cities": len(cities), "credit_cost": credit_cost, "source": source},
             ip_address=req.state.client_ip, user_agent=req.state.user_agent,
         )
         if _job_runner is not None:
@@ -4328,7 +4407,8 @@ async def get_user_jobs(
                    j.created_at, j.completed_at, j.cities_data,
                    (SELECT COUNT(*) FROM results r WHERE r.job_id = j.job_id) AS result_count,
                    j.completed_cities, j.credit_refunded, j.error, j.current_city,
-                   j.max_results_per_city, j.failed_cities, j.settled_at, j.required_fields, j.exact_lead_details
+                   j.max_results_per_city, j.failed_cities, j.settled_at, j.required_fields, j.exact_lead_details,
+                   j.source
             FROM jobs j WHERE {where} ORDER BY {_JOB_LIST_SORTS[sort_key]}{page_sql}
         """, tuple(params))
 
@@ -4397,6 +4477,7 @@ async def get_user_jobs(
             "settled": bool(row[17]),
             "required_fields": job_service.parse_required_fields(row[18]),
             "exact_lead_details": bool(row[19]),
+            "source": row[20] or "maps",
             "settled_at": _api_ts(row[17]),
             "city_summary": outcomes["city_summary"],
             **_derive_job_location(cities),
@@ -4552,6 +4633,10 @@ def create_formatted_xlsx(results: List[Dict], category: str, location: str) -> 
         'Google Maps',
     ]
     col_widths = [5, 35, 18, 36, 34, 50, 20, 15, 45]
+    has_ads = any(r.get('ad_url') for r in results)  # Active Advertisers searches
+    if has_ads:
+        headers.append('Active Ad')
+        col_widths.append(18)
 
     # Write headers
     for col, (header, width) in enumerate(zip(headers, col_widths), 1):
@@ -4617,17 +4702,30 @@ def create_formatted_xlsx(results: List[Dict], category: str, location: str) -> 
         cell.alignment = Alignment(horizontal='center', vertical='center')
         cell.border = thin_border
 
+        if has_ads:
+            ad_link = _safe_http_url(result.get('ad_url'))
+            cell = ws.cell(row=row_idx, column=10)
+            if ad_link:
+                cell.value = 'View ad'
+                cell.hyperlink = ad_link
+                cell.font = link_font
+            else:
+                cell.value = 'N/A'
+                cell.font = cell_font
+            cell.alignment = Alignment(horizontal='center', vertical='center')
+            cell.border = thin_border
+
         # Alternate row coloring
         if row_idx % 2 == 0:
             alt_fill = PatternFill(start_color='F2F2F2', end_color='F2F2F2', fill_type='solid')
-            for col in range(1, 10):
+            for col in range(1, len(headers) + 1):
                 ws.cell(row=row_idx, column=col).fill = alt_fill
 
     # Freeze the header row
     ws.freeze_panes = 'A2'
 
     # Add auto-filter
-    ws.auto_filter.ref = f"A1:I{len(results) + 1}"
+    ws.auto_filter.ref = f"A1:{ws.cell(row=1, column=len(headers)).column_letter}{len(results) + 1}"
 
     # Save to bytes
     output = BytesIO()
@@ -4661,7 +4759,8 @@ async def download_results(job_id: str, current_user: dict = Depends(get_current
 
         category = job[1] or "Business"
 
-        cursor.execute(f"SELECT {job_service.RESULT_COLUMNS} FROM results WHERE job_id = ? ORDER BY id", (job_id,))
+        cursor.execute(
+            f"SELECT {job_service.RESULT_COLUMNS}, ad_url FROM results WHERE job_id = ? ORDER BY id", (job_id,))
         rows = cursor.fetchall()
     finally:
         conn.close()
@@ -4681,7 +4780,8 @@ async def download_results(job_id: str, current_user: dict = Depends(get_current
             "category": row[5],
             "city": row[6],
             "state": row[7],
-            "google_maps_url": row[8]
+            "google_maps_url": row[8],
+            "ad_url": row[9],
         })
         if row[6]:
             cities_set.add(row[6])

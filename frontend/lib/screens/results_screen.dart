@@ -55,7 +55,9 @@ String leadCityLabel(Map<String, dynamic> lead) {
   final city = '${lead['city'] ?? ''}'.trim();
   if (city.isEmpty || city == 'N/A') return '';
   final state = '${lead['state'] ?? ''}'.trim();
-  return state.isEmpty || state == 'N/A' ? city : '$city, $state';
+  if (state.isEmpty || state == 'N/A') return city;
+  // "Active advertisers" leads belong to a whole region ("All areas, Texas").
+  return SearchSource.displayPlace('$city, $state');
 }
 
 /// Stored Google Maps URL when it is a real http(s) link, else a maps search
@@ -110,6 +112,7 @@ String leadsToClipboardText(Iterable<Map<String, dynamic>> leads) {
       if (_has(l['email'])) 'Email: ${'${l['email']}'.trim()}',
       if (_has(l['website'])) 'Website: ${'${l['website']}'.trim()}',
       if (_has(l['address'])) 'Address: ${'${l['address']}'.trim()}',
+      if (leadAdUri(l) case final ad?) 'Ad: $ad',
     ];
     blocks.add(lines.join('\n'));
   }
@@ -480,17 +483,19 @@ class _ResultsScreenState extends State<ResultsScreen>
   Future<void> _exportCsv(
       List<Map<String, dynamic>> leads, String suffix) async {
     if (leads.isEmpty) return;
-    await saveCsv(
-        leadsToCsv(leads), '${_fileBase}_${suffix}_${fileTimestamp()}',
+    // The ad link column is added when this search has ad links.
+    await saveCsv(leadsToCsv(leads, columns: leadExportColumns(_all)),
+        '${_fileBase}_${suffix}_${fileTimestamp()}',
         context: context);
   }
 
   Future<void> _exportJson(
       List<Map<String, dynamic>> leads, String suffix) async {
     if (leads.isEmpty) return;
+    final columns = leadExportColumns(_all);
     final clean = leads
         .map((l) => {
-              for (final c in leadCsvColumns)
+              for (final c in columns)
                 c: l[c] ?? (c == 'business_name' ? l['name'] : null)
             })
         .toList();
@@ -560,11 +565,14 @@ class _ResultsScreenState extends State<ResultsScreen>
     if (uri != null) _open(uri, label: 'Google Maps');
   }
 
+  void _ad(Uri uri) => _open(uri, label: 'the ad');
+
   LeadActions get _actions => LeadActions(
         call: _call,
         email: _email,
         website: _website,
         maps: _maps,
+        ad: _ad,
         copy: (text, what) =>
             copyWithSnack(context, text, message: 'Copied $what'),
       );
@@ -1491,13 +1499,21 @@ class LeadActions {
   final void Function(Map<String, dynamic> lead) maps;
   final void Function(String text, String what) copy;
 
+  /// Opens a lead's ad link ("View ad"); by default in a new tab.
+  final void Function(Uri adUrl) ad;
+
   const LeadActions({
     required this.call,
     required this.email,
     required this.website,
     required this.maps,
     required this.copy,
+    this.ad = _launchAd,
   });
+}
+
+void _launchAd(Uri adUrl) {
+  launchUrl(adUrl, mode: LaunchMode.externalApplication).ignore();
 }
 
 /// Text-button style of the lead actions: 48×48 minimum target and a
@@ -1517,7 +1533,8 @@ ButtonStyle _leadActionStyle({bool iconOnly = false}) => TextButton.styleFrom(
     );
 
 /// Call / Email / Website / Map buttons plus a "Copy" menu. Only actions
-/// that have data are shown (no dead buttons).
+/// that have data are shown (no dead buttons); "View ad" only for leads with
+/// an `ad_url` ("Active advertisers" searches).
 ///
 /// Cards: icon + visible label ("Call", "Email", "Website", "Map", "Copy"),
 /// wrapping onto more lines on narrow screens. [compact] (table cells):
@@ -1541,6 +1558,7 @@ class LeadActionButtons extends StatelessWidget {
     final website = '${lead['website'] ?? ''}'.trim();
     final address = '${lead['address'] ?? ''}'.trim();
     final hasMap = leadMapsUri(lead) != null;
+    final adUri = leadAdUri(lead);
     final canOpenWebsite = isOpenableWebsite(website);
     final site = canOpenWebsite ? displayWebsite(website) : '';
     final phoneLayout = !compact && MediaQuery.sizeOf(context).width < 600;
@@ -1641,6 +1659,14 @@ class LeadActionButtons extends StatelessWidget {
           tooltip: 'Open in Google Maps',
           onPressed: () => actions.maps(lead),
         ),
+      if (adUri != null)
+        action(
+          icon: Icons.campaign_outlined,
+          label: 'View ad',
+          semantics: 'View the active ad of $name in Meta Ad Library',
+          tooltip: 'View the active ad in Meta Ad Library',
+          onPressed: () => actions.ad(adUri),
+        ),
       _CopyMenu(
         name: name,
         compact: compact,
@@ -1652,6 +1678,8 @@ class LeadActionButtons extends StatelessWidget {
             ('Copy website', () => actions.copy(website, 'website')),
           if (_has(address))
             ('Copy address', () => actions.copy(address, 'address')),
+          if (adUri != null)
+            ('Copy ad link', () => actions.copy('$adUri', 'ad link')),
           ('Copy business name', () => actions.copy(name, 'name')),
           (
             'Copy all details',

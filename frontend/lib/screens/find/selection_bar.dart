@@ -13,11 +13,15 @@ import 'find_common.dart';
 /// It sits below the scrolling content (never on top of it), so the last
 /// list item is always reachable; on phones the shell puts it right above
 /// the bottom navigation.
+///
+/// With [advertiserTerm] ("state", "province", ...) the bar counts the
+/// regions of an "Active advertisers" search instead of cities.
 class FindSelectionBar extends StatelessWidget {
   final LocationCatalog catalog;
   final int? estimate;
   final String? country;
   final VoidCallback onContinue;
+  final String? advertiserTerm;
 
   const FindSelectionBar({
     super.key,
@@ -25,6 +29,7 @@ class FindSelectionBar extends StatelessWidget {
     required this.estimate,
     required this.country,
     required this.onContinue,
+    this.advertiserTerm,
   });
 
   @override
@@ -32,11 +37,14 @@ class FindSelectionBar extends StatelessWidget {
     final setup = context.watch<SearchSetupProvider>();
     final width = MediaQuery.sizeOf(context).width;
     final phone = width < AppBreakpoints.mobile;
-    final all = setup.allCities;
+    final term = advertiserTerm;
+    final all = term != null ? setup.adRegions : setup.allCities;
     final k = all.length;
-    final unlisted = catalog.noLongerListed(setup.cities, country: country);
+    final unlisted = term != null ? const <String>[] : catalog.noLongerListed(setup.cities, country: country);
 
-    final countText = k == 0 ? 'No cities selected yet' : '${citiesLabel(k)} selected';
+    final countText = term != null
+        ? (k == 0 ? 'No ${pluralTerm(term)} selected yet' : '${termCount(k, term)} selected')
+        : (k == 0 ? 'No cities selected yet' : '${citiesLabel(k)} selected');
     final count = Semantics(
       liveRegion: true,
       child: Text(countText, style: const TextStyle(color: UiTokens.text, fontSize: 15, fontWeight: FontWeight.w700)),
@@ -47,13 +55,20 @@ class FindSelectionBar extends StatelessWidget {
       spacing: 4,
       children: [
         if (k > 0)
-          Text(cityNamesSummary(all), style: findSecondaryStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(
+            term != null ? '${all.take(3).join(', ')}${k > 3 ? ' +${k - 3}' : ''}' : cityNamesSummary(all),
+            style: findSecondaryStyle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         if (unlisted.isNotEmpty) ...[
           const Text('·', style: findSecondaryStyle),
           Text('${formatCount(unlisted.length)} no longer listed',
               style: const TextStyle(color: UiTokens.partialFg, fontSize: 13)),
         ],
-        if (k > 0) ...[
+        if (k > 0 && term != null)
+          _LinkButton(label: 'Clear all', onPressed: setup.clearAdRegions)
+        else if (k > 0) ...[
           _LinkButton(label: 'Review list', onPressed: () => showReviewList(context, catalog: catalog, country: country)),
           _LinkButton(label: 'Clear all', onPressed: () => confirmClearAll(context, setup)),
         ],
@@ -62,7 +77,7 @@ class FindSelectionBar extends StatelessWidget {
 
     final maxLine = (estimate != null && k > 0)
         ? Text(
-            'Up to ${formatCount(estimate!)} credits at ${setup.maxResultsPerCity} leads per city',
+            'Up to ${formatCount(estimate!)} credits at ${setup.maxResultsPerCity} leads per ${term ?? 'city'}',
             style: findSecondaryStyle,
           )
         : null;
@@ -78,7 +93,9 @@ class FindSelectionBar extends StatelessWidget {
         textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
       ),
       onPressed: k == 0 ? null : onContinue,
-      child: Text(k == 0 ? 'Select at least one city' : 'Continue with ${citiesLabel(k)}'),
+      child: Text(term != null
+          ? (k == 0 ? 'Select at least one $term' : 'Continue with ${termCount(k, term)}')
+          : (k == 0 ? 'Select at least one city' : 'Continue with ${citiesLabel(k)}')),
     );
 
     Widget body;

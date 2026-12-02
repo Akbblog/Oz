@@ -46,6 +46,16 @@ const List<String> leadCsvColumns = [
   'google_maps_url',
 ];
 
+/// Column of the "Active advertisers" ad link; exported only when a lead has
+/// one ([leadExportColumns]).
+const String leadAdUrlColumn = 'ad_url';
+
+/// [leadCsvColumns], plus the ad link column when any of [leads] has one.
+List<String> leadExportColumns(Iterable<Map<String, dynamic>> leads) {
+  final hasAd = leads.any((l) => '${l[leadAdUrlColumn] ?? ''}'.trim().isNotEmpty);
+  return hasAd ? [...leadCsvColumns, leadAdUrlColumn] : leadCsvColumns;
+}
+
 /// Leads as CSV text: a header plus one line per lead, CRLF line ends
 /// (RFC 4180). [saveCsv] adds the UTF-8 BOM.
 String leadsToCsv(

@@ -338,6 +338,7 @@ def create_job_atomic(
     required_fields: Iterable[RequiredField] = (),
     exact_lead_details: bool = False,
     cfg: Optional[dict] = None,
+    source: str = "maps",
 ) -> Dict[str, Any]:
     """Charge credits and create the job in one transaction.
 
@@ -431,13 +432,13 @@ def create_job_atomic(
                 INSERT INTO jobs (job_id, user_id, category, cities_data, max_results_per_city, status,
                                   total_cities, credit_estimate, credit_charged, created_at,
                                   idempotency_key, completed_cities, failed_cities, attempts, credit_refunded,
-                                  billing_snapshot, required_fields, exact_lead_details)
-                VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, 0, 0, 0, 0, ?, ?, ?)
+                                  billing_snapshot, required_fields, exact_lead_details, source)
+                VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, 0, 0, 0, 0, ?, ?, ?, ?)
                 """,
                 (
                     job_id, user_id, category, json.dumps(cities), max_results_per_city,
                     len(cities), cost, cost, now_s, idempotency_key, billing_snapshot,
-                    json.dumps(fields), int(exact_lead_details),
+                    json.dumps(fields), int(exact_lead_details), source,
                 ),
             )
         except Exception as exc:
@@ -774,7 +775,7 @@ def parse_cities(raw: Any) -> List[str]:
 _JOB_COLUMNS = (
     "job_id, user_id, category, cities_data, max_results_per_city, status, progress, total_cities, "
     "current_city, error, created_at, completed_at, credit_charged, credit_refunded, completed_cities, "
-    "failed_cities, attempts, heartbeat_at, settled_at, worker_id, required_fields, exact_lead_details"
+    "failed_cities, attempts, heartbeat_at, settled_at, worker_id, required_fields, exact_lead_details, source"
 )
 
 RESULT_COLUMNS = "business_name, phone, website, email, address, category, city, state, google_maps_url"
@@ -791,12 +792,14 @@ def _result_dict(row: Iterable[Any]) -> Dict[str, Any]:
 #   lead_key - per-business dedupe key; the same Google place gets the same key
 #              in every search, unique within one search. May be null on rows
 #              saved before migration 014.
-RESULT_API_COLUMNS = "id, dedupe_key, " + RESULT_COLUMNS
+# ad_url: link to a currently active ad (Active Advertisers searches only).
+RESULT_API_COLUMNS = "id, dedupe_key, " + RESULT_COLUMNS + ", ad_url"
 
 
 def result_api_dict(row: Any) -> Dict[str, Any]:
     row = tuple(row)
     out = _result_dict(row[2:])
+    out["ad_url"] = (row[11] if len(row) > 11 else None) or None
     out["lead_id"] = int(row[0])
     out["lead_key"] = row[1] or None
     return out
@@ -994,6 +997,7 @@ def job_payload(
         "max_results_per_city": job.get("max_results_per_city"),
         "required_fields": parse_required_fields(job.get("required_fields")),
         "exact_lead_details": bool(job.get("exact_lead_details")),
+        "source": job.get("source") or "maps",
         "progress": progress,
         "total_cities": total,
         "completed_cities": completed,

@@ -133,12 +133,6 @@ class _CrmLeadsScreenState extends State<CrmLeadsScreen> {
     final id = crmStr(record['id']);
     if (id.isEmpty || _deleting.contains(id)) return;
     final title = crmRecordTitle(record);
-    final ok = await crmConfirm(context,
-      title: 'Delete $title from CRM?',
-      body: 'This permanently removes the CRM record, its notes and activities. '
-          'The original search result stays available and can be added again.',
-      confirmLabel: 'Delete record', danger: true);
-    if (!ok || !mounted || _deleting.contains(id)) return;
     // The row goes at once; the delete itself runs in the background.
     setState(() {
       _deleting.add(id);

@@ -296,7 +296,9 @@ class _Hero extends StatelessWidget {
     final category = jobCategory(job);
     final cities = jobCities(job);
     final place = jobRegion(job) ??
-        (cities.isNotEmpty ? SearchSetupProvider.cityNameOf(cities.first) : null);
+        (cities.isEmpty
+            ? null
+            : SearchSource.regionOfAllAreas(cities.first) ?? SearchSetupProvider.cityNameOf(cities.first));
     return place == null ? 'Run "$category" again' : 'Run "$category · $place" again';
   }
 
@@ -470,10 +472,11 @@ class _RunningCard extends StatelessWidget {
     final leads = jobInt(job, 'result_count');
     final created = parseServerTime(job['created_at']);
     final started = created == null ? null : formatAgo(serverNow.difference(created));
+    final units = jobUnitWords(job).many;
     final progressLine = queued
         ? 'Waiting for a free search slot.'
         : [
-            '$done of $total cities done',
+            '$done of $total $units done',
             '${formatCount(leads)} ${leads == 1 ? 'lead' : 'leads'} so far',
             if (started != null) 'started $started',
           ].join(' · ');
@@ -509,11 +512,13 @@ class _RunningCard extends StatelessWidget {
             ]),
             style: const TextStyle(color: UiTokens.text, fontSize: 15),
           ),
+          if (jobIsAdvertiserSearch(job))
+            const Padding(padding: EdgeInsets.only(top: 6), child: AdvertiserModeTag()),
           const SizedBox(height: 4),
           Text(progressLine, style: const TextStyle(color: UiTokens.textSecondary, fontSize: 13)),
           const SizedBox(height: 12),
           Semantics(
-            label: '$done of $total cities done',
+            label: '$done of $total $units done',
             child: ClipRRect(
               borderRadius: BorderRadius.circular(4),
               child: LinearProgressIndicator(
