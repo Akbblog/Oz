@@ -3363,6 +3363,14 @@ class GoogleBusinessScraper:
 
         return {"business_name": business_name, "phone": phone, "website": website, "address": address}
 
+    @staticmethod
+    def _maps_url_in_english(url: str) -> str:
+        """The same Maps URL with hl=en, whatever language it asked for."""
+        url = re.sub(r'([?&])hl=[^&#]*', r'\1hl=en', url)
+        if 'hl=en' not in url:
+            url += ('&' if '?' in url else '?') + 'hl=en'
+        return url
+
     async def lookup_business(self, name: str, area: str, *, accept=None, want_email: bool = False,
                               max_candidates: int = 3) -> Optional[Dict[str, str]]:
         """Find one named business on Google Maps near ``area``.
@@ -3375,36 +3383,51 @@ class GoogleBusinessScraper:
         if not self.page:
             await self.init_browser()
         query = f"{name}, {area}"
-        await self.page.goto(f"https://www.google.com/maps/search/{quote_plus(query)}",
+        # hl=en: the server's region must not decide the language of the address,
+        # which is what the state filter reads.
+        await self.page.goto(f"https://www.google.com/maps/search/{quote_plus(query)}?hl=en",
                              wait_until="domcontentloaded", timeout=30000)
         try:
             await self.page.wait_for_selector(
-                'div[role="feed"], button[data-item-id*="address"]', timeout=8000)
+                'div[role="feed"], button[data-item-id*="address"], button[data-item-id*="phone"]', timeout=8000)
         except Exception:
             pass
-        await asyncio.sleep(1)
 
         # Maps answers a name search with a result list, or opens the place
-        # itself when there is exactly one match.
+        # itself when there is exactly one match. Either can take a moment to
+        # settle after the first element shows.
         candidates: List[Optional[str]] = []
-        if await self.page.query_selector('div[role="feed"]'):
-            for link in await self.page.query_selector_all('a[href*="/maps/place/"]'):
-                try:
-                    href = await link.get_attribute('href')
-                except Exception:
-                    continue
-                if href and '/maps/place/' in href and href not in candidates:
-                    candidates.append(href)
-                    if len(candidates) >= max_candidates:
-                        break
-        elif '/maps/place/' in self.page.url:
-            candidates.append(None)  # the open page
+        for _ in range(8):
+            if await self.page.query_selector('div[role="feed"]'):
+                for link in await self.page.query_selector_all('div[role="feed"] a[href*="/maps/place/"]'):
+                    try:
+                        href = await link.get_attribute('href')
+                    except Exception:
+                        continue
+                    if href and '/maps/place/' in href and href not in candidates:
+                        candidates.append(href)
+                        if len(candidates) >= max_candidates:
+                            break
+            elif '/maps/place/' in self.page.url or await self.page.query_selector(
+                    'button[data-item-id*="address"], button[data-item-id*="phone"]'):
+                candidates.append(None)  # the open page
+            if candidates:
+                break
+            await asyncio.sleep(0.5)
+        await asyncio.sleep(1)
 
         for url in candidates:
             try:
                 if url:
-                    await self.page.goto(url, wait_until="domcontentloaded", timeout=15000)
+                    await self.page.goto(self._maps_url_in_english(url), wait_until="domcontentloaded", timeout=15000)
                     await asyncio.sleep(1)
+                else:
+                    # A place opened straight from the search: give the address
+                    # bar a moment to become the place's own link.
+                    for _ in range(6):
+                        if '/maps/place/' in self.page.url:
+                            break
+                        await asyncio.sleep(0.5)
                 listing = await self._read_listing()
             except Exception as exc:
                 logger.debug(f"Maps lookup: could not read a listing for {query}: {exc}")

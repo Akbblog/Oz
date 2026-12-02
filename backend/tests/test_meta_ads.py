@@ -98,6 +98,15 @@ def test_same_business_accepts_a_shared_website_even_when_names_differ():
     # UK addresses name the city, not the region: the region's listed places decide.
     ("12 High St, Croydon CR0 1AA, United Kingdom", "Greater London", "UK", ("Croydon, Greater London",), True),
     ("12 High St, Leeds LS1 1AA, United Kingdom", "Greater London", "UK", ("Croydon, Greater London",), False),
+    # A foreign address that happens to contain a Texas city's name.
+    ("S-12A Heights near Orange Line, Sabzazar, Lahore, 54572, Pakistan", "Texas", "USA", ("Orange, Texas",), False),
+    ("12 Main St, Orange, Texas, United States", "Texas", "USA", ("Orange, Texas",), True),
+    ("King Fahd Rd, Riyadh 12271, Saudi Arabia", "Riyadh", "KSA", (), True),
+    # Local Gulf addresses stop at the emirate or the city, with no country.
+    ("Al Ittihad Rd - Port Saeed - Deira - Dubai", "Dubai", "UAE", (), True),
+    ("Khalifa St - Central District - Al Ain", "Abu Dhabi", "UAE", ("Al Ain, Abu Dhabi",), True),
+    ("Al Teneiji Building, First Floor 102 - Sharjah", "Dubai", "UAE", (), False),
+    ("Riyadh Tower, Karachi, Pakistan", "Riyadh", "KSA", (), False),
     ("", "Texas", "USA", (), False),                                                   # unverified location
 ])
 def test_address_in_region(address, region, country, places, expected):

@@ -275,6 +275,25 @@ def _contains_phrase(haystack: str, phrase: str) -> bool:
     return bool(phrase) and re.search(r"(?<![a-z0-9])" + re.escape(phrase) + r"(?![a-z0-9])", haystack) is not None
 
 
+# How Maps (in English) ends an address in each country.
+_ADDRESS_COUNTRY: Dict[str, Tuple[str, ...]] = {
+    "USA": ("United States", "USA"), "UK": ("United Kingdom", "UK"), "UAE": ("United Arab Emirates", "UAE"),
+    "KSA": ("Saudi Arabia", "KSA"),
+}
+
+
+def _address_ends_here(text: str, country: Optional[str], region: str, places: Sequence[str]) -> bool:
+    """Is the last part of the address the country, the region or one of its places?
+
+    Maps ends an address with the country ("..., TX 75201, United States") or,
+    for local ones, with the emirate or city ("... - Deira - Dubai").
+    """
+    last = re.split(r"\s*[,\u060c]\s*|\s+[-\u2013]\s+", text.strip())[-1].casefold()
+    names = list(_ADDRESS_COUNTRY.get(country or "", (country,) if country else ())) + [region]
+    names += [str(p or "").split(",", 1)[0] for p in places]
+    return any(len(n.strip()) >= 3 and _contains_phrase(last, n) for n in names if n) or not country
+
+
 def address_in_region(address: Any, region: str, country: Optional[str], places: Iterable[str] = ()) -> bool:
     """Does a Maps address lie in the selected state or region?
 
@@ -299,6 +318,11 @@ def address_in_region(address: Any, region: str, country: Optional[str], places:
         other_codes = {c for c in _STATE_CODES[country].values() if c != code}
         if any(re.search(r"(?<![A-Za-z0-9])" + re.escape(c) + r"\s+[A-Z0-9]", text) for c in other_codes):
             return False
+    # A region or city name alone proves nothing abroad ("Orange Line, Lahore"
+    # is not Orange, Texas): the address must also end in this country or region.
+    places = list(places)
+    if not _address_ends_here(text, country, region, places):
+        return False
     if _contains_phrase(folded, region):
         return True
     for place in places:
