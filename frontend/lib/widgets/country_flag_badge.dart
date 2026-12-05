@@ -77,6 +77,8 @@ class CountryFlagBadge extends StatelessWidget {
     'germany': 'DE',
     'deutschland': 'DE',
     'france': 'FR',
+    'brazil': 'BR',
+    'brasil': 'BR',
     // Asia pass (2026-12).
     'afghanistan': 'AF',
     'armenia': 'AM',

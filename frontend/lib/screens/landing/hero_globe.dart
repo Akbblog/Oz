@@ -48,6 +48,7 @@ const Map<String, (double, double)> kCountryCenters = {
   'Finland': (64.0, 26.0),
   'Germany': (51.0, 10.3),
   'France': (46.5, 2.5),
+  'Brazil': (-10.8, -52.9),
   // Asia pass (2026-12).
   'Afghanistan': (33.9, 67.7),
   'Armenia': (40.1, 45.0),

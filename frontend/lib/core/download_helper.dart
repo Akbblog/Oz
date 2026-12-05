@@ -183,6 +183,22 @@ Future<bool> saveExcel(
   );
 }
 
+/// CSV download of base64 content from the API, saved byte for byte (the
+/// server decides whether there is a byte-order mark).
+Future<bool> saveCsvBase64(
+  String base64Content,
+  String filename, {
+  BuildContext? context,
+}) async {
+  return _saveBytes(
+    bytes: Uint8List.fromList(base64Decode(base64Content)),
+    webMimeType: 'text/csv;charset=utf-8',
+    nativeMimeType: MimeType.csv,
+    filename: filename,
+    context: context,
+  );
+}
+
 /// CSV download. A UTF-8 BOM is added so spreadsheet apps (Excel, Google
 /// Sheets on Android) read accents correctly. Build the text with
 /// [leadsToCsv] / [csvCell].

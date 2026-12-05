@@ -26,6 +26,7 @@ import json
 import logging
 import os
 import re
+import unicodedata
 from difflib import SequenceMatcher
 from typing import Any, Awaitable, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 from urllib.parse import urlencode, urlparse
@@ -54,6 +55,7 @@ COUNTRY_CODES: Dict[str, str] = {
     "Nepal": "NP", "Oman": "OM", "Pakistan": "PK", "Palestine": "PS", "Philippines": "PH", "South Korea":
     "KR", "Sri Lanka": "LK", "Taiwan": "TW", "Tajikistan": "TJ", "Thailand": "TH", "Timor-Leste": "TL",
     "Turkey": "TR", "Turkmenistan": "TM", "Uzbekistan": "UZ", "Vietnam": "VN", "Yemen": "YE",
+    "Brazil": "BR",
 }
 # How the country is written in a Maps query.
 COUNTRY_NAMES: Dict[str, str] = {
@@ -278,8 +280,14 @@ _STATE_CODES: Dict[str, Dict[str, str]] = {
 }
 
 
+def _fold(text: str) -> str:
+    """Lower case without accents, so "São Paulo" and "Sao Paulo" compare equal."""
+    decomposed = unicodedata.normalize("NFKD", str(text or "").replace("\u0131", "i"))
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch)).casefold()
+
+
 def _contains_phrase(haystack: str, phrase: str) -> bool:
-    phrase = phrase.strip().casefold()
+    haystack, phrase = _fold(haystack), _fold(phrase.strip())
     return bool(phrase) and re.search(r"(?<![a-z0-9])" + re.escape(phrase) + r"(?![a-z0-9])", haystack) is not None
 
 
@@ -289,6 +297,7 @@ _ADDRESS_COUNTRY: Dict[str, Tuple[str, ...]] = {
     "KSA": ("Saudi Arabia", "KSA"),
     "Turkey": ("T\u00fcrkiye", "Turkiye", "Turkey"), "Macau": ("Macao", "Macau"), "Myanmar": ("Myanmar", "Burma"),
     "Timor-Leste": ("Timor-Leste", "East Timor"), "Palestine": ("Palestine", "West Bank", "Gaza"),
+    "Brazil": ("Brazil", "Brasil"),
 }
 
 
@@ -313,7 +322,7 @@ def _address_ends_here(text: str, country: Optional[str], region: str, places: S
     parts = re.split(r"\s*[,\u060c]\s*|\s+[-\u2013]\s+", text.strip())
     country_names = _ADDRESS_COUNTRY.get(country or "", (country,) if country else ())
     # East Asian addresses run the other way: "Japan, 160-0022 Tokyo, Shinjuku City, ...".
-    if len(parts) > 1 and parts[0].strip().casefold() in {n.casefold() for n in country_names}:
+    if len(parts) > 1 and _fold(parts[0].strip()) in {_fold(n) for n in country_names}:
         return True
     last = parts[-1].casefold()
     names = list(_ADDRESS_COUNTRY.get(country or "", (country,) if country else ())) + [region]

@@ -218,11 +218,12 @@ class _CrmPipelineScreenState extends State<CrmPipelineScreen> {
     _load();
   }
 
-  Future<void> _downloadStage(CrmPipelineColumn column) async {
+  /// [format] is 'mautic' (contacts CSV for email marketing) or 'xlsx'.
+  Future<void> _downloadStage(CrmPipelineColumn column, String format) async {
     if (_exportingStage != null || column.count == 0) return;
     setState(() => _exportingStage = column.id);
     try {
-      final data = await _api.exportRecords(format: 'xlsx', filters: {
+      final data = await _api.exportRecords(format: format, filters: {
         'stage_id': column.id,
         'outcome': column.isWon ? 'won' : 'open',
         'archived': 'false',
@@ -232,6 +233,22 @@ class _CrmPipelineScreenState extends State<CrmPipelineScreen> {
       });
       if (!mounted) return;
       final stageName = column.name.replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_');
+      if (format == 'mautic') {
+        final count = data['count'] is int ? data['count'] as int : 0;
+        final skipped = data['skipped_without_email'] is int ? data['skipped_without_email'] as int : 0;
+        if (count == 0) {
+          crmSnack(context, 'No lead in ${column.name} has an email address, so there is nothing to export.',
+              error: true);
+          return;
+        }
+        await saveCsvBase64(crmStr(data['content']), 'CRM_${stageName}_mautic_${fileTimestamp()}.csv',
+            context: context);
+        if (mounted && skipped > 0) {
+          crmSnack(context,
+              '${plural(count, 'contact', 'contacts')} exported. ${plural(skipped, 'lead was', 'leads were')} left out (no email, or the email repeats).');
+        }
+        return;
+      }
       await saveExcel(crmStr(data['content']), 'CRM_${stageName}_${fileTimestamp()}.xlsx', context: context);
     } catch (e) {
       if (mounted) crmSnack(context, crmActionError('Downloading ${column.name} leads', e), error: true);
@@ -240,18 +257,43 @@ class _CrmPipelineScreenState extends State<CrmPipelineScreen> {
     }
   }
 
-  Widget _stageDownloadButton(CrmPipelineColumn column) => IconButton(
-        key: ValueKey('crm-download-stage-${column.id}'),
-        tooltip: 'Download ${column.name} leads',
-        onPressed: _exportingStage != null || column.count == 0 ? null : () => _downloadStage(column),
-        icon: _exportingStage == column.id
+  Widget _stageDownloadButton(CrmPipelineColumn column) {
+    final enabled = _exportingStage == null && column.count > 0;
+    return PopupMenuButton<String>(
+      key: ValueKey('crm-download-stage-${column.id}'),
+      tooltip: 'Download ${column.name} leads',
+      enabled: enabled,
+      padding: EdgeInsets.zero,
+      onSelected: (format) => _downloadStage(column, format),
+      itemBuilder: (_) => const [
+        PopupMenuItem(
+          value: 'mautic',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.mark_email_read_outlined, size: 20),
+            title: Text('CSV for email marketing'),
+            subtitle: Text('email, company, companyname, website, phone, city, country'),
+          ),
+        ),
+        PopupMenuItem(
+          value: 'xlsx',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.grid_on_outlined, size: 20),
+            title: Text('Excel, all columns'),
+          ),
+        ),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.all(6),
+        child: _exportingStage == column.id
             ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-            : const Icon(Icons.file_download_outlined, size: 19),
-        color: UiTokens.accent,
-        disabledColor: UiTokens.textMuted,
-        visualDensity: VisualDensity.compact,
-        constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-      );
+            : Icon(Icons.file_download_outlined, size: 19, color: enabled ? UiTokens.accent : UiTokens.textMuted),
+      ),
+    );
+  }
 
   CrmPipelineColumn? _columnOf(String recordId) {
     for (final c in _columns) {

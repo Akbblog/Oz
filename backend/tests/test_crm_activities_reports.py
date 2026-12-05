@@ -205,6 +205,35 @@ def test_export_csv_and_xlsx_are_formula_safe_and_scoped(crm):
     assert a.get("/export", format="pdf").status_code == 422
 
 
+def test_mautic_export_uses_mautic_field_names_and_one_row_per_email(crm):
+    a = crm.user("alice")
+    job = crm.job(a.id, category="cafes")
+    made = a.import_ids(job, [
+        crm.result(job, 1, business_name="Bean There", phone="+974 5555 0000", email="Hello@Bean.example",
+                   website="https://bean.example"),
+        crm.result(job, 2, business_name="No Mail Cafe", phone="+974 5555 0001", email=""),
+        crm.result(job, 3, business_name="Bean There Two", phone="+974 5555 0002", email="hello@bean.example"),
+        crm.result(job, 4, business_name="=cmd Cafe", phone="+974 5555 0003", email="x@evil.example"),
+    ])["created"]
+    assert len(made) == 4
+
+    body = a.ok(a.get("/export", format="mautic"))
+    raw = base64.b64decode(body["content"])
+    assert not raw.startswith(b"\xef\xbb\xbf"), "a byte-order mark would break the first header in Mautic"
+    rows = list(csv.reader(io.StringIO(raw.decode("utf-8"))))
+    assert rows[0] == ["email", "company", "companyname", "website", "phone", "city", "country"]
+    assert body["filename"].startswith("CRM_mautic_") and body["filename"].endswith(".csv")
+    assert body["count"] == 2 and body["skipped_without_email"] == 2
+    by_email = {r[0]: dict(zip(rows[0], r)) for r in rows[1:]}
+    assert set(by_email) == {"hello@bean.example", "x@evil.example"}
+    bean = by_email["hello@bean.example"]
+    assert bean["company"] == bean["companyname"] and bean["company"].startswith("Bean There")
+    assert bean["website"] == "https://bean.example" and bean["phone"] == "+974 5555 0000"
+    assert bean["city"] == "Doha" and bean["country"] == "Qatar"
+    evil = by_email["x@evil.example"]
+    assert evil["company"] == evil["companyname"] == "'=cmd Cafe"
+
+
 def test_report_dates_are_local_and_inclusive_with_negative_offset(crm):
     """New York (UTC-5 = -300): a win at 2026-03-02 03:00Z is local 2026-03-01 22:00."""
     a = crm.user("alice")

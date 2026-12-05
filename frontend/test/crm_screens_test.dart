@@ -237,8 +237,12 @@ void main() {
 
       await tester.tap(find.byTooltip('Download Qualified leads'));
       await _settle(tester);
+      expect(api.callsOf('export'), isEmpty, reason: 'the button offers the formats first');
+      expect(find.text('email, company, companyname, website, phone, city, country'), findsOneWidget);
+      await tester.tap(find.text('CSV for email marketing'));
+      await _settle(tester);
       expect(api.callsOf('export').single.args, {
-        'format': 'xlsx',
+        'format': 'mautic',
         'stage_id': 's-qual',
         'outcome': 'open',
         'archived': 'false',
@@ -492,6 +496,8 @@ void main() {
       await tester.tap(find.byType(ChoiceChip).last);
       await _settle(tester);
       await tester.tap(find.byTooltip('Download Won leads'));
+      await _settle(tester);
+      await tester.tap(find.text('Excel, all columns'));
       await _settle(tester);
       expect(api.callsOf('export').single.args, {
         'format': 'xlsx',

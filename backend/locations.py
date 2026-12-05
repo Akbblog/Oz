@@ -104,7 +104,11 @@ ASIA_COUNTRIES: List[Tuple[str, str, str]] = [
     ("Vietnam", "vietnam_cities_data.json", "province"),
     ("Yemen", "yemen_cities_data.json", "governorate"),
 ]
-for _key, _file, _term in ASIA_COUNTRIES:
+# Added one at a time after the Asia pass.
+MORE_COUNTRIES: List[Tuple[str, str, str]] = [
+    ("Brazil", "brazil_cities_data.json", "state"),
+]
+for _key, _file, _term in ASIA_COUNTRIES + MORE_COUNTRIES:
     COUNTRY_DATA_FILES[_key] = _file
     COUNTRY_REGION_FIELD[_key] = _term
 
@@ -211,6 +215,7 @@ COUNTRY_ALIASES: Dict[str, List[str]] = {
     "UK": ["united kingdom", "great britain", "britain", "england"],
     "UAE": ["united arab emirates", "emirates"],
     "KSA": ["saudi arabia", "saudi", "kingdom of saudi arabia"],
+    "Brazil": ["brasil"],
     "Brunei": ["brunei darussalam"],
     "Georgia": ["sakartvelo"],
     "Hong Kong": ["hk", "hong kong sar"],

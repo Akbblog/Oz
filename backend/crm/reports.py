@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import csv
 import io
+import re
 from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -222,12 +223,60 @@ def _export_rows(cur, ws: Dict[str, Any], f: Dict[str, Any]) -> List[List[Any]]:
     return out[:EXPORT_LIMIT]
 
 
+# Mautic contact import: its own field aliases as the header row, so the
+# columns map themselves. "company" fills the contact's company field and
+# "companyname" creates/links the company record, hence the same value twice.
+MAUTIC_HEADERS = ["email", "company", "companyname", "website", "phone", "city", "country"]
+# Country keys of the location catalog -> names in Mautic's country list.
+_MAUTIC_COUNTRIES = {"USA": "United States", "UK": "United Kingdom", "UAE": "United Arab Emirates",
+                     "KSA": "Saudi Arabia", "Macau": "Macao"}
+_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
+
+
+def _mautic_rows(rows: List[List[Any]]) -> List[List[str]]:
+    """One row per email address: records without a usable email cannot be
+    imported as Mautic contacts, and a repeated address would be a duplicate."""
+    col = {h: i for i, h in enumerate(HEADERS)}
+    out: List[List[str]] = []
+    seen = set()
+    for row in rows:
+        found = _EMAIL_RE.search(str(row[col["Email"]] or ""))
+        if not found:
+            continue
+        email = found.group(0).strip().lower()
+        if email in seen:
+            continue
+        seen.add(email)
+        company = str(row[col["Company"]] or row[col["Title"]] or "").strip()
+        city = str(row[col["City"]] or "").strip()
+        country = str(row[col["Country"]] or "").strip()
+        # A phone keeps its leading "+": this file is read by Mautic, not opened as a spreadsheet.
+        phone = re.sub(r"[^0-9+() \-]", "", str(row[col["Phone"]] or "")).strip()
+        out.append([
+            email, csv_safe(company), csv_safe(company), csv_safe(str(row[col["Website"]] or "").strip()), phone,
+            "" if city.casefold() == "all areas" else csv_safe(city),
+            csv_safe(_MAUTIC_COUNTRIES.get(country, country)),
+        ])
+    return out
+
+
 def export(conn, ws: Dict[str, Any], fmt: Optional[str], f: Dict[str, Any]) -> Dict[str, Any]:
     fmt = (fmt or "csv").lower()
-    if fmt not in ("csv", "xlsx"):
-        raise invalid("format must be csv or xlsx.")
+    if fmt not in ("csv", "xlsx", "mautic"):
+        raise invalid("format must be csv, xlsx or mautic.")
     rows = _export_rows(conn.cursor(), ws, f)
     stamp = utcnow().strftime("%Y%m%d")
+    if fmt == "mautic":
+        contacts = _mautic_rows(rows)
+        buf = io.StringIO()
+        w = csv.writer(buf, lineterminator="\r\n")
+        w.writerow(MAUTIC_HEADERS)
+        w.writerows(contacts)
+        # No byte-order mark: Mautic would read it as part of the first header ("email").
+        return {"filename": f"CRM_mautic_{stamp}.csv",
+                "content": base64.b64encode(buf.getvalue().encode("utf-8")).decode("ascii"),
+                "content_type": "text/csv; charset=utf-8", "encoding": "base64", "count": len(contacts),
+                "skipped_without_email": len(rows) - len(contacts)}
     if fmt == "csv":
         buf = io.StringIO()
         w = csv.writer(buf, lineterminator="\r\n")

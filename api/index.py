@@ -78,6 +78,7 @@ _COUNTRY_DATA_FILES = {
     "Uzbekistan": "uzbekistan_cities_data.json",
     "Vietnam": "vietnam_cities_data.json",
     "Yemen": "yemen_cities_data.json",
+    "Brazil": "brazil_cities_data.json",
 }
 
 _COUNTRY_REGION_FIELD = {
@@ -138,6 +139,7 @@ _COUNTRY_REGION_FIELD = {
     "Uzbekistan": "region",
     "Vietnam": "province",
     "Yemen": "governorate",
+    "Brazil": "state",
 }
 
 

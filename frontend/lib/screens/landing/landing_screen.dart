@@ -52,7 +52,8 @@ class _Coverage {
     MapEntry('Taiwan', 22), MapEntry('Tajikistan', 5), MapEntry('Thailand', 77),
     MapEntry('Timor-Leste', 14), MapEntry('Turkey', 81), MapEntry('Turkmenistan', 6),
     MapEntry('Uzbekistan', 14), MapEntry('Vietnam', 63), MapEntry('Yemen', 22),
-  ], 1031, 0);
+    MapEntry('Brazil', 27),
+  ], 1058, 0);
 }
 
 class _LandingScreenState extends State<LandingScreen>
