@@ -1,0 +1,82 @@
+{
+  "Yerevan": [
+    "Yerevan, Yerevan",
+    "Kentron, Yerevan",
+    "Arabkir, Yerevan",
+    "Malatia-Sebastia, Yerevan",
+    "Shengavit, Yerevan",
+    "Nor Nork, Yerevan",
+    "Erebuni, Yerevan",
+    "Ajapnyak, Yerevan",
+    "Kanaker-Zeytun, Yerevan",
+    "Avan, Yerevan",
+    "Davtashen, Yerevan",
+    "Nork-Marash, Yerevan",
+    "Nubarashen, Yerevan"
+  ],
+  "Aragatsotn Province": [
+    "Ashtarak, Aragatsotn Province",
+    "Aparan, Aragatsotn Province",
+    "Talin, Aragatsotn Province"
+  ],
+  "Ararat Province": [
+    "Artashat, Ararat Province",
+    "Ararat, Ararat Province",
+    "Masis, Ararat Province",
+    "Vedi, Ararat Province"
+  ],
+  "Armavir Province": [
+    "Armavir, Armavir Province",
+    "Vagharshapat, Armavir Province",
+    "Metsamor, Armavir Province"
+  ],
+  "Gegharkunik Province": [
+    "Gavar, Gegharkunik Province",
+    "Sevan, Gegharkunik Province",
+    "Martuni, Gegharkunik Province",
+    "Vardenis, Gegharkunik Province",
+    "Chambarak, Gegharkunik Province"
+  ],
+  "Kotayk Province": [
+    "Hrazdan, Kotayk Province",
+    "Abovyan, Kotayk Province",
+    "Charentsavan, Kotayk Province",
+    "Yeghvard, Kotayk Province",
+    "Byureghavan, Kotayk Province",
+    "Nor Hachn, Kotayk Province",
+    "Tsaghkadzor, Kotayk Province"
+  ],
+  "Lori Province": [
+    "Vanadzor, Lori Province",
+    "Alaverdi, Lori Province",
+    "Stepanavan, Lori Province",
+    "Spitak, Lori Province",
+    "Tashir, Lori Province",
+    "Akhtala, Lori Province",
+    "Tumanyan, Lori Province"
+  ],
+  "Shirak Province": [
+    "Gyumri, Shirak Province",
+    "Artik, Shirak Province",
+    "Maralik, Shirak Province"
+  ],
+  "Syunik Province": [
+    "Kapan, Syunik Province",
+    "Goris, Syunik Province",
+    "Sisian, Syunik Province",
+    "Kajaran, Syunik Province",
+    "Meghri, Syunik Province",
+    "Agarak, Syunik Province"
+  ],
+  "Tavush Province": [
+    "Ijevan, Tavush Province",
+    "Dilijan, Tavush Province",
+    "Berd, Tavush Province",
+    "Noyemberyan, Tavush Province"
+  ],
+  "Vayots Dzor Province": [
+    "Yeghegnadzor, Vayots Dzor Province",
+    "Vayk, Vayots Dzor Province",
+    "Jermuk, Vayots Dzor Province"
+  ]
+}

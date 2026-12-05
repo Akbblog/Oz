@@ -1,0 +1,179 @@
+{
+  "Ulaanbaatar": [
+    "Ulaanbaatar, Ulaanbaatar",
+    "Bayanzurkh, Ulaanbaatar",
+    "Songinokhairkhan, Ulaanbaatar",
+    "Bayangol, Ulaanbaatar",
+    "Khan-Uul, Ulaanbaatar",
+    "Sukhbaatar, Ulaanbaatar",
+    "Chingeltei, Ulaanbaatar",
+    "Nalaikh, Ulaanbaatar",
+    "Baganuur, Ulaanbaatar",
+    "Bagakhangai, Ulaanbaatar"
+  ],
+  "Arkhangai Province": [
+    "Tsetserleg, Arkhangai Province",
+    "Tariat, Arkhangai Province",
+    "Erdenemandal, Arkhangai Province",
+    "Khotont, Arkhangai Province",
+    "Ikh-Tamir, Arkhangai Province"
+  ],
+  "Bayan-Olgii Province": [
+    "Olgii, Bayan-Olgii Province",
+    "Tsengel, Bayan-Olgii Province",
+    "Nogoonnuur, Bayan-Olgii Province",
+    "Sagsai, Bayan-Olgii Province",
+    "Ulaankhus, Bayan-Olgii Province",
+    "Deluun, Bayan-Olgii Province",
+    "Tolbo, Bayan-Olgii Province"
+  ],
+  "Bayankhongor Province": [
+    "Bayankhongor, Bayankhongor Province",
+    "Galuut, Bayankhongor Province",
+    "Bombogor, Bayankhongor Province",
+    "Buutsagaan, Bayankhongor Province",
+    "Shinejinst, Bayankhongor Province"
+  ],
+  "Bulgan Province": [
+    "Bulgan, Bulgan Province",
+    "Khutag-Ondor, Bulgan Province",
+    "Dashinchilen, Bulgan Province",
+    "Teshig, Bulgan Province",
+    "Khishig-Ondor, Bulgan Province"
+  ],
+  "Darkhan-Uul Province": [
+    "Darkhan, Darkhan-Uul Province",
+    "Sharyngol, Darkhan-Uul Province",
+    "Khongor, Darkhan-Uul Province"
+  ],
+  "Dornod Province": [
+    "Choibalsan, Dornod Province",
+    "Khalkhgol, Dornod Province",
+    "Bayan-Uul, Dornod Province",
+    "Dashbalbar, Dornod Province",
+    "Bayantumen, Dornod Province",
+    "Matad, Dornod Province"
+  ],
+  "Dornogovi Province": [
+    "Sainshand, Dornogovi Province",
+    "Zamyn-Uud, Dornogovi Province",
+    "Airag, Dornogovi Province",
+    "Khatanbulag, Dornogovi Province",
+    "Dalanjargalan, Dornogovi Province"
+  ],
+  "Dundgovi Province": [
+    "Mandalgovi, Dundgovi Province",
+    "Erdenedalai, Dundgovi Province",
+    "Gurvansaikhan, Dundgovi Province",
+    "Delgertsogt, Dundgovi Province",
+    "Luus, Dundgovi Province"
+  ],
+  "Govi-Altai Province": [
+    "Altai, Govi-Altai Province",
+    "Biger, Govi-Altai Province",
+    "Tonkhil, Govi-Altai Province",
+    "Sharga, Govi-Altai Province",
+    "Bugat, Govi-Altai Province"
+  ],
+  "Govisumber Province": [
+    "Choir, Govisumber Province",
+    "Shiveegovi, Govisumber Province",
+    "Bayantal, Govisumber Province"
+  ],
+  "Khentii Province": [
+    "Chinggis, Khentii Province",
+    "Bor-Ondor, Khentii Province",
+    "Dadal, Khentii Province",
+    "Binder, Khentii Province",
+    "Omnodelger, Khentii Province",
+    "Batnorov, Khentii Province"
+  ],
+  "Khovd Province": [
+    "Khovd, Khovd Province",
+    "Bulgan, Khovd Province",
+    "Mankhan, Khovd Province",
+    "Zereg, Khovd Province",
+    "Darvi, Khovd Province",
+    "Uyench, Khovd Province",
+    "Myangad, Khovd Province"
+  ],
+  "Khovsgol Province": [
+    "Murun, Khovsgol Province",
+    "Khatgal, Khovsgol Province",
+    "Tarialan, Khovsgol Province",
+    "Tosontsengel, Khovsgol Province",
+    "Tsagaannuur, Khovsgol Province",
+    "Renchinlkhumbe, Khovsgol Province",
+    "Khankh, Khovsgol Province"
+  ],
+  "Omnogovi Province": [
+    "Dalanzadgad, Omnogovi Province",
+    "Khanbogd, Omnogovi Province",
+    "Tsogttsetsii, Omnogovi Province",
+    "Gurvantes, Omnogovi Province",
+    "Bulgan, Omnogovi Province",
+    "Nomgon, Omnogovi Province",
+    "Bayandalai, Omnogovi Province"
+  ],
+  "Orkhon Province": [
+    "Erdenet, Orkhon Province",
+    "Jargalant, Orkhon Province"
+  ],
+  "Ovorkhangai Province": [
+    "Arvaikheer, Ovorkhangai Province",
+    "Kharkhorin, Ovorkhangai Province",
+    "Khujirt, Ovorkhangai Province",
+    "Bat-Olzii, Ovorkhangai Province",
+    "Uyanga, Ovorkhangai Province",
+    "Guchin-Us, Ovorkhangai Province"
+  ],
+  "Selenge Province": [
+    "Sukhbaatar, Selenge Province",
+    "Zuunkharaa, Selenge Province",
+    "Altanbulag, Selenge Province",
+    "Shaamar, Selenge Province",
+    "Yeroo, Selenge Province",
+    "Khutul, Selenge Province",
+    "Bayangol, Selenge Province"
+  ],
+  "Sukhbaatar Province": [
+    "Baruun-Urt, Sukhbaatar Province",
+    "Dariganga, Sukhbaatar Province",
+    "Erdenetsagaan, Sukhbaatar Province",
+    "Asgat, Sukhbaatar Province",
+    "Monkhkhaan, Sukhbaatar Province",
+    "Tumentsogt, Sukhbaatar Province"
+  ],
+  "Tov Province": [
+    "Zuunmod, Tov Province",
+    "Bayanchandmani, Tov Province",
+    "Bornuur, Tov Province",
+    "Batsumber, Tov Province",
+    "Lun, Tov Province",
+    "Zaamar, Tov Province",
+    "Erdene, Tov Province",
+    "Sergelen, Tov Province",
+    "Erdenesant, Tov Province",
+    "Mongonmorit, Tov Province"
+  ],
+  "Uvs Province": [
+    "Ulaangom, Uvs Province",
+    "Tes, Uvs Province",
+    "Naranbulag, Uvs Province",
+    "Malchin, Uvs Province",
+    "Khyargas, Uvs Province",
+    "Tarialan, Uvs Province",
+    "Baruunturuun, Uvs Province",
+    "Turgen, Uvs Province"
+  ],
+  "Zavkhan Province": [
+    "Uliastai, Zavkhan Province",
+    "Tosontsengel, Zavkhan Province",
+    "Ikh-Uul, Zavkhan Province",
+    "Telmen, Zavkhan Province",
+    "Aldarkhaan, Zavkhan Province",
+    "Otgon, Zavkhan Province",
+    "Bayantes, Zavkhan Province",
+    "Tudevtei, Zavkhan Province"
+  ]
+}

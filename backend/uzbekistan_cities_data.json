@@ -1,0 +1,157 @@
+{
+  "Tashkent": [
+    "Tashkent, Tashkent",
+    "Chilanzar, Tashkent",
+    "Yunusabad, Tashkent",
+    "Mirzo Ulugbek, Tashkent",
+    "Yakkasaray, Tashkent",
+    "Mirabad, Tashkent",
+    "Shaykhantahur, Tashkent",
+    "Almazar, Tashkent",
+    "Sergeli, Tashkent",
+    "Uchtepa, Tashkent",
+    "Yashnabad, Tashkent",
+    "Bektemir, Tashkent"
+  ],
+  "Tashkent Region": [
+    "Nurafshon, Tashkent Region",
+    "Chirchiq, Tashkent Region",
+    "Angren, Tashkent Region",
+    "Olmaliq, Tashkent Region",
+    "Bekabad, Tashkent Region",
+    "Yangiyul, Tashkent Region",
+    "Ohangaron, Tashkent Region",
+    "Parkent, Tashkent Region",
+    "Gazalkent, Tashkent Region",
+    "Keles, Tashkent Region",
+    "Piskent, Tashkent Region",
+    "Chinoz, Tashkent Region",
+    "Boka, Tashkent Region",
+    "Qibray, Tashkent Region"
+  ],
+  "Andijan Region": [
+    "Andijan, Andijan Region",
+    "Asaka, Andijan Region",
+    "Shahrikhan, Andijan Region",
+    "Khanabad, Andijan Region",
+    "Karasuv, Andijan Region",
+    "Pakhtaabad, Andijan Region",
+    "Marhamat, Andijan Region",
+    "Kurgantepa, Andijan Region",
+    "Khodjaabad, Andijan Region"
+  ],
+  "Bukhara Region": [
+    "Bukhara, Bukhara Region",
+    "Kogon, Bukhara Region",
+    "Gijduvan, Bukhara Region",
+    "Vobkent, Bukhara Region",
+    "Karakul, Bukhara Region",
+    "Galaosiyo, Bukhara Region",
+    "Romitan, Bukhara Region",
+    "Shofirkon, Bukhara Region",
+    "Olot, Bukhara Region",
+    "Gazli, Bukhara Region"
+  ],
+  "Fergana Region": [
+    "Fergana, Fergana Region",
+    "Kokand, Fergana Region",
+    "Margilan, Fergana Region",
+    "Kuvasay, Fergana Region",
+    "Kuva, Fergana Region",
+    "Rishton, Fergana Region",
+    "Oltiariq, Fergana Region",
+    "Beshariq, Fergana Region",
+    "Yaypan, Fergana Region"
+  ],
+  "Jizzakh Region": [
+    "Jizzakh, Jizzakh Region",
+    "Gagarin, Jizzakh Region",
+    "Dustlik, Jizzakh Region",
+    "Pakhtakor, Jizzakh Region",
+    "Gallaorol, Jizzakh Region",
+    "Zomin, Jizzakh Region"
+  ],
+  "Namangan Region": [
+    "Namangan, Namangan Region",
+    "Chust, Namangan Region",
+    "Kosonsoy, Namangan Region",
+    "Pop, Namangan Region",
+    "Uchkurgan, Namangan Region",
+    "Chortoq, Namangan Region",
+    "Turakurgan, Namangan Region",
+    "Haqqulobod, Namangan Region"
+  ],
+  "Navoiy Region": [
+    "Navoiy, Navoiy Region",
+    "Zarafshan, Navoiy Region",
+    "Uchquduq, Navoiy Region",
+    "Nurota, Navoiy Region",
+    "Qiziltepa, Navoiy Region",
+    "Karmana, Navoiy Region"
+  ],
+  "Qashqadaryo Region": [
+    "Karshi, Qashqadaryo Region",
+    "Shahrisabz, Qashqadaryo Region",
+    "Kitob, Qashqadaryo Region",
+    "Koson, Qashqadaryo Region",
+    "Muborak, Qashqadaryo Region",
+    "Guzar, Qashqadaryo Region",
+    "Yakkabog, Qashqadaryo Region",
+    "Chiroqchi, Qashqadaryo Region",
+    "Qamashi, Qashqadaryo Region",
+    "Beshkent, Qashqadaryo Region"
+  ],
+  "Samarqand Region": [
+    "Samarkand, Samarqand Region",
+    "Kattakurgan, Samarqand Region",
+    "Urgut, Samarqand Region",
+    "Bulungur, Samarqand Region",
+    "Jomboy, Samarqand Region",
+    "Ishtixon, Samarqand Region",
+    "Oqtosh, Samarqand Region",
+    "Juma, Samarqand Region",
+    "Chelak, Samarqand Region",
+    "Nurobod, Samarqand Region"
+  ],
+  "Sirdaryo Region": [
+    "Guliston, Sirdaryo Region",
+    "Yangiyer, Sirdaryo Region",
+    "Shirin, Sirdaryo Region",
+    "Sirdaryo, Sirdaryo Region",
+    "Bakht, Sirdaryo Region",
+    "Boyovut, Sirdaryo Region"
+  ],
+  "Surxondaryo Region": [
+    "Termez, Surxondaryo Region",
+    "Denov, Surxondaryo Region",
+    "Sherobod, Surxondaryo Region",
+    "Shurchi, Surxondaryo Region",
+    "Boysun, Surxondaryo Region",
+    "Jarkurgan, Surxondaryo Region",
+    "Kumkurgan, Surxondaryo Region",
+    "Shargun, Surxondaryo Region",
+    "Sariosiyo, Surxondaryo Region"
+  ],
+  "Xorazm Region": [
+    "Urgench, Xorazm Region",
+    "Khiva, Xorazm Region",
+    "Khanka, Xorazm Region",
+    "Shovot, Xorazm Region",
+    "Hazorasp, Xorazm Region",
+    "Gurlan, Xorazm Region",
+    "Pitnak, Xorazm Region",
+    "Bogot, Xorazm Region"
+  ],
+  "Karakalpakstan": [
+    "Nukus, Karakalpakstan",
+    "Khojayli, Karakalpakstan",
+    "Kungrad, Karakalpakstan",
+    "Beruniy, Karakalpakstan",
+    "Turtkul, Karakalpakstan",
+    "Chimbay, Karakalpakstan",
+    "Takhiatash, Karakalpakstan",
+    "Muynak, Karakalpakstan",
+    "Mangit, Karakalpakstan",
+    "Shumanay, Karakalpakstan"
+  ]
+}

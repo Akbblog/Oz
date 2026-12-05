@@ -1,0 +1,176 @@
+{
+  "Almaty": [
+    "Almaty, Almaty",
+    "Medeu, Almaty",
+    "Bostandyk, Almaty",
+    "Almaly, Almaty",
+    "Auezov, Almaty",
+    "Alatau, Almaty",
+    "Zhetysu, Almaty",
+    "Turksib, Almaty",
+    "Nauryzbay, Almaty"
+  ],
+  "Astana": [
+    "Astana, Astana",
+    "Yesil, Astana",
+    "Saryarka, Astana",
+    "Nura, Astana"
+  ],
+  "Shymkent": [
+    "Shymkent, Shymkent",
+    "Abay, Shymkent",
+    "Al-Farabi, Shymkent",
+    "Enbekshi, Shymkent",
+    "Karatau, Shymkent",
+    "Turan, Shymkent"
+  ],
+  "Abai Region": [
+    "Semey, Abai Region",
+    "Ayagoz, Abai Region",
+    "Kurchatov, Abai Region",
+    "Shar, Abai Region",
+    "Urzhar, Abai Region",
+    "Makanchi, Abai Region"
+  ],
+  "Akmola Region": [
+    "Kokshetau, Akmola Region",
+    "Stepnogorsk, Akmola Region",
+    "Kosshy, Akmola Region",
+    "Shchuchinsk, Akmola Region",
+    "Atbasar, Akmola Region",
+    "Makinsk, Akmola Region",
+    "Akkol, Akmola Region",
+    "Esil, Akmola Region",
+    "Ereymentau, Akmola Region",
+    "Derzhavinsk, Akmola Region",
+    "Stepnyak, Akmola Region",
+    "Burabay, Akmola Region"
+  ],
+  "Aktobe Region": [
+    "Aktobe, Aktobe Region",
+    "Kandyagash, Aktobe Region",
+    "Khromtau, Aktobe Region",
+    "Shalkar, Aktobe Region",
+    "Alga, Aktobe Region",
+    "Emba, Aktobe Region",
+    "Temir, Aktobe Region",
+    "Martuk, Aktobe Region"
+  ],
+  "Almaty Region": [
+    "Konaev, Almaty Region",
+    "Talgar, Almaty Region",
+    "Kaskelen, Almaty Region",
+    "Esik, Almaty Region",
+    "Otegen Batyr, Almaty Region",
+    "Uzynagash, Almaty Region",
+    "Boralday, Almaty Region",
+    "Shelek, Almaty Region"
+  ],
+  "Atyrau Region": [
+    "Atyrau, Atyrau Region",
+    "Kulsary, Atyrau Region",
+    "Makat, Atyrau Region",
+    "Dossor, Atyrau Region",
+    "Inderbor, Atyrau Region",
+    "Makhambet, Atyrau Region"
+  ],
+  "East Kazakhstan Region": [
+    "Oskemen, East Kazakhstan Region",
+    "Ridder, East Kazakhstan Region",
+    "Altai, East Kazakhstan Region",
+    "Zaysan, East Kazakhstan Region",
+    "Shemonaikha, East Kazakhstan Region",
+    "Serebryansk, East Kazakhstan Region"
+  ],
+  "Zhambyl Region": [
+    "Taraz, Zhambyl Region",
+    "Shu, Zhambyl Region",
+    "Karatau, Zhambyl Region",
+    "Zhanatas, Zhambyl Region",
+    "Kordai, Zhambyl Region",
+    "Merke, Zhambyl Region",
+    "Kulan, Zhambyl Region"
+  ],
+  "Jetisu Region": [
+    "Taldykorgan, Jetisu Region",
+    "Zharkent, Jetisu Region",
+    "Tekeli, Jetisu Region",
+    "Usharal, Jetisu Region",
+    "Ushtobe, Jetisu Region",
+    "Sarkand, Jetisu Region"
+  ],
+  "Karaganda Region": [
+    "Karaganda, Karaganda Region",
+    "Temirtau, Karaganda Region",
+    "Balkhash, Karaganda Region",
+    "Saran, Karaganda Region",
+    "Shakhtinsk, Karaganda Region",
+    "Abay, Karaganda Region",
+    "Priozersk, Karaganda Region",
+    "Karkaraly, Karaganda Region"
+  ],
+  "Kostanay Region": [
+    "Kostanay, Kostanay Region",
+    "Rudny, Kostanay Region",
+    "Lisakovsk, Kostanay Region",
+    "Zhitikara, Kostanay Region",
+    "Arkalyk, Kostanay Region",
+    "Tobyl, Kostanay Region",
+    "Karabalyk, Kostanay Region"
+  ],
+  "Kyzylorda Region": [
+    "Kyzylorda, Kyzylorda Region",
+    "Baikonur, Kyzylorda Region",
+    "Aral, Kyzylorda Region",
+    "Kazaly, Kyzylorda Region",
+    "Shieli, Kyzylorda Region",
+    "Zhanakorgan, Kyzylorda Region",
+    "Aiteke Bi, Kyzylorda Region",
+    "Zhosaly, Kyzylorda Region"
+  ],
+  "Mangystau Region": [
+    "Aktau, Mangystau Region",
+    "Zhanaozen, Mangystau Region",
+    "Beyneu, Mangystau Region",
+    "Fort-Shevchenko, Mangystau Region",
+    "Kuryk, Mangystau Region",
+    "Shetpe, Mangystau Region"
+  ],
+  "North Kazakhstan Region": [
+    "Petropavl, North Kazakhstan Region",
+    "Taiynsha, North Kazakhstan Region",
+    "Bulaevo, North Kazakhstan Region",
+    "Sergeevka, North Kazakhstan Region",
+    "Mamlyutka, North Kazakhstan Region",
+    "Saumalkol, North Kazakhstan Region"
+  ],
+  "Pavlodar Region": [
+    "Pavlodar, Pavlodar Region",
+    "Ekibastuz, Pavlodar Region",
+    "Aksu, Pavlodar Region",
+    "Bayanaul, Pavlodar Region"
+  ],
+  "Turkistan Region": [
+    "Turkistan, Turkistan Region",
+    "Kentau, Turkistan Region",
+    "Saryagash, Turkistan Region",
+    "Arys, Turkistan Region",
+    "Zhetisay, Turkistan Region",
+    "Shardara, Turkistan Region",
+    "Lenger, Turkistan Region",
+    "Aksukent, Turkistan Region"
+  ],
+  "Ulytau Region": [
+    "Zhezkazgan, Ulytau Region",
+    "Satbayev, Ulytau Region",
+    "Karazhal, Ulytau Region",
+    "Zhayrem, Ulytau Region"
+  ],
+  "West Kazakhstan Region": [
+    "Oral, West Kazakhstan Region",
+    "Aksay, West Kazakhstan Region",
+    "Peremetnoye, West Kazakhstan Region",
+    "Taskala, West Kazakhstan Region",
+    "Zhanibek, West Kazakhstan Region"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "Ashgabat": [
+    "Ashgabat, Ashgabat",
+    "Buzmeyin, Ashgabat",
+    "Bagtyyarlyk, Ashgabat",
+    "Berkararlyk, Ashgabat",
+    "Kopetdag, Ashgabat"
+  ],
+  "Ahal Region": [
+    "Anau, Ahal Region",
+    "Arkadag, Ahal Region",
+    "Tejen, Ahal Region",
+    "Kaka, Ahal Region",
+    "Gokdepe, Ahal Region",
+    "Baharden, Ahal Region",
+    "Babadayhan, Ahal Region",
+    "Sarahs, Ahal Region",
+    "Altyn Asyr, Ahal Region"
+  ],
+  "Balkan Region (Turkmenistan)": [
+    "Balkanabat, Balkan Region (Turkmenistan)",
+    "Turkmenbashi, Balkan Region (Turkmenistan)",
+    "Serdar, Balkan Region (Turkmenistan)",
+    "Bereket, Balkan Region (Turkmenistan)",
+    "Hazar, Balkan Region (Turkmenistan)",
+    "Gumdag, Balkan Region (Turkmenistan)",
+    "Garabogaz, Balkan Region (Turkmenistan)",
+    "Esenguly, Balkan Region (Turkmenistan)",
+    "Etrek, Balkan Region (Turkmenistan)",
+    "Magtymguly, Balkan Region (Turkmenistan)"
+  ],
+  "Dashoguz Region": [
+    "Dashoguz, Dashoguz Region",
+    "Koneurgench, Dashoguz Region",
+    "Boldumsaz, Dashoguz Region",
+    "Gubadag, Dashoguz Region",
+    "Akdepe, Dashoguz Region",
+    "Gorogly, Dashoguz Region"
+  ],
+  "Lebap Region": [
+    "Turkmenabat, Lebap Region",
+    "Kerki, Lebap Region",
+    "Sayat, Lebap Region",
+    "Farap, Lebap Region",
+    "Seydi, Lebap Region",
+    "Gazojak, Lebap Region",
+    "Halach, Lebap Region",
+    "Dostluk, Lebap Region",
+    "Magdanly, Lebap Region",
+    "Koytendag, Lebap Region"
+  ],
+  "Mary Region": [
+    "Mary, Mary Region",
+    "Bayramaly, Mary Region",
+    "Yoloten, Mary Region",
+    "Tagtabazar, Mary Region",
+    "Serhetabat, Mary Region",
+    "Murgap, Mary Region",
+    "Sakarchage, Mary Region",
+    "Turkmengala, Mary Region",
+    "Shatlyk, Mary Region"
+  ]
+}

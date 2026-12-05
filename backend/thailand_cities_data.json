@@ -1,0 +1,601 @@
+{
+  "Bangkok Metropolis": [
+    "Phra Nakhon, Bangkok Metropolis",
+    "Pathum Wan, Bangkok Metropolis",
+    "Bang Rak, Bangkok Metropolis",
+    "Sathon, Bangkok Metropolis",
+    "Watthana, Bangkok Metropolis",
+    "Khlong Toei, Bangkok Metropolis",
+    "Chatuchak, Bangkok Metropolis",
+    "Ratchathewi, Bangkok Metropolis",
+    "Phaya Thai, Bangkok Metropolis",
+    "Din Daeng, Bangkok Metropolis",
+    "Huai Khwang, Bangkok Metropolis",
+    "Dusit, Bangkok Metropolis",
+    "Bang Sue, Bangkok Metropolis",
+    "Lat Phrao, Bangkok Metropolis",
+    "Bang Kapi, Bangkok Metropolis",
+    "Bang Na, Bangkok Metropolis",
+    "Phra Khanong, Bangkok Metropolis",
+    "Suan Luang, Bangkok Metropolis",
+    "Prawet, Bangkok Metropolis",
+    "Lat Krabang, Bangkok Metropolis",
+    "Min Buri, Bangkok Metropolis",
+    "Bang Khen, Bangkok Metropolis",
+    "Don Mueang, Bangkok Metropolis",
+    "Lak Si, Bangkok Metropolis",
+    "Sai Mai, Bangkok Metropolis",
+    "Thon Buri, Bangkok Metropolis",
+    "Khlong San, Bangkok Metropolis",
+    "Bang Kho Laem, Bangkok Metropolis",
+    "Yan Nawa, Bangkok Metropolis",
+    "Bangkok Noi, Bangkok Metropolis",
+    "Bangkok Yai, Bangkok Metropolis",
+    "Bang Phlat, Bangkok Metropolis",
+    "Taling Chan, Bangkok Metropolis",
+    "Phasi Charoen, Bangkok Metropolis",
+    "Bang Khae, Bangkok Metropolis"
+  ],
+  "Chiang Mai Province": [
+    "Chiang Mai, Chiang Mai Province",
+    "San Sai, Chiang Mai Province",
+    "Hang Dong, Chiang Mai Province",
+    "San Kamphaeng, Chiang Mai Province",
+    "Mae Rim, Chiang Mai Province",
+    "Saraphi, Chiang Mai Province",
+    "Doi Saket, Chiang Mai Province",
+    "Fang, Chiang Mai Province",
+    "Chom Thong, Chiang Mai Province",
+    "San Pa Tong, Chiang Mai Province",
+    "Mae Taeng, Chiang Mai Province",
+    "Chiang Dao, Chiang Mai Province"
+  ],
+  "Chiang Rai Province": [
+    "Chiang Rai, Chiang Rai Province",
+    "Mae Sai, Chiang Rai Province",
+    "Chiang Saen, Chiang Rai Province",
+    "Mae Chan, Chiang Rai Province",
+    "Phan, Chiang Rai Province",
+    "Chiang Khong, Chiang Rai Province",
+    "Wiang Pa Pao, Chiang Rai Province",
+    "Thoeng, Chiang Rai Province"
+  ],
+  "Lampang Province": [
+    "Lampang, Lampang Province",
+    "Ko Kha, Lampang Province",
+    "Hang Chat, Lampang Province",
+    "Thoen, Lampang Province",
+    "Ngao, Lampang Province",
+    "Mae Mo, Lampang Province"
+  ],
+  "Lamphun Province": [
+    "Lamphun, Lamphun Province",
+    "Pa Sang, Lamphun Province",
+    "Ban Hong, Lamphun Province",
+    "Li, Lamphun Province",
+    "Mae Tha, Lamphun Province"
+  ],
+  "Mae Hong Son Province": [
+    "Mae Hong Son, Mae Hong Son Province",
+    "Pai, Mae Hong Son Province",
+    "Mae Sariang, Mae Hong Son Province",
+    "Khun Yuam, Mae Hong Son Province"
+  ],
+  "Nan Province": [
+    "Nan, Nan Province",
+    "Pua, Nan Province",
+    "Wiang Sa, Nan Province",
+    "Tha Wang Pha, Nan Province"
+  ],
+  "Phayao Province": [
+    "Phayao, Phayao Province",
+    "Chiang Kham, Phayao Province",
+    "Dok Khamtai, Phayao Province",
+    "Mae Chai, Phayao Province"
+  ],
+  "Phrae Province": [
+    "Phrae, Phrae Province",
+    "Den Chai, Phrae Province",
+    "Long, Phrae Province",
+    "Sung Men, Phrae Province",
+    "Rong Kwang, Phrae Province"
+  ],
+  "Uttaradit Province": [
+    "Uttaradit, Uttaradit Province",
+    "Laplae, Uttaradit Province",
+    "Phichai, Uttaradit Province",
+    "Tron, Uttaradit Province"
+  ],
+  "Amnat Charoen Province": [
+    "Amnat Charoen, Amnat Charoen Province",
+    "Hua Taphan, Amnat Charoen Province",
+    "Pathum Ratchawongsa, Amnat Charoen Province"
+  ],
+  "Bueng Kan Province": [
+    "Bueng Kan, Bueng Kan Province",
+    "Seka, Bueng Kan Province",
+    "Phon Charoen, Bueng Kan Province"
+  ],
+  "Buriram Province": [
+    "Buriram, Buriram Province",
+    "Nang Rong, Buriram Province",
+    "Lam Plai Mat, Buriram Province",
+    "Prakhon Chai, Buriram Province",
+    "Satuek, Buriram Province",
+    "Krasang, Buriram Province"
+  ],
+  "Chaiyaphum Province": [
+    "Chaiyaphum, Chaiyaphum Province",
+    "Phu Khiao, Chaiyaphum Province",
+    "Kaeng Khro, Chaiyaphum Province",
+    "Chatturat, Chaiyaphum Province",
+    "Bamnet Narong, Chaiyaphum Province"
+  ],
+  "Kalasin Province": [
+    "Kalasin, Kalasin Province",
+    "Yang Talat, Kalasin Province",
+    "Kuchinarai, Kalasin Province",
+    "Somdet, Kalasin Province",
+    "Kamalasai, Kalasin Province"
+  ],
+  "Khon Kaen Province": [
+    "Khon Kaen, Khon Kaen Province",
+    "Ban Phai, Khon Kaen Province",
+    "Chum Phae, Khon Kaen Province",
+    "Nam Phong, Khon Kaen Province",
+    "Phon, Khon Kaen Province",
+    "Kranuan, Khon Kaen Province",
+    "Nong Ruea, Khon Kaen Province",
+    "Mancha Khiri, Khon Kaen Province"
+  ],
+  "Loei Province": [
+    "Loei, Loei Province",
+    "Chiang Khan, Loei Province",
+    "Wang Saphung, Loei Province",
+    "Dan Sai, Loei Province",
+    "Phu Kradueng, Loei Province"
+  ],
+  "Maha Sarakham Province": [
+    "Maha Sarakham, Maha Sarakham Province",
+    "Kantharawichai, Maha Sarakham Province",
+    "Kosum Phisai, Maha Sarakham Province",
+    "Borabue, Maha Sarakham Province",
+    "Phayakkhaphum Phisai, Maha Sarakham Province"
+  ],
+  "Mukdahan Province": [
+    "Mukdahan, Mukdahan Province",
+    "Khamcha-i, Mukdahan Province",
+    "Don Tan, Mukdahan Province"
+  ],
+  "Nakhon Phanom Province": [
+    "Nakhon Phanom, Nakhon Phanom Province",
+    "That Phanom, Nakhon Phanom Province",
+    "Si Songkhram, Nakhon Phanom Province",
+    "Na Kae, Nakhon Phanom Province"
+  ],
+  "Nakhon Ratchasima Province": [
+    "Nakhon Ratchasima, Nakhon Ratchasima Province",
+    "Pak Chong, Nakhon Ratchasima Province",
+    "Sikhio, Nakhon Ratchasima Province",
+    "Bua Yai, Nakhon Ratchasima Province",
+    "Pak Thong Chai, Nakhon Ratchasima Province",
+    "Phimai, Nakhon Ratchasima Province",
+    "Chok Chai, Nakhon Ratchasima Province",
+    "Dan Khun Thot, Nakhon Ratchasima Province",
+    "Non Sung, Nakhon Ratchasima Province",
+    "Sung Noen, Nakhon Ratchasima Province",
+    "Khon Buri, Nakhon Ratchasima Province"
+  ],
+  "Nong Bua Lamphu Province": [
+    "Nong Bua Lamphu, Nong Bua Lamphu Province",
+    "Na Klang, Nong Bua Lamphu Province",
+    "Si Bun Rueang, Nong Bua Lamphu Province"
+  ],
+  "Nong Khai Province": [
+    "Nong Khai, Nong Khai Province",
+    "Tha Bo, Nong Khai Province",
+    "Phon Phisai, Nong Khai Province",
+    "Si Chiang Mai, Nong Khai Province"
+  ],
+  "Roi Et Province": [
+    "Roi Et, Roi Et Province",
+    "Selaphum, Roi Et Province",
+    "Suwannaphum, Roi Et Province",
+    "Phon Thong, Roi Et Province",
+    "Kaset Wisai, Roi Et Province"
+  ],
+  "Sakon Nakhon Province": [
+    "Sakon Nakhon, Sakon Nakhon Province",
+    "Sawang Daen Din, Sakon Nakhon Province",
+    "Phang Khon, Sakon Nakhon Province",
+    "Wanon Niwat, Sakon Nakhon Province"
+  ],
+  "Sisaket Province": [
+    "Sisaket, Sisaket Province",
+    "Kantharalak, Sisaket Province",
+    "Uthumphon Phisai, Sisaket Province",
+    "Khukhan, Sisaket Province",
+    "Kanthararom, Sisaket Province"
+  ],
+  "Surin Province": [
+    "Surin, Surin Province",
+    "Prasat, Surin Province",
+    "Sikhoraphum, Surin Province",
+    "Rattanaburi, Surin Province",
+    "Sangkha, Surin Province"
+  ],
+  "Ubon Ratchathani Province": [
+    "Ubon Ratchathani, Ubon Ratchathani Province",
+    "Warin Chamrap, Ubon Ratchathani Province",
+    "Det Udom, Ubon Ratchathani Province",
+    "Phibun Mangsahan, Ubon Ratchathani Province",
+    "Trakan Phuet Phon, Ubon Ratchathani Province",
+    "Khong Chiam, Ubon Ratchathani Province"
+  ],
+  "Udon Thani Province": [
+    "Udon Thani, Udon Thani Province",
+    "Kumphawapi, Udon Thani Province",
+    "Nong Han, Udon Thani Province",
+    "Ban Dung, Udon Thani Province",
+    "Ban Phue, Udon Thani Province",
+    "Phen, Udon Thani Province"
+  ],
+  "Yasothon Province": [
+    "Yasothon, Yasothon Province",
+    "Loeng Nok Tha, Yasothon Province",
+    "Kham Khuean Kaeo, Yasothon Province",
+    "Maha Chana Chai, Yasothon Province"
+  ],
+  "Tak Province": [
+    "Tak, Tak Province",
+    "Mae Sot, Tak Province",
+    "Umphang, Tak Province",
+    "Ban Tak, Tak Province"
+  ],
+  "Kanchanaburi Province": [
+    "Kanchanaburi, Kanchanaburi Province",
+    "Tha Maka, Kanchanaburi Province",
+    "Tha Muang, Kanchanaburi Province",
+    "Sai Yok, Kanchanaburi Province",
+    "Sangkhla Buri, Kanchanaburi Province",
+    "Bo Phloi, Kanchanaburi Province",
+    "Thong Pha Phum, Kanchanaburi Province"
+  ],
+  "Ratchaburi Province": [
+    "Ratchaburi, Ratchaburi Province",
+    "Ban Pong, Ratchaburi Province",
+    "Photharam, Ratchaburi Province",
+    "Damnoen Saduak, Ratchaburi Province",
+    "Chom Bueng, Ratchaburi Province",
+    "Suan Phueng, Ratchaburi Province"
+  ],
+  "Phetchaburi Province": [
+    "Phetchaburi, Phetchaburi Province",
+    "Cha-am, Phetchaburi Province",
+    "Tha Yang, Phetchaburi Province",
+    "Ban Laem, Phetchaburi Province",
+    "Khao Yoi, Phetchaburi Province"
+  ],
+  "Prachuap Khiri Khan Province": [
+    "Prachuap Khiri Khan, Prachuap Khiri Khan Province",
+    "Hua Hin, Prachuap Khiri Khan Province",
+    "Pran Buri, Prachuap Khiri Khan Province",
+    "Bang Saphan, Prachuap Khiri Khan Province",
+    "Kui Buri, Prachuap Khiri Khan Province",
+    "Thap Sakae, Prachuap Khiri Khan Province"
+  ],
+  "Ang Thong Province": [
+    "Ang Thong, Ang Thong Province",
+    "Wiset Chai Chan, Ang Thong Province",
+    "Pa Mok, Ang Thong Province",
+    "Pho Thong, Ang Thong Province"
+  ],
+  "Phra Nakhon Si Ayutthaya Province": [
+    "Ayutthaya, Phra Nakhon Si Ayutthaya Province",
+    "Bang Pa-in, Phra Nakhon Si Ayutthaya Province",
+    "Wang Noi, Phra Nakhon Si Ayutthaya Province",
+    "Uthai, Phra Nakhon Si Ayutthaya Province",
+    "Sena, Phra Nakhon Si Ayutthaya Province",
+    "Bang Pahan, Phra Nakhon Si Ayutthaya Province",
+    "Nakhon Luang, Phra Nakhon Si Ayutthaya Province",
+    "Tha Ruea, Phra Nakhon Si Ayutthaya Province"
+  ],
+  "Chai Nat Province": [
+    "Chai Nat, Chai Nat Province",
+    "Hankha, Chai Nat Province",
+    "Sankhaburi, Chai Nat Province",
+    "Wat Sing, Chai Nat Province"
+  ],
+  "Kamphaeng Phet Province": [
+    "Kamphaeng Phet, Kamphaeng Phet Province",
+    "Khlong Khlung, Kamphaeng Phet Province",
+    "Khanu Woralaksaburi, Kamphaeng Phet Province",
+    "Phran Kratai, Kamphaeng Phet Province"
+  ],
+  "Lopburi Province": [
+    "Lopburi, Lopburi Province",
+    "Khok Samrong, Lopburi Province",
+    "Chai Badan, Lopburi Province",
+    "Ban Mi, Lopburi Province",
+    "Phatthana Nikhom, Lopburi Province"
+  ],
+  "Nakhon Nayok Province": [
+    "Nakhon Nayok, Nakhon Nayok Province",
+    "Ban Na, Nakhon Nayok Province",
+    "Ongkharak, Nakhon Nayok Province",
+    "Pak Phli, Nakhon Nayok Province"
+  ],
+  "Nakhon Pathom Province": [
+    "Nakhon Pathom, Nakhon Pathom Province",
+    "Sam Phran, Nakhon Pathom Province",
+    "Nakhon Chai Si, Nakhon Pathom Province",
+    "Phutthamonthon, Nakhon Pathom Province",
+    "Kamphaeng Saen, Nakhon Pathom Province",
+    "Bang Len, Nakhon Pathom Province",
+    "Don Tum, Nakhon Pathom Province"
+  ],
+  "Nakhon Sawan Province": [
+    "Nakhon Sawan, Nakhon Sawan Province",
+    "Takhli, Nakhon Sawan Province",
+    "Lat Yao, Nakhon Sawan Province",
+    "Chum Saeng, Nakhon Sawan Province",
+    "Phayuha Khiri, Nakhon Sawan Province",
+    "Banphot Phisai, Nakhon Sawan Province"
+  ],
+  "Nonthaburi Province": [
+    "Nonthaburi, Nonthaburi Province",
+    "Pak Kret, Nonthaburi Province",
+    "Bang Bua Thong, Nonthaburi Province",
+    "Bang Yai, Nonthaburi Province",
+    "Bang Kruai, Nonthaburi Province",
+    "Sai Noi, Nonthaburi Province"
+  ],
+  "Pathum Thani Province": [
+    "Pathum Thani, Pathum Thani Province",
+    "Rangsit, Pathum Thani Province",
+    "Khlong Luang, Pathum Thani Province",
+    "Lam Luk Ka, Pathum Thani Province",
+    "Thanyaburi, Pathum Thani Province",
+    "Lat Lum Kaeo, Pathum Thani Province",
+    "Sam Khok, Pathum Thani Province",
+    "Nong Suea, Pathum Thani Province"
+  ],
+  "Phetchabun Province": [
+    "Phetchabun, Phetchabun Province",
+    "Lom Sak, Phetchabun Province",
+    "Wichian Buri, Phetchabun Province",
+    "Nong Phai, Phetchabun Province",
+    "Khao Kho, Phetchabun Province",
+    "Bueng Sam Phan, Phetchabun Province"
+  ],
+  "Phichit Province": [
+    "Phichit, Phichit Province",
+    "Taphan Hin, Phichit Province",
+    "Bang Mun Nak, Phichit Province",
+    "Pho Thale, Phichit Province"
+  ],
+  "Phitsanulok Province": [
+    "Phitsanulok, Phitsanulok Province",
+    "Bang Rakam, Phitsanulok Province",
+    "Wang Thong, Phitsanulok Province",
+    "Nakhon Thai, Phitsanulok Province",
+    "Phrom Phiram, Phitsanulok Province"
+  ],
+  "Sukhothai Province": [
+    "Sukhothai, Sukhothai Province",
+    "Sawankhalok, Sukhothai Province",
+    "Si Satchanalai, Sukhothai Province",
+    "Si Samrong, Sukhothai Province",
+    "Kong Krailat, Sukhothai Province"
+  ],
+  "Samut Prakan Province": [
+    "Samut Prakan, Samut Prakan Province",
+    "Bang Phli, Samut Prakan Province",
+    "Phra Pradaeng, Samut Prakan Province",
+    "Bang Bo, Samut Prakan Province",
+    "Phra Samut Chedi, Samut Prakan Province",
+    "Bang Sao Thong, Samut Prakan Province"
+  ],
+  "Samut Sakhon Province": [
+    "Samut Sakhon, Samut Sakhon Province",
+    "Krathum Baen, Samut Sakhon Province",
+    "Ban Phaeo, Samut Sakhon Province"
+  ],
+  "Samut Songkhram Province": [
+    "Samut Songkhram, Samut Songkhram Province",
+    "Amphawa, Samut Songkhram Province",
+    "Bang Khonthi, Samut Songkhram Province"
+  ],
+  "Saraburi Province": [
+    "Saraburi, Saraburi Province",
+    "Kaeng Khoi, Saraburi Province",
+    "Nong Khae, Saraburi Province",
+    "Phra Phutthabat, Saraburi Province",
+    "Muak Lek, Saraburi Province",
+    "Ban Mo, Saraburi Province"
+  ],
+  "Sing Buri Province": [
+    "Sing Buri, Sing Buri Province",
+    "In Buri, Sing Buri Province",
+    "Bang Rachan, Sing Buri Province"
+  ],
+  "Suphan Buri Province": [
+    "Suphan Buri, Suphan Buri Province",
+    "U Thong, Suphan Buri Province",
+    "Song Phi Nong, Suphan Buri Province",
+    "Si Prachan, Suphan Buri Province",
+    "Don Chedi, Suphan Buri Province",
+    "Sam Chuk, Suphan Buri Province",
+    "Doem Bang Nang Buat, Suphan Buri Province"
+  ],
+  "Uthai Thani Province": [
+    "Uthai Thani, Uthai Thani Province",
+    "Nong Chang, Uthai Thani Province",
+    "Ban Rai, Uthai Thani Province",
+    "Thap Than, Uthai Thani Province"
+  ],
+  "Chachoengsao Province": [
+    "Chachoengsao, Chachoengsao Province",
+    "Bang Pakong, Chachoengsao Province",
+    "Phanom Sarakham, Chachoengsao Province",
+    "Bang Nam Priao, Chachoengsao Province",
+    "Ban Pho, Chachoengsao Province",
+    "Plaeng Yao, Chachoengsao Province"
+  ],
+  "Chanthaburi Province": [
+    "Chanthaburi, Chanthaburi Province",
+    "Tha Mai, Chanthaburi Province",
+    "Khlung, Chanthaburi Province",
+    "Laem Sing, Chanthaburi Province",
+    "Soi Dao, Chanthaburi Province"
+  ],
+  "Chonburi Province": [
+    "Chonburi, Chonburi Province",
+    "Pattaya, Chonburi Province",
+    "Si Racha, Chonburi Province",
+    "Bang Lamung, Chonburi Province",
+    "Sattahip, Chonburi Province",
+    "Laem Chabang, Chonburi Province",
+    "Phanat Nikhom, Chonburi Province",
+    "Ban Bueng, Chonburi Province",
+    "Bang Saen, Chonburi Province",
+    "Phan Thong, Chonburi Province",
+    "Bo Thong, Chonburi Province"
+  ],
+  "Prachinburi Province": [
+    "Prachinburi, Prachinburi Province",
+    "Kabin Buri, Prachinburi Province",
+    "Si Maha Phot, Prachinburi Province",
+    "Prachantakham, Prachinburi Province"
+  ],
+  "Rayong Province": [
+    "Rayong, Rayong Province",
+    "Map Ta Phut, Rayong Province",
+    "Ban Chang, Rayong Province",
+    "Klaeng, Rayong Province",
+    "Pluak Daeng, Rayong Province",
+    "Ban Khai, Rayong Province",
+    "Nikhom Phatthana, Rayong Province"
+  ],
+  "Sa Kaeo Province": [
+    "Sa Kaeo, Sa Kaeo Province",
+    "Aranyaprathet, Sa Kaeo Province",
+    "Wang Nam Yen, Sa Kaeo Province",
+    "Watthana Nakhon, Sa Kaeo Province"
+  ],
+  "Trat Province": [
+    "Trat, Trat Province",
+    "Ko Chang, Trat Province",
+    "Khlong Yai, Trat Province",
+    "Laem Ngop, Trat Province"
+  ],
+  "Chumphon Province": [
+    "Chumphon, Chumphon Province",
+    "Lang Suan, Chumphon Province",
+    "Pathio, Chumphon Province",
+    "Sawi, Chumphon Province",
+    "Tha Sae, Chumphon Province"
+  ],
+  "Krabi Province": [
+    "Krabi, Krabi Province",
+    "Ao Nang, Krabi Province",
+    "Ko Lanta, Krabi Province",
+    "Khlong Thom, Krabi Province",
+    "Ao Luek, Krabi Province",
+    "Nuea Khlong, Krabi Province"
+  ],
+  "Nakhon Si Thammarat Province": [
+    "Nakhon Si Thammarat, Nakhon Si Thammarat Province",
+    "Thung Song, Nakhon Si Thammarat Province",
+    "Pak Phanang, Nakhon Si Thammarat Province",
+    "Sichon, Nakhon Si Thammarat Province",
+    "Tha Sala, Nakhon Si Thammarat Province",
+    "Khanom, Nakhon Si Thammarat Province",
+    "Ron Phibun, Nakhon Si Thammarat Province",
+    "Chawang, Nakhon Si Thammarat Province"
+  ],
+  "Narathiwat Province": [
+    "Narathiwat, Narathiwat Province",
+    "Su-ngai Kolok, Narathiwat Province",
+    "Tak Bai, Narathiwat Province",
+    "Su-ngai Padi, Narathiwat Province",
+    "Rangae, Narathiwat Province"
+  ],
+  "Pattani Province": [
+    "Pattani, Pattani Province",
+    "Yaring, Pattani Province",
+    "Khok Pho, Pattani Province",
+    "Sai Buri, Pattani Province"
+  ],
+  "Phang Nga Province": [
+    "Phang Nga, Phang Nga Province",
+    "Takua Pa, Phang Nga Province",
+    "Khao Lak, Phang Nga Province",
+    "Thai Mueang, Phang Nga Province",
+    "Takua Thung, Phang Nga Province",
+    "Ko Yao, Phang Nga Province"
+  ],
+  "Phatthalung Province": [
+    "Phatthalung, Phatthalung Province",
+    "Khuan Khanun, Phatthalung Province",
+    "Pak Phayun, Phatthalung Province",
+    "Khao Chaison, Phatthalung Province"
+  ],
+  "Phuket Province": [
+    "Phuket, Phuket Province",
+    "Patong, Phuket Province",
+    "Kathu, Phuket Province",
+    "Thalang, Phuket Province",
+    "Rawai, Phuket Province",
+    "Karon, Phuket Province",
+    "Chalong, Phuket Province",
+    "Kamala, Phuket Province",
+    "Choeng Thale, Phuket Province"
+  ],
+  "Ranong Province": [
+    "Ranong, Ranong Province",
+    "Kra Buri, Ranong Province",
+    "Kapoe, Ranong Province"
+  ],
+  "Satun Province": [
+    "Satun, Satun Province",
+    "La-ngu, Satun Province",
+    "Khuan Don, Satun Province",
+    "Thung Wa, Satun Province"
+  ],
+  "Songkhla Province": [
+    "Songkhla, Songkhla Province",
+    "Hat Yai, Songkhla Province",
+    "Sadao, Songkhla Province",
+    "Na Thawi, Songkhla Province",
+    "Chana, Songkhla Province",
+    "Rattaphum, Songkhla Province",
+    "Ranot, Songkhla Province",
+    "Singhanakhon, Songkhla Province"
+  ],
+  "Surat Thani Province": [
+    "Surat Thani, Surat Thani Province",
+    "Ko Samui, Surat Thani Province",
+    "Ko Pha-ngan, Surat Thani Province",
+    "Ko Tao, Surat Thani Province",
+    "Phunphin, Surat Thani Province",
+    "Ban Na San, Surat Thani Province",
+    "Chaiya, Surat Thani Province",
+    "Don Sak, Surat Thani Province",
+    "Kanchanadit, Surat Thani Province",
+    "Wiang Sa, Surat Thani Province"
+  ],
+  "Trang Province": [
+    "Trang, Trang Province",
+    "Kantang, Trang Province",
+    "Huai Yot, Trang Province",
+    "Yan Ta Khao, Trang Province",
+    "Sikao, Trang Province"
+  ],
+  "Yala Province": [
+    "Yala, Yala Province",
+    "Betong, Yala Province",
+    "Raman, Yala Province",
+    "Bannang Sata, Yala Province"
+  ]
+}

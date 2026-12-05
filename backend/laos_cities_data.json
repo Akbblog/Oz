@@ -1,0 +1,173 @@
+{
+  "Vientiane Prefecture": [
+    "Vientiane, Vientiane Prefecture",
+    "Xaythany, Vientiane Prefecture",
+    "Sikhottabong, Vientiane Prefecture",
+    "Xaysetha, Vientiane Prefecture",
+    "Hadxaifong, Vientiane Prefecture",
+    "Naxaithong, Vientiane Prefecture",
+    "Pak Ngum, Vientiane Prefecture",
+    "Sangthong, Vientiane Prefecture"
+  ],
+  "Vientiane Province": [
+    "Phonhong, Vientiane Province",
+    "Vang Vieng, Vientiane Province",
+    "Thoulakhom, Vientiane Province",
+    "Keo Oudom, Vientiane Province",
+    "Kasi, Vientiane Province",
+    "Feuang, Vientiane Province",
+    "Hinheup, Vientiane Province",
+    "Xanakharm, Vientiane Province",
+    "Viengkham, Vientiane Province",
+    "Ban Keun, Vientiane Province",
+    "Thalat, Vientiane Province"
+  ],
+  "Savannakhet Province": [
+    "Savannakhet, Savannakhet Province",
+    "Seno, Savannakhet Province",
+    "Sepon, Savannakhet Province",
+    "Phin, Savannakhet Province",
+    "Songkhone, Savannakhet Province",
+    "Champhone, Savannakhet Province",
+    "Atsaphangthong, Savannakhet Province",
+    "Xayphouthong, Savannakhet Province",
+    "Xonnabouly, Savannakhet Province",
+    "Vilabouly, Savannakhet Province",
+    "Thapangthong, Savannakhet Province",
+    "Phalanxay, Savannakhet Province",
+    "Xaybouly, Savannakhet Province",
+    "Dansavan, Savannakhet Province"
+  ],
+  "Champasak Province": [
+    "Pakse, Champasak Province",
+    "Champasak, Champasak Province",
+    "Paksong, Champasak Province",
+    "Muang Khong, Champasak Province",
+    "Pathoumphone, Champasak Province",
+    "Phonthong, Champasak Province",
+    "Sanasomboun, Champasak Province",
+    "Soukhouma, Champasak Province",
+    "Mounlapamok, Champasak Province",
+    "Nakasong, Champasak Province"
+  ],
+  "Luang Prabang Province": [
+    "Luang Prabang, Luang Prabang Province",
+    "Nong Khiaw, Luang Prabang Province",
+    "Nambak, Luang Prabang Province",
+    "Pak Ou, Luang Prabang Province",
+    "Xieng Ngeun, Luang Prabang Province",
+    "Phoukhoune, Luang Prabang Province",
+    "Chomphet, Luang Prabang Province",
+    "Pak Xeng, Luang Prabang Province",
+    "Phonxay, Luang Prabang Province",
+    "Muang Ngoi, Luang Prabang Province"
+  ],
+  "Khammouane Province": [
+    "Thakhek, Khammouane Province",
+    "Nakai, Khammouane Province",
+    "Gnommalath, Khammouane Province",
+    "Mahaxay, Khammouane Province",
+    "Hinboun, Khammouane Province",
+    "Nongbok, Khammouane Province",
+    "Xebangfay, Khammouane Province",
+    "Boualapha, Khammouane Province",
+    "Khounkham, Khammouane Province"
+  ],
+  "Bolikhamxai Province": [
+    "Paksan, Bolikhamxai Province",
+    "Lak Sao, Bolikhamxai Province",
+    "Pakkading, Bolikhamxai Province",
+    "Thaphabat, Bolikhamxai Province",
+    "Bolikhan, Bolikhamxai Province",
+    "Viengthong, Bolikhamxai Province"
+  ],
+  "Xiangkhouang Province": [
+    "Phonsavan, Xiangkhouang Province",
+    "Muang Kham, Xiangkhouang Province",
+    "Nong Het, Xiangkhouang Province",
+    "Muang Khoun, Xiangkhouang Province",
+    "Phoukoud, Xiangkhouang Province",
+    "Phaxay, Xiangkhouang Province"
+  ],
+  "Oudomxay Province": [
+    "Muang Xay, Oudomxay Province",
+    "Pakbeng, Oudomxay Province",
+    "Muang Houn, Oudomxay Province",
+    "Muang Beng, Oudomxay Province",
+    "Muang La, Oudomxay Province",
+    "Namor, Oudomxay Province"
+  ],
+  "Luang Namtha Province": [
+    "Luang Namtha, Luang Namtha Province",
+    "Muang Sing, Luang Namtha Province",
+    "Vieng Phoukha, Luang Namtha Province",
+    "Muang Long, Luang Namtha Province",
+    "Nalae, Luang Namtha Province",
+    "Boten, Luang Namtha Province"
+  ],
+  "Bokeo Province": [
+    "Houayxay, Bokeo Province",
+    "Ton Pheung, Bokeo Province",
+    "Muang Meung, Bokeo Province",
+    "Pha Oudom, Bokeo Province",
+    "Pak Tha, Bokeo Province"
+  ],
+  "Sainyabuli Province": [
+    "Sainyabuli, Sainyabuli Province",
+    "Hongsa, Sainyabuli Province",
+    "Paklay, Sainyabuli Province",
+    "Kenethao, Sainyabuli Province",
+    "Phiang, Sainyabuli Province",
+    "Muang Ngeun, Sainyabuli Province",
+    "Xienghone, Sainyabuli Province",
+    "Thongmixay, Sainyabuli Province",
+    "Botene, Sainyabuli Province"
+  ],
+  "Phongsaly Province": [
+    "Phongsaly, Phongsaly Province",
+    "Boun Neua, Phongsaly Province",
+    "Muang Khua, Phongsaly Province",
+    "Boun Tai, Phongsaly Province",
+    "Gnot Ou, Phongsaly Province",
+    "Muang Mai, Phongsaly Province",
+    "Samphanh, Phongsaly Province"
+  ],
+  "Houaphanh Province": [
+    "Xam Neua, Houaphanh Province",
+    "Vieng Xai, Houaphanh Province",
+    "Xam Tai, Houaphanh Province",
+    "Muang Hiam, Houaphanh Province",
+    "Sop Bao, Houaphanh Province",
+    "Muang Et, Houaphanh Province",
+    "Xiengkhor, Houaphanh Province"
+  ],
+  "Salavan Province": [
+    "Salavan, Salavan Province",
+    "Khongsedone, Salavan Province",
+    "Lao Ngam, Salavan Province",
+    "Vapi, Salavan Province",
+    "Toumlan, Salavan Province",
+    "Ta Oi, Salavan Province",
+    "Samuoi, Salavan Province",
+    "Lakhonepheng, Salavan Province"
+  ],
+  "Sekong Province": [
+    "Sekong, Sekong Province",
+    "Thateng, Sekong Province",
+    "Dak Cheung, Sekong Province",
+    "Kaleum, Sekong Province"
+  ],
+  "Attapeu Province": [
+    "Attapeu, Attapeu Province",
+    "Xaysetha, Attapeu Province",
+    "Sanamxay, Attapeu Province",
+    "Sanxay, Attapeu Province",
+    "Phouvong, Attapeu Province"
+  ],
+  "Xaisomboun Province": [
+    "Anouvong, Xaisomboun Province",
+    "Longcheng, Xaisomboun Province",
+    "Longxan, Xaisomboun Province",
+    "Thathom, Xaisomboun Province"
+  ]
+}

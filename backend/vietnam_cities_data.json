@@ -1,0 +1,501 @@
+{
+  "Hanoi": [
+    "Hoan Kiem, Hanoi",
+    "Ba Dinh, Hanoi",
+    "Dong Da, Hanoi",
+    "Hai Ba Trung, Hanoi",
+    "Cau Giay, Hanoi",
+    "Tay Ho, Hanoi",
+    "Thanh Xuan, Hanoi",
+    "Hoang Mai, Hanoi",
+    "Long Bien, Hanoi",
+    "Ha Dong, Hanoi",
+    "Nam Tu Liem, Hanoi",
+    "Bac Tu Liem, Hanoi",
+    "Son Tay, Hanoi",
+    "Gia Lam, Hanoi",
+    "Dong Anh, Hanoi",
+    "Thanh Tri, Hanoi",
+    "Hoai Duc, Hanoi",
+    "Soc Son, Hanoi",
+    "Me Linh, Hanoi",
+    "Dan Phuong, Hanoi",
+    "Thach That, Hanoi"
+  ],
+  "Ho Chi Minh City": [
+    "District 1, Ho Chi Minh City",
+    "District 3, Ho Chi Minh City",
+    "District 4, Ho Chi Minh City",
+    "District 5, Ho Chi Minh City",
+    "District 6, Ho Chi Minh City",
+    "District 7, Ho Chi Minh City",
+    "District 8, Ho Chi Minh City",
+    "District 10, Ho Chi Minh City",
+    "District 11, Ho Chi Minh City",
+    "District 12, Ho Chi Minh City",
+    "Binh Thanh, Ho Chi Minh City",
+    "Phu Nhuan, Ho Chi Minh City",
+    "Tan Binh, Ho Chi Minh City",
+    "Tan Phu, Ho Chi Minh City",
+    "Go Vap, Ho Chi Minh City",
+    "Binh Tan, Ho Chi Minh City",
+    "Thu Duc, Ho Chi Minh City",
+    "Binh Chanh, Ho Chi Minh City",
+    "Hoc Mon, Ho Chi Minh City",
+    "Nha Be, Ho Chi Minh City",
+    "Cu Chi, Ho Chi Minh City",
+    "Can Gio, Ho Chi Minh City"
+  ],
+  "Hai Phong": [
+    "Hong Bang, Hai Phong",
+    "Ngo Quyen, Hai Phong",
+    "Le Chan, Hai Phong",
+    "Hai An, Hai Phong",
+    "Kien An, Hai Phong",
+    "Duong Kinh, Hai Phong",
+    "Do Son, Hai Phong",
+    "Thuy Nguyen, Hai Phong",
+    "An Duong, Hai Phong",
+    "Cat Ba, Hai Phong"
+  ],
+  "Da Nang": [
+    "Hai Chau, Da Nang",
+    "Thanh Khe, Da Nang",
+    "Son Tra, Da Nang",
+    "Ngu Hanh Son, Da Nang",
+    "Lien Chieu, Da Nang",
+    "Cam Le, Da Nang",
+    "Hoa Vang, Da Nang"
+  ],
+  "Can Tho": [
+    "Ninh Kieu, Can Tho",
+    "Binh Thuy, Can Tho",
+    "Cai Rang, Can Tho",
+    "O Mon, Can Tho",
+    "Thot Not, Can Tho",
+    "Phong Dien, Can Tho",
+    "Co Do, Can Tho",
+    "Vinh Thanh, Can Tho",
+    "Thoi Lai, Can Tho"
+  ],
+  "Ha Giang Province": [
+    "Ha Giang, Ha Giang Province",
+    "Dong Van, Ha Giang Province",
+    "Meo Vac, Ha Giang Province",
+    "Bac Quang, Ha Giang Province",
+    "Vi Xuyen, Ha Giang Province"
+  ],
+  "Cao Bang Province": [
+    "Cao Bang, Cao Bang Province",
+    "Trung Khanh, Cao Bang Province",
+    "Bao Lac, Cao Bang Province"
+  ],
+  "Bac Kan Province": [
+    "Bac Kan, Bac Kan Province",
+    "Cho Moi, Bac Kan Province",
+    "Ba Be, Bac Kan Province"
+  ],
+  "Tuyen Quang Province": [
+    "Tuyen Quang, Tuyen Quang Province",
+    "Son Duong, Tuyen Quang Province",
+    "Ham Yen, Tuyen Quang Province",
+    "Chiem Hoa, Tuyen Quang Province"
+  ],
+  "Lao Cai Province": [
+    "Lao Cai, Lao Cai Province",
+    "Sa Pa, Lao Cai Province",
+    "Bac Ha, Lao Cai Province",
+    "Bao Thang, Lao Cai Province"
+  ],
+  "Dien Bien Province": [
+    "Dien Bien Phu, Dien Bien Province",
+    "Muong Lay, Dien Bien Province",
+    "Tuan Giao, Dien Bien Province"
+  ],
+  "Lai Chau Province": [
+    "Lai Chau, Lai Chau Province",
+    "Tam Duong, Lai Chau Province",
+    "Than Uyen, Lai Chau Province"
+  ],
+  "Son La Province": [
+    "Son La, Son La Province",
+    "Moc Chau, Son La Province",
+    "Mai Son, Son La Province",
+    "Thuan Chau, Son La Province"
+  ],
+  "Yen Bai Province": [
+    "Yen Bai, Yen Bai Province",
+    "Nghia Lo, Yen Bai Province",
+    "Mu Cang Chai, Yen Bai Province",
+    "Van Yen, Yen Bai Province"
+  ],
+  "Hoa Binh Province": [
+    "Hoa Binh, Hoa Binh Province",
+    "Luong Son, Hoa Binh Province",
+    "Mai Chau, Hoa Binh Province",
+    "Tan Lac, Hoa Binh Province"
+  ],
+  "Thai Nguyen Province": [
+    "Thai Nguyen, Thai Nguyen Province",
+    "Song Cong, Thai Nguyen Province",
+    "Pho Yen, Thai Nguyen Province",
+    "Dai Tu, Thai Nguyen Province",
+    "Phu Binh, Thai Nguyen Province"
+  ],
+  "Lang Son Province": [
+    "Lang Son, Lang Son Province",
+    "Dong Dang, Lang Son Province",
+    "Huu Lung, Lang Son Province",
+    "Cao Loc, Lang Son Province"
+  ],
+  "Quang Ninh Province": [
+    "Ha Long, Quang Ninh Province",
+    "Cam Pha, Quang Ninh Province",
+    "Uong Bi, Quang Ninh Province",
+    "Mong Cai, Quang Ninh Province",
+    "Quang Yen, Quang Ninh Province",
+    "Dong Trieu, Quang Ninh Province",
+    "Van Don, Quang Ninh Province",
+    "Co To, Quang Ninh Province"
+  ],
+  "Bac Giang Province": [
+    "Bac Giang, Bac Giang Province",
+    "Viet Yen, Bac Giang Province",
+    "Hiep Hoa, Bac Giang Province",
+    "Luc Ngan, Bac Giang Province",
+    "Lang Giang, Bac Giang Province",
+    "Yen Dung, Bac Giang Province"
+  ],
+  "Phu Tho Province": [
+    "Viet Tri, Phu Tho Province",
+    "Phu Tho, Phu Tho Province",
+    "Lam Thao, Phu Tho Province",
+    "Thanh Thuy, Phu Tho Province",
+    "Doan Hung, Phu Tho Province"
+  ],
+  "Vinh Phuc Province": [
+    "Vinh Yen, Vinh Phuc Province",
+    "Phuc Yen, Vinh Phuc Province",
+    "Binh Xuyen, Vinh Phuc Province",
+    "Tam Dao, Vinh Phuc Province",
+    "Vinh Tuong, Vinh Phuc Province",
+    "Yen Lac, Vinh Phuc Province"
+  ],
+  "Bac Ninh Province": [
+    "Bac Ninh, Bac Ninh Province",
+    "Tu Son, Bac Ninh Province",
+    "Que Vo, Bac Ninh Province",
+    "Thuan Thanh, Bac Ninh Province",
+    "Yen Phong, Bac Ninh Province",
+    "Tien Du, Bac Ninh Province"
+  ],
+  "Hai Duong Province": [
+    "Hai Duong, Hai Duong Province",
+    "Chi Linh, Hai Duong Province",
+    "Kinh Mon, Hai Duong Province",
+    "Cam Giang, Hai Duong Province",
+    "Nam Sach, Hai Duong Province"
+  ],
+  "Hung Yen Province": [
+    "Hung Yen, Hung Yen Province",
+    "My Hao, Hung Yen Province",
+    "Van Lam, Hung Yen Province",
+    "Van Giang, Hung Yen Province",
+    "Yen My, Hung Yen Province",
+    "Khoai Chau, Hung Yen Province"
+  ],
+  "Thai Binh Province": [
+    "Thai Binh, Thai Binh Province",
+    "Tien Hai, Thai Binh Province",
+    "Thai Thuy, Thai Binh Province",
+    "Dong Hung, Thai Binh Province",
+    "Quynh Phu, Thai Binh Province"
+  ],
+  "Ha Nam Province": [
+    "Phu Ly, Ha Nam Province",
+    "Duy Tien, Ha Nam Province",
+    "Kim Bang, Ha Nam Province",
+    "Ly Nhan, Ha Nam Province"
+  ],
+  "Nam Dinh Province": [
+    "Nam Dinh, Nam Dinh Province",
+    "Hai Hau, Nam Dinh Province",
+    "Giao Thuy, Nam Dinh Province",
+    "Y Yen, Nam Dinh Province",
+    "Nam Truc, Nam Dinh Province"
+  ],
+  "Ninh Binh Province": [
+    "Ninh Binh, Ninh Binh Province",
+    "Tam Diep, Ninh Binh Province",
+    "Hoa Lu, Ninh Binh Province",
+    "Kim Son, Ninh Binh Province",
+    "Nho Quan, Ninh Binh Province"
+  ],
+  "Thanh Hoa Province": [
+    "Thanh Hoa, Thanh Hoa Province",
+    "Sam Son, Thanh Hoa Province",
+    "Bim Son, Thanh Hoa Province",
+    "Nghi Son, Thanh Hoa Province",
+    "Tho Xuan, Thanh Hoa Province",
+    "Hoang Hoa, Thanh Hoa Province",
+    "Quang Xuong, Thanh Hoa Province"
+  ],
+  "Nghe An Province": [
+    "Vinh, Nghe An Province",
+    "Cua Lo, Nghe An Province",
+    "Thai Hoa, Nghe An Province",
+    "Hoang Mai, Nghe An Province",
+    "Dien Chau, Nghe An Province",
+    "Quynh Luu, Nghe An Province",
+    "Do Luong, Nghe An Province",
+    "Nam Dan, Nghe An Province"
+  ],
+  "Ha Tinh Province": [
+    "Ha Tinh, Ha Tinh Province",
+    "Hong Linh, Ha Tinh Province",
+    "Ky Anh, Ha Tinh Province",
+    "Cam Xuyen, Ha Tinh Province",
+    "Duc Tho, Ha Tinh Province"
+  ],
+  "Quang Binh Province": [
+    "Dong Hoi, Quang Binh Province",
+    "Ba Don, Quang Binh Province",
+    "Bo Trach, Quang Binh Province",
+    "Le Thuy, Quang Binh Province"
+  ],
+  "Quang Tri Province": [
+    "Dong Ha, Quang Tri Province",
+    "Quang Tri, Quang Tri Province",
+    "Lao Bao, Quang Tri Province",
+    "Gio Linh, Quang Tri Province",
+    "Vinh Linh, Quang Tri Province"
+  ],
+  "Thua Thien Hue Province": [
+    "Hue, Thua Thien Hue Province",
+    "Huong Thuy, Thua Thien Hue Province",
+    "Huong Tra, Thua Thien Hue Province",
+    "Phu Vang, Thua Thien Hue Province",
+    "Phu Loc, Thua Thien Hue Province",
+    "Lang Co, Thua Thien Hue Province"
+  ],
+  "Quang Nam Province": [
+    "Tam Ky, Quang Nam Province",
+    "Hoi An, Quang Nam Province",
+    "Dien Ban, Quang Nam Province",
+    "Nui Thanh, Quang Nam Province",
+    "Dai Loc, Quang Nam Province",
+    "Duy Xuyen, Quang Nam Province",
+    "Thang Binh, Quang Nam Province"
+  ],
+  "Quang Ngai Province": [
+    "Quang Ngai, Quang Ngai Province",
+    "Duc Pho, Quang Ngai Province",
+    "Binh Son, Quang Ngai Province",
+    "Ly Son, Quang Ngai Province",
+    "Tu Nghia, Quang Ngai Province"
+  ],
+  "Binh Dinh Province": [
+    "Quy Nhon, Binh Dinh Province",
+    "An Nhon, Binh Dinh Province",
+    "Hoai Nhon, Binh Dinh Province",
+    "Tuy Phuoc, Binh Dinh Province",
+    "Phu Cat, Binh Dinh Province"
+  ],
+  "Phu Yen Province": [
+    "Tuy Hoa, Phu Yen Province",
+    "Song Cau, Phu Yen Province",
+    "Dong Hoa, Phu Yen Province",
+    "Tuy An, Phu Yen Province"
+  ],
+  "Khanh Hoa Province": [
+    "Nha Trang, Khanh Hoa Province",
+    "Cam Ranh, Khanh Hoa Province",
+    "Ninh Hoa, Khanh Hoa Province",
+    "Dien Khanh, Khanh Hoa Province",
+    "Van Ninh, Khanh Hoa Province",
+    "Cam Lam, Khanh Hoa Province"
+  ],
+  "Ninh Thuan Province": [
+    "Phan Rang-Thap Cham, Ninh Thuan Province",
+    "Ninh Hai, Ninh Thuan Province",
+    "Ninh Phuoc, Ninh Thuan Province"
+  ],
+  "Binh Thuan Province": [
+    "Phan Thiet, Binh Thuan Province",
+    "La Gi, Binh Thuan Province",
+    "Mui Ne, Binh Thuan Province",
+    "Phan Ri Cua, Binh Thuan Province",
+    "Tuy Phong, Binh Thuan Province",
+    "Ham Thuan Nam, Binh Thuan Province"
+  ],
+  "Kon Tum Province": [
+    "Kon Tum, Kon Tum Province",
+    "Ngoc Hoi, Kon Tum Province",
+    "Dak To, Kon Tum Province",
+    "Mang Den, Kon Tum Province"
+  ],
+  "Gia Lai Province": [
+    "Pleiku, Gia Lai Province",
+    "An Khe, Gia Lai Province",
+    "Ayun Pa, Gia Lai Province",
+    "Chu Se, Gia Lai Province",
+    "Duc Co, Gia Lai Province"
+  ],
+  "Dak Lak Province": [
+    "Buon Ma Thuot, Dak Lak Province",
+    "Buon Ho, Dak Lak Province",
+    "Ea Kar, Dak Lak Province",
+    "Krong Pak, Dak Lak Province",
+    "Krong Ana, Dak Lak Province"
+  ],
+  "Dak Nong Province": [
+    "Gia Nghia, Dak Nong Province",
+    "Dak Mil, Dak Nong Province",
+    "Cu Jut, Dak Nong Province",
+    "Krong No, Dak Nong Province"
+  ],
+  "Lam Dong Province": [
+    "Da Lat, Lam Dong Province",
+    "Bao Loc, Lam Dong Province",
+    "Duc Trong, Lam Dong Province",
+    "Di Linh, Lam Dong Province",
+    "Lam Ha, Lam Dong Province",
+    "Don Duong, Lam Dong Province"
+  ],
+  "Binh Phuoc Province": [
+    "Dong Xoai, Binh Phuoc Province",
+    "Binh Long, Binh Phuoc Province",
+    "Phuoc Long, Binh Phuoc Province",
+    "Chon Thanh, Binh Phuoc Province",
+    "Loc Ninh, Binh Phuoc Province",
+    "Bu Dang, Binh Phuoc Province"
+  ],
+  "Tay Ninh Province": [
+    "Tay Ninh, Tay Ninh Province",
+    "Trang Bang, Tay Ninh Province",
+    "Hoa Thanh, Tay Ninh Province",
+    "Go Dau, Tay Ninh Province",
+    "Tan Bien, Tay Ninh Province",
+    "Ben Cau, Tay Ninh Province"
+  ],
+  "Binh Duong Province": [
+    "Thu Dau Mot, Binh Duong Province",
+    "Thuan An, Binh Duong Province",
+    "Di An, Binh Duong Province",
+    "Tan Uyen, Binh Duong Province",
+    "Ben Cat, Binh Duong Province",
+    "Bau Bang, Binh Duong Province",
+    "Phu Giao, Binh Duong Province",
+    "Dau Tieng, Binh Duong Province"
+  ],
+  "Dong Nai Province": [
+    "Bien Hoa, Dong Nai Province",
+    "Long Khanh, Dong Nai Province",
+    "Long Thanh, Dong Nai Province",
+    "Nhon Trach, Dong Nai Province",
+    "Trang Bom, Dong Nai Province",
+    "Vinh Cuu, Dong Nai Province",
+    "Dinh Quan, Dong Nai Province",
+    "Xuan Loc, Dong Nai Province",
+    "Tan Phu, Dong Nai Province"
+  ],
+  "Ba Ria-Vung Tau Province": [
+    "Ba Ria, Ba Ria-Vung Tau Province",
+    "Vung Tau, Ba Ria-Vung Tau Province",
+    "Phu My, Ba Ria-Vung Tau Province",
+    "Long Dien, Ba Ria-Vung Tau Province",
+    "Xuyen Moc, Ba Ria-Vung Tau Province",
+    "Chau Duc, Ba Ria-Vung Tau Province",
+    "Con Dao, Ba Ria-Vung Tau Province"
+  ],
+  "Long An Province": [
+    "Tan An, Long An Province",
+    "Kien Tuong, Long An Province",
+    "Ben Luc, Long An Province",
+    "Duc Hoa, Long An Province",
+    "Can Giuoc, Long An Province",
+    "Can Duoc, Long An Province",
+    "Thu Thua, Long An Province"
+  ],
+  "Tien Giang Province": [
+    "My Tho, Tien Giang Province",
+    "Go Cong, Tien Giang Province",
+    "Cai Lay, Tien Giang Province",
+    "Cai Be, Tien Giang Province",
+    "Cho Gao, Tien Giang Province"
+  ],
+  "Ben Tre Province": [
+    "Ben Tre, Ben Tre Province",
+    "Ba Tri, Ben Tre Province",
+    "Mo Cay Nam, Ben Tre Province",
+    "Binh Dai, Ben Tre Province",
+    "Giong Trom, Ben Tre Province"
+  ],
+  "Tra Vinh Province": [
+    "Tra Vinh, Tra Vinh Province",
+    "Duyen Hai, Tra Vinh Province",
+    "Cau Ngang, Tra Vinh Province",
+    "Tieu Can, Tra Vinh Province",
+    "Cang Long, Tra Vinh Province"
+  ],
+  "Vinh Long Province": [
+    "Vinh Long, Vinh Long Province",
+    "Binh Minh, Vinh Long Province",
+    "Long Ho, Vinh Long Province",
+    "Vung Liem, Vinh Long Province",
+    "Tra On, Vinh Long Province"
+  ],
+  "Dong Thap Province": [
+    "Cao Lanh, Dong Thap Province",
+    "Sa Dec, Dong Thap Province",
+    "Hong Ngu, Dong Thap Province",
+    "Lap Vo, Dong Thap Province",
+    "Lai Vung, Dong Thap Province",
+    "Thap Muoi, Dong Thap Province"
+  ],
+  "An Giang Province": [
+    "Long Xuyen, An Giang Province",
+    "Chau Doc, An Giang Province",
+    "Tan Chau, An Giang Province",
+    "Tinh Bien, An Giang Province",
+    "Cho Moi, An Giang Province",
+    "Thoai Son, An Giang Province",
+    "Tri Ton, An Giang Province"
+  ],
+  "Kien Giang Province": [
+    "Rach Gia, Kien Giang Province",
+    "Phu Quoc, Kien Giang Province",
+    "Ha Tien, Kien Giang Province",
+    "Kien Luong, Kien Giang Province",
+    "Hon Dat, Kien Giang Province",
+    "Giong Rieng, Kien Giang Province"
+  ],
+  "Hau Giang Province": [
+    "Vi Thanh, Hau Giang Province",
+    "Nga Bay, Hau Giang Province",
+    "Long My, Hau Giang Province",
+    "Phung Hiep, Hau Giang Province"
+  ],
+  "Soc Trang Province": [
+    "Soc Trang, Soc Trang Province",
+    "Vinh Chau, Soc Trang Province",
+    "Nga Nam, Soc Trang Province",
+    "My Xuyen, Soc Trang Province",
+    "Ke Sach, Soc Trang Province"
+  ],
+  "Bac Lieu Province": [
+    "Bac Lieu, Bac Lieu Province",
+    "Gia Rai, Bac Lieu Province",
+    "Hoa Binh, Bac Lieu Province",
+    "Phuoc Long, Bac Lieu Province",
+    "Hong Dan, Bac Lieu Province"
+  ],
+  "Ca Mau Province": [
+    "Ca Mau, Ca Mau Province",
+    "Nam Can, Ca Mau Province",
+    "Cai Nuoc, Ca Mau Province",
+    "Tran Van Thoi, Ca Mau Province",
+    "Dam Doi, Ca Mau Province",
+    "U Minh, Ca Mau Province"
+  ]
+}

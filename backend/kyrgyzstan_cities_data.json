@@ -1,0 +1,73 @@
+{
+  "Bishkek": [
+    "Bishkek, Bishkek"
+  ],
+  "Osh": [
+    "Osh, Osh"
+  ],
+  "Chuy Region": [
+    "Tokmok, Chuy Region",
+    "Kara-Balta, Chuy Region",
+    "Kant, Chuy Region",
+    "Sokuluk, Chuy Region",
+    "Belovodskoye, Chuy Region",
+    "Kemin, Chuy Region",
+    "Shopokov, Chuy Region",
+    "Kayyngdy, Chuy Region",
+    "Ivanovka, Chuy Region",
+    "Lebedinovka, Chuy Region",
+    "Novopavlovka, Chuy Region"
+  ],
+  "Issyk-Kul Region": [
+    "Karakol, Issyk-Kul Region",
+    "Balykchy, Issyk-Kul Region",
+    "Cholpon-Ata, Issyk-Kul Region",
+    "Bokonbayevo, Issyk-Kul Region",
+    "Tyup, Issyk-Kul Region",
+    "Kyzyl-Suu, Issyk-Kul Region",
+    "Bosteri, Issyk-Kul Region",
+    "Ananyevo, Issyk-Kul Region"
+  ],
+  "Naryn Region": [
+    "Naryn, Naryn Region",
+    "At-Bashy, Naryn Region",
+    "Kochkor, Naryn Region",
+    "Chaek, Naryn Region",
+    "Baetov, Naryn Region"
+  ],
+  "Talas Region": [
+    "Talas, Talas Region",
+    "Kyzyl-Adyr, Talas Region",
+    "Bakai-Ata, Talas Region"
+  ],
+  "Jalal-Abad Region": [
+    "Jalal-Abad, Jalal-Abad Region",
+    "Tash-Komur, Jalal-Abad Region",
+    "Mailuu-Suu, Jalal-Abad Region",
+    "Kara-Kol, Jalal-Abad Region",
+    "Kerben, Jalal-Abad Region",
+    "Kok-Jangak, Jalal-Abad Region",
+    "Toktogul, Jalal-Abad Region",
+    "Bazar-Korgon, Jalal-Abad Region",
+    "Kochkor-Ata, Jalal-Abad Region",
+    "Suzak, Jalal-Abad Region",
+    "Massy, Jalal-Abad Region",
+    "Ala-Buka, Jalal-Abad Region"
+  ],
+  "Osh Region": [
+    "Uzgen, Osh Region",
+    "Kara-Suu, Osh Region",
+    "Nookat, Osh Region",
+    "Aravan, Osh Region",
+    "Gulcha, Osh Region",
+    "Kara-Kulja, Osh Region"
+  ],
+  "Batken Region": [
+    "Batken, Batken Region",
+    "Kyzyl-Kiya, Batken Region",
+    "Sulukta, Batken Region",
+    "Razzakov, Batken Region",
+    "Kadamjay, Batken Region",
+    "Aidarken, Batken Region"
+  ]
+}

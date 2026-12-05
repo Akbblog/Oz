@@ -1,0 +1,122 @@
+{
+  "Tbilisi": [
+    "Tbilisi, Tbilisi",
+    "Vake, Tbilisi",
+    "Saburtalo, Tbilisi",
+    "Didube, Tbilisi",
+    "Gldani, Tbilisi",
+    "Isani, Tbilisi",
+    "Samgori, Tbilisi",
+    "Nadzaladevi, Tbilisi",
+    "Chughureti, Tbilisi",
+    "Mtatsminda, Tbilisi",
+    "Krtsanisi, Tbilisi"
+  ],
+  "Adjara": [
+    "Batumi, Adjara",
+    "Kobuleti, Adjara",
+    "Khelvachauri, Adjara",
+    "Chakvi, Adjara",
+    "Gonio, Adjara",
+    "Makhinjauri, Adjara",
+    "Keda, Adjara",
+    "Shuakhevi, Adjara",
+    "Khulo, Adjara"
+  ],
+  "Abkhazia": [
+    "Sukhumi, Abkhazia",
+    "Gagra, Abkhazia",
+    "Gudauta, Abkhazia",
+    "Ochamchire, Abkhazia",
+    "Tkvarcheli, Abkhazia",
+    "Gali, Abkhazia",
+    "Pitsunda, Abkhazia",
+    "New Athos, Abkhazia"
+  ],
+  "Guria": [
+    "Ozurgeti, Guria",
+    "Lanchkhuti, Guria",
+    "Chokhatauri, Guria",
+    "Ureki, Guria"
+  ],
+  "Imereti": [
+    "Kutaisi, Imereti",
+    "Zestaponi, Imereti",
+    "Samtredia, Imereti",
+    "Chiatura, Imereti",
+    "Tskaltubo, Imereti",
+    "Tkibuli, Imereti",
+    "Sachkhere, Imereti",
+    "Khoni, Imereti",
+    "Terjola, Imereti",
+    "Vani, Imereti",
+    "Baghdati, Imereti",
+    "Kharagauli, Imereti"
+  ],
+  "Kakheti": [
+    "Telavi, Kakheti",
+    "Gurjaani, Kakheti",
+    "Sagarejo, Kakheti",
+    "Kvareli, Kakheti",
+    "Lagodekhi, Kakheti",
+    "Akhmeta, Kakheti",
+    "Dedoplistskaro, Kakheti",
+    "Sighnaghi, Kakheti",
+    "Tsnori, Kakheti"
+  ],
+  "Kvemo Kartli": [
+    "Rustavi, Kvemo Kartli",
+    "Marneuli, Kvemo Kartli",
+    "Gardabani, Kvemo Kartli",
+    "Bolnisi, Kvemo Kartli",
+    "Tetritskaro, Kvemo Kartli",
+    "Dmanisi, Kvemo Kartli",
+    "Tsalka, Kvemo Kartli"
+  ],
+  "Mtskheta-Mtianeti": [
+    "Mtskheta, Mtskheta-Mtianeti",
+    "Dusheti, Mtskheta-Mtianeti",
+    "Tianeti, Mtskheta-Mtianeti",
+    "Stepantsminda, Mtskheta-Mtianeti",
+    "Gudauri, Mtskheta-Mtianeti",
+    "Pasanauri, Mtskheta-Mtianeti"
+  ],
+  "Racha-Lechkhumi and Kvemo Svaneti": [
+    "Ambrolauri, Racha-Lechkhumi and Kvemo Svaneti",
+    "Oni, Racha-Lechkhumi and Kvemo Svaneti",
+    "Tsageri, Racha-Lechkhumi and Kvemo Svaneti",
+    "Lentekhi, Racha-Lechkhumi and Kvemo Svaneti"
+  ],
+  "Samegrelo-Zemo Svaneti": [
+    "Zugdidi, Samegrelo-Zemo Svaneti",
+    "Poti, Samegrelo-Zemo Svaneti",
+    "Senaki, Samegrelo-Zemo Svaneti",
+    "Khobi, Samegrelo-Zemo Svaneti",
+    "Martvili, Samegrelo-Zemo Svaneti",
+    "Abasha, Samegrelo-Zemo Svaneti",
+    "Tsalenjikha, Samegrelo-Zemo Svaneti",
+    "Chkhorotsku, Samegrelo-Zemo Svaneti",
+    "Mestia, Samegrelo-Zemo Svaneti",
+    "Jvari, Samegrelo-Zemo Svaneti",
+    "Anaklia, Samegrelo-Zemo Svaneti"
+  ],
+  "Samtskhe-Javakheti": [
+    "Akhaltsikhe, Samtskhe-Javakheti",
+    "Borjomi, Samtskhe-Javakheti",
+    "Akhalkalaki, Samtskhe-Javakheti",
+    "Ninotsminda, Samtskhe-Javakheti",
+    "Bakuriani, Samtskhe-Javakheti",
+    "Vale, Samtskhe-Javakheti",
+    "Adigeni, Samtskhe-Javakheti",
+    "Aspindza, Samtskhe-Javakheti",
+    "Abastumani, Samtskhe-Javakheti"
+  ],
+  "Shida Kartli": [
+    "Gori, Shida Kartli",
+    "Khashuri, Shida Kartli",
+    "Kaspi, Shida Kartli",
+    "Kareli, Shida Kartli",
+    "Surami, Shida Kartli",
+    "Tskhinvali, Shida Kartli"
+  ]
+}

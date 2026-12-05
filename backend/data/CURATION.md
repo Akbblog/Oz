@@ -395,3 +395,17 @@ The curation was applied by a one-off script (not kept in the repo). To verify: 
 checks that every entry has a comma, no region has duplicates or duplicate keys, every string in
 `removed_locations.json` is absent from the data files yet still resolves, and that this document names every
 removed entry.
+
+## Asia pass (2026-12-05)
+
+42 countries added (every remaining Asian country except North Korea, plus Taiwan, Hong Kong and Macau):
+782 regions, 9,063 places, registered in `locations.ASIA_COUNTRIES`. The catalog is now 57 countries,
+1,031 regions and 23,615 places.
+
+- Written from general knowledge, not from an official gazetteer; 14 sample cities were checked live on Google Maps.
+- Same `"City, Region"` format. Region keys are unique across all countries: a generic or shared name carries
+  the country in parentheses (`"Punjab (Pakistan)"`, `"Central Province (Sri Lanka)"`), and a region named after
+  its main city carries its term (`"Ankara Province"`, `"Tokyo Prefecture"`). `tests/test_asia_locations.py`
+  enforces this.
+- Known choices: Vietnam uses the 63 provinces from before the 2025 mergers; the Philippines uses 17 regions;
+  Bangladesh uses the older spellings (Chittagong, Barisal); South Korea uses "Province" names.

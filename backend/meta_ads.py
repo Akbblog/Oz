@@ -46,6 +46,14 @@ COUNTRY_CODES: Dict[str, str] = {
     "USA": "US", "UK": "GB", "UAE": "AE", "KSA": "SA", "Australia": "AU", "Canada": "CA", "India": "IN",
     "Qatar": "QA", "Indonesia": "ID", "Malaysia": "MY", "Singapore": "SG", "Finland": "FI", "Germany": "DE",
     "France": "FR",
+    # Asia pass (2026-12); Iran and Syria are left out: Meta delivers no ads there.
+    "Afghanistan": "AF", "Armenia": "AM", "Azerbaijan": "AZ", "Bahrain": "BH", "Bangladesh": "BD", "Bhutan":
+    "BT", "Brunei": "BN", "Cambodia": "KH", "Cyprus": "CY", "Georgia": "GE", "Hong Kong": "HK", "Iraq":
+    "IQ", "Israel": "IL", "Japan": "JP", "Jordan": "JO", "Kazakhstan": "KZ", "Kuwait": "KW", "Kyrgyzstan":
+    "KG", "Laos": "LA", "Lebanon": "LB", "Macau": "MO", "Maldives": "MV", "Mongolia": "MN", "Myanmar": "MM",
+    "Nepal": "NP", "Oman": "OM", "Pakistan": "PK", "Palestine": "PS", "Philippines": "PH", "South Korea":
+    "KR", "Sri Lanka": "LK", "Taiwan": "TW", "Tajikistan": "TJ", "Thailand": "TH", "Timor-Leste": "TL",
+    "Turkey": "TR", "Turkmenistan": "TM", "Uzbekistan": "UZ", "Vietnam": "VN", "Yemen": "YE",
 }
 # How the country is written in a Maps query.
 COUNTRY_NAMES: Dict[str, str] = {
@@ -279,7 +287,21 @@ def _contains_phrase(haystack: str, phrase: str) -> bool:
 _ADDRESS_COUNTRY: Dict[str, Tuple[str, ...]] = {
     "USA": ("United States", "USA"), "UK": ("United Kingdom", "UK"), "UAE": ("United Arab Emirates", "UAE"),
     "KSA": ("Saudi Arabia", "KSA"),
+    "Turkey": ("T\u00fcrkiye", "Turkiye", "Turkey"), "Macau": ("Macao", "Macau"), "Myanmar": ("Myanmar", "Burma"),
+    "Timor-Leste": ("Timor-Leste", "East Timor"), "Palestine": ("Palestine", "West Bank", "Gaza"),
 }
+
+
+_REGION_WORDS = re.compile(
+    r"\s+(province|governorate|region|prefecture|district|division|municipality|metropolis|"
+    r"special city|metropolitan city|city|county|state|aimag)$", re.I)
+
+
+def _plain_region_name(region: str) -> str:
+    """"Punjab (Pakistan)" -> "Punjab"; "Tokyo Prefecture" -> "Tokyo" (how an address writes it)."""
+    name = re.sub(r"\s*\([^)]*\)\s*$", "", region or "").strip()
+    plain = _REGION_WORDS.sub("", name).strip()
+    return plain if len(plain) >= 3 else name
 
 
 def _address_ends_here(text: str, country: Optional[str], region: str, places: Sequence[str]) -> bool:
@@ -288,7 +310,12 @@ def _address_ends_here(text: str, country: Optional[str], region: str, places: S
     Maps ends an address with the country ("..., TX 75201, United States") or,
     for local ones, with the emirate or city ("... - Deira - Dubai").
     """
-    last = re.split(r"\s*[,\u060c]\s*|\s+[-\u2013]\s+", text.strip())[-1].casefold()
+    parts = re.split(r"\s*[,\u060c]\s*|\s+[-\u2013]\s+", text.strip())
+    country_names = _ADDRESS_COUNTRY.get(country or "", (country,) if country else ())
+    # East Asian addresses run the other way: "Japan, 160-0022 Tokyo, Shinjuku City, ...".
+    if len(parts) > 1 and parts[0].strip().casefold() in {n.casefold() for n in country_names}:
+        return True
+    last = parts[-1].casefold()
     names = list(_ADDRESS_COUNTRY.get(country or "", (country,) if country else ())) + [region]
     names += [str(p or "").split(",", 1)[0] for p in places]
     return any(len(n.strip()) >= 3 and _contains_phrase(last, n) for n in names if n) or not country
@@ -323,7 +350,7 @@ def address_in_region(address: Any, region: str, country: Optional[str], places:
     places = list(places)
     if not _address_ends_here(text, country, region, places):
         return False
-    if _contains_phrase(folded, region):
+    if _contains_phrase(folded, region) or _contains_phrase(folded, _plain_region_name(region)):
         return True
     for place in places:
         name = str(place or "").split(",", 1)[0]

@@ -38,7 +38,21 @@ class _Coverage {
     MapEntry('Qatar', 8), MapEntry('Indonesia', 20), MapEntry('Malaysia', 16),
     MapEntry('Singapore', 1), MapEntry('China', 31), MapEntry('Finland', 11),
     MapEntry('Germany', 15), MapEntry('France', 13),
-  ], 249, 0);
+    // Asia pass (2026-12).
+    MapEntry('Afghanistan', 34), MapEntry('Armenia', 11), MapEntry('Azerbaijan', 14),
+    MapEntry('Bahrain', 4), MapEntry('Bangladesh', 8), MapEntry('Bhutan', 20),
+    MapEntry('Brunei', 4), MapEntry('Cambodia', 25), MapEntry('Cyprus', 6), MapEntry('Georgia',
+    12), MapEntry('Hong Kong', 3), MapEntry('Iran', 31), MapEntry('Iraq', 19),
+    MapEntry('Israel', 6), MapEntry('Japan', 47), MapEntry('Jordan', 12), MapEntry('Kazakhstan',
+    20), MapEntry('Kuwait', 6), MapEntry('Kyrgyzstan', 9), MapEntry('Laos', 18),
+    MapEntry('Lebanon', 9), MapEntry('Macau', 4), MapEntry('Maldives', 21), MapEntry('Mongolia',
+    22), MapEntry('Myanmar', 15), MapEntry('Nepal', 7), MapEntry('Oman', 11),
+    MapEntry('Pakistan', 7), MapEntry('Palestine', 16), MapEntry('Philippines', 17),
+    MapEntry('South Korea', 17), MapEntry('Sri Lanka', 9), MapEntry('Syria', 14),
+    MapEntry('Taiwan', 22), MapEntry('Tajikistan', 5), MapEntry('Thailand', 77),
+    MapEntry('Timor-Leste', 14), MapEntry('Turkey', 81), MapEntry('Turkmenistan', 6),
+    MapEntry('Uzbekistan', 14), MapEntry('Vietnam', 63), MapEntry('Yemen', 22),
+  ], 1031, 0);
 }
 
 class _LandingScreenState extends State<LandingScreen>

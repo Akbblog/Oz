@@ -58,6 +58,57 @@ COUNTRY_REGION_FIELD: Dict[str, str] = {
 }
 
 
+# Asia pass (2026-12): (country key, data file, region term). The key is also
+# the display name; the files follow the same "City, Region" format.
+ASIA_COUNTRIES: List[Tuple[str, str, str]] = [
+    ("Afghanistan", "afghanistan_cities_data.json", "province"),
+    ("Armenia", "armenia_cities_data.json", "province"),
+    ("Azerbaijan", "azerbaijan_cities_data.json", "region"),
+    ("Bahrain", "bahrain_cities_data.json", "governorate"),
+    ("Bangladesh", "bangladesh_cities_data.json", "division"),
+    ("Bhutan", "bhutan_cities_data.json", "district"),
+    ("Brunei", "brunei_cities_data.json", "district"),
+    ("Cambodia", "cambodia_cities_data.json", "province"),
+    ("Cyprus", "cyprus_cities_data.json", "district"),
+    ("Georgia", "georgia_cities_data.json", "region"),
+    ("Hong Kong", "hong_kong_cities_data.json", "region"),
+    ("Iran", "iran_cities_data.json", "province"),
+    ("Iraq", "iraq_cities_data.json", "governorate"),
+    ("Israel", "israel_cities_data.json", "district"),
+    ("Japan", "japan_cities_data.json", "prefecture"),
+    ("Jordan", "jordan_cities_data.json", "governorate"),
+    ("Kazakhstan", "kazakhstan_cities_data.json", "region"),
+    ("Kuwait", "kuwait_cities_data.json", "governorate"),
+    ("Kyrgyzstan", "kyrgyzstan_cities_data.json", "region"),
+    ("Laos", "laos_cities_data.json", "province"),
+    ("Lebanon", "lebanon_cities_data.json", "governorate"),
+    ("Macau", "macau_cities_data.json", "area"),
+    ("Maldives", "maldives_cities_data.json", "atoll"),
+    ("Mongolia", "mongolia_cities_data.json", "province"),
+    ("Myanmar", "myanmar_cities_data.json", "region"),
+    ("Nepal", "nepal_cities_data.json", "province"),
+    ("Oman", "oman_cities_data.json", "governorate"),
+    ("Pakistan", "pakistan_cities_data.json", "province"),
+    ("Palestine", "palestine_cities_data.json", "governorate"),
+    ("Philippines", "philippines_cities_data.json", "region"),
+    ("South Korea", "south_korea_cities_data.json", "province"),
+    ("Sri Lanka", "sri_lanka_cities_data.json", "province"),
+    ("Syria", "syria_cities_data.json", "governorate"),
+    ("Taiwan", "taiwan_cities_data.json", "region"),
+    ("Tajikistan", "tajikistan_cities_data.json", "region"),
+    ("Thailand", "thailand_cities_data.json", "province"),
+    ("Timor-Leste", "timor_leste_cities_data.json", "municipality"),
+    ("Turkey", "turkey_cities_data.json", "province"),
+    ("Turkmenistan", "turkmenistan_cities_data.json", "region"),
+    ("Uzbekistan", "uzbekistan_cities_data.json", "region"),
+    ("Vietnam", "vietnam_cities_data.json", "province"),
+    ("Yemen", "yemen_cities_data.json", "governorate"),
+]
+for _key, _file, _term in ASIA_COUNTRIES:
+    COUNTRY_DATA_FILES[_key] = _file
+    COUNTRY_REGION_FIELD[_key] = _term
+
+
 @lru_cache(maxsize=None)
 def load_country_data(country: str) -> dict:
     filename = COUNTRY_DATA_FILES.get(country)
@@ -160,6 +211,21 @@ COUNTRY_ALIASES: Dict[str, List[str]] = {
     "UK": ["united kingdom", "great britain", "britain", "england"],
     "UAE": ["united arab emirates", "emirates"],
     "KSA": ["saudi arabia", "saudi", "kingdom of saudi arabia"],
+    "Brunei": ["brunei darussalam"],
+    "Georgia": ["sakartvelo"],
+    "Hong Kong": ["hk", "hong kong sar"],
+    "Iran": ["persia"],
+    "Japan": ["nippon"],
+    "Kyrgyzstan": ["kyrgyz republic"],
+    "Laos": ["lao pdr"],
+    "Macau": ["macao"],
+    "Myanmar": ["burma"],
+    "Palestine": ["west bank", "gaza"],
+    "South Korea": ["korea", "republic of korea"],
+    "Sri Lanka": ["ceylon"],
+    "Timor-Leste": ["east timor", "timor leste"],
+    "Turkey": ["turkiye", "türkiye"],
+    "Vietnam": ["viet nam"],
 }
 
 

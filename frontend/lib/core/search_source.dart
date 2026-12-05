@@ -15,7 +15,7 @@ class SearchSource {
   static const String advertisersLabel = 'Active advertisers';
 
   /// Countries the backend rejects (422) in [metaAds] mode.
-  static const Set<String> advertisersUnsupportedCountries = {'China'};
+  static const Set<String> advertisersUnsupportedCountries = {'China', 'Iran', 'Syria'};
 
   static const String _allAreas = 'All areas';
 

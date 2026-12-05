@@ -1,0 +1,233 @@
+{
+  "Male City": [
+    "Male, Male City",
+    "Hulhumale, Male City",
+    "Villimale, Male City"
+  ],
+  "Addu City": [
+    "Hithadhoo, Addu City",
+    "Feydhoo, Addu City",
+    "Maradhoo, Addu City",
+    "Maradhoo-Feydhoo, Addu City",
+    "Hulhudhoo, Addu City",
+    "Meedhoo, Addu City"
+  ],
+  "Haa Alif Atoll": [
+    "Dhidhdhoo, Haa Alif Atoll",
+    "Hoarafushi, Haa Alif Atoll",
+    "Ihavandhoo, Haa Alif Atoll",
+    "Kelaa, Haa Alif Atoll",
+    "Baarah, Haa Alif Atoll",
+    "Utheemu, Haa Alif Atoll",
+    "Filladhoo, Haa Alif Atoll",
+    "Maarandhoo, Haa Alif Atoll",
+    "Thuraakunu, Haa Alif Atoll",
+    "Uligamu, Haa Alif Atoll",
+    "Molhadhoo, Haa Alif Atoll",
+    "Muraidhoo, Haa Alif Atoll",
+    "Thakandhoo, Haa Alif Atoll",
+    "Vashafaru, Haa Alif Atoll"
+  ],
+  "Haa Dhaalu Atoll": [
+    "Kulhudhuffushi, Haa Dhaalu Atoll",
+    "Hanimaadhoo, Haa Dhaalu Atoll",
+    "Nolhivaram, Haa Dhaalu Atoll",
+    "Nolhivaranfaru, Haa Dhaalu Atoll",
+    "Vaikaradhoo, Haa Dhaalu Atoll",
+    "Neykurendhoo, Haa Dhaalu Atoll",
+    "Makunudhoo, Haa Dhaalu Atoll",
+    "Kumundhoo, Haa Dhaalu Atoll",
+    "Finey, Haa Dhaalu Atoll",
+    "Naivaadhoo, Haa Dhaalu Atoll",
+    "Hirimaradhoo, Haa Dhaalu Atoll",
+    "Nellaidhoo, Haa Dhaalu Atoll",
+    "Kurinbi, Haa Dhaalu Atoll"
+  ],
+  "Shaviyani Atoll": [
+    "Funadhoo, Shaviyani Atoll",
+    "Milandhoo, Shaviyani Atoll",
+    "Komandoo, Shaviyani Atoll",
+    "Foakaidhoo, Shaviyani Atoll",
+    "Feydhoo, Shaviyani Atoll",
+    "Maroshi, Shaviyani Atoll",
+    "Lhaimagu, Shaviyani Atoll",
+    "Kanditheemu, Shaviyani Atoll",
+    "Narudhoo, Shaviyani Atoll",
+    "Feevah, Shaviyani Atoll",
+    "Bileffahi, Shaviyani Atoll",
+    "Goidhoo, Shaviyani Atoll",
+    "Noomaraa, Shaviyani Atoll",
+    "Maaungoodhoo, Shaviyani Atoll"
+  ],
+  "Noonu Atoll": [
+    "Manadhoo, Noonu Atoll",
+    "Velidhoo, Noonu Atoll",
+    "Holhudhoo, Noonu Atoll",
+    "Kendhikulhudhoo, Noonu Atoll",
+    "Miladhoo, Noonu Atoll",
+    "Landhoo, Noonu Atoll",
+    "Maafaru, Noonu Atoll",
+    "Lhohi, Noonu Atoll",
+    "Magoodhoo, Noonu Atoll",
+    "Henbadhoo, Noonu Atoll",
+    "Kudafari, Noonu Atoll",
+    "Maalhendhoo, Noonu Atoll",
+    "Fohdhoo, Noonu Atoll"
+  ],
+  "Raa Atoll": [
+    "Ungoofaaru, Raa Atoll",
+    "Dhuvaafaru, Raa Atoll",
+    "Hulhudhuffaaru, Raa Atoll",
+    "Alifushi, Raa Atoll",
+    "Meedhoo, Raa Atoll",
+    "Maduvvari, Raa Atoll",
+    "Inguraidhoo, Raa Atoll",
+    "Rasgetheemu, Raa Atoll",
+    "Angolhitheemu, Raa Atoll",
+    "Vaadhoo, Raa Atoll",
+    "Rasmaadhoo, Raa Atoll",
+    "Innamaadhoo, Raa Atoll",
+    "Maakurathu, Raa Atoll",
+    "Kinolhas, Raa Atoll",
+    "Fainu, Raa Atoll"
+  ],
+  "Baa Atoll": [
+    "Eydhafushi, Baa Atoll",
+    "Thulhaadhoo, Baa Atoll",
+    "Hithaadhoo, Baa Atoll",
+    "Dharavandhoo, Baa Atoll",
+    "Kendhoo, Baa Atoll",
+    "Kamadhoo, Baa Atoll",
+    "Kihaadhoo, Baa Atoll",
+    "Dhonfanu, Baa Atoll",
+    "Maalhos, Baa Atoll",
+    "Kudarikilu, Baa Atoll",
+    "Goidhoo, Baa Atoll",
+    "Fehendhoo, Baa Atoll",
+    "Fulhadhoo, Baa Atoll"
+  ],
+  "Lhaviyani Atoll": [
+    "Naifaru, Lhaviyani Atoll",
+    "Hinnavaru, Lhaviyani Atoll",
+    "Kurendhoo, Lhaviyani Atoll",
+    "Olhuvelifushi, Lhaviyani Atoll"
+  ],
+  "Kaafu Atoll": [
+    "Thulusdhoo, Kaafu Atoll",
+    "Maafushi, Kaafu Atoll",
+    "Guraidhoo, Kaafu Atoll",
+    "Gulhi, Kaafu Atoll",
+    "Huraa, Kaafu Atoll",
+    "Himmafushi, Kaafu Atoll",
+    "Dhiffushi, Kaafu Atoll",
+    "Kaashidhoo, Kaafu Atoll",
+    "Gaafaru, Kaafu Atoll"
+  ],
+  "Alif Alif Atoll": [
+    "Rasdhoo, Alif Alif Atoll",
+    "Ukulhas, Alif Alif Atoll",
+    "Thoddoo, Alif Alif Atoll",
+    "Mathiveri, Alif Alif Atoll",
+    "Bodufolhudhoo, Alif Alif Atoll",
+    "Feridhoo, Alif Alif Atoll",
+    "Maalhos, Alif Alif Atoll",
+    "Himandhoo, Alif Alif Atoll"
+  ],
+  "Alif Dhaal Atoll": [
+    "Mahibadhoo, Alif Dhaal Atoll",
+    "Maamigili, Alif Dhaal Atoll",
+    "Dhangethi, Alif Dhaal Atoll",
+    "Dhigurah, Alif Dhaal Atoll",
+    "Omadhoo, Alif Dhaal Atoll",
+    "Kunburudhoo, Alif Dhaal Atoll",
+    "Hangnaameedhoo, Alif Dhaal Atoll",
+    "Mandhoo, Alif Dhaal Atoll",
+    "Dhiddhoo, Alif Dhaal Atoll",
+    "Fenfushi, Alif Dhaal Atoll"
+  ],
+  "Vaavu Atoll": [
+    "Felidhoo, Vaavu Atoll",
+    "Keyodhoo, Vaavu Atoll",
+    "Thinadhoo, Vaavu Atoll",
+    "Fulidhoo, Vaavu Atoll",
+    "Rakeedhoo, Vaavu Atoll"
+  ],
+  "Meemu Atoll": [
+    "Muli, Meemu Atoll",
+    "Mulah, Meemu Atoll",
+    "Kolhufushi, Meemu Atoll",
+    "Dhiggaru, Meemu Atoll",
+    "Maduvvari, Meemu Atoll",
+    "Naalaafushi, Meemu Atoll",
+    "Raiymandhoo, Meemu Atoll",
+    "Veyvah, Meemu Atoll"
+  ],
+  "Faafu Atoll": [
+    "Nilandhoo, Faafu Atoll",
+    "Magoodhoo, Faafu Atoll",
+    "Feeali, Faafu Atoll",
+    "Bileddhoo, Faafu Atoll",
+    "Dharanboodhoo, Faafu Atoll"
+  ],
+  "Dhaalu Atoll": [
+    "Kudahuvadhoo, Dhaalu Atoll",
+    "Meedhoo, Dhaalu Atoll",
+    "Bandidhoo, Dhaalu Atoll",
+    "Hulhudheli, Dhaalu Atoll",
+    "Maaenboodhoo, Dhaalu Atoll",
+    "Rinbudhoo, Dhaalu Atoll"
+  ],
+  "Thaa Atoll": [
+    "Veymandoo, Thaa Atoll",
+    "Thimarafushi, Thaa Atoll",
+    "Guraidhoo, Thaa Atoll",
+    "Vilufushi, Thaa Atoll",
+    "Hirilandhoo, Thaa Atoll",
+    "Kinbidhoo, Thaa Atoll",
+    "Gaadhiffushi, Thaa Atoll",
+    "Madifushi, Thaa Atoll",
+    "Dhiyamigili, Thaa Atoll",
+    "Buruni, Thaa Atoll",
+    "Omadhoo, Thaa Atoll",
+    "Kandoodhoo, Thaa Atoll",
+    "Vandhoo, Thaa Atoll"
+  ],
+  "Laamu Atoll": [
+    "Fonadhoo, Laamu Atoll",
+    "Gan, Laamu Atoll",
+    "Maamendhoo, Laamu Atoll",
+    "Isdhoo, Laamu Atoll",
+    "Maavah, Laamu Atoll",
+    "Maabaidhoo, Laamu Atoll",
+    "Mundoo, Laamu Atoll",
+    "Dhanbidhoo, Laamu Atoll",
+    "Kunahandhoo, Laamu Atoll",
+    "Hithadhoo, Laamu Atoll",
+    "Kalaidhoo, Laamu Atoll"
+  ],
+  "Gaafu Alif Atoll": [
+    "Villingili, Gaafu Alif Atoll",
+    "Gemanafushi, Gaafu Alif Atoll",
+    "Kolamaafushi, Gaafu Alif Atoll",
+    "Dhaandhoo, Gaafu Alif Atoll",
+    "Maamendhoo, Gaafu Alif Atoll",
+    "Nilandhoo, Gaafu Alif Atoll",
+    "Dhevvadhoo, Gaafu Alif Atoll",
+    "Kanduhulhudhoo, Gaafu Alif Atoll",
+    "Kondey, Gaafu Alif Atoll"
+  ],
+  "Gaafu Dhaalu Atoll": [
+    "Thinadhoo, Gaafu Dhaalu Atoll",
+    "Gadhdhoo, Gaafu Dhaalu Atoll",
+    "Fares-Maathodaa, Gaafu Dhaalu Atoll",
+    "Fiyoaree, Gaafu Dhaalu Atoll",
+    "Hoandeddhoo, Gaafu Dhaalu Atoll",
+    "Madaveli, Gaafu Dhaalu Atoll",
+    "Nadellaa, Gaafu Dhaalu Atoll",
+    "Rathafandhoo, Gaafu Dhaalu Atoll",
+    "Vaadhoo, Gaafu Dhaalu Atoll"
+  ],
+  "Gnaviyani Atoll": [
+    "Fuvahmulah, Gnaviyani Atoll"
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "Amanat Al Asimah (Yemen)": [
+    "Sanaa, Amanat Al Asimah (Yemen)",
+    "Hadda, Amanat Al Asimah (Yemen)",
+    "Shu'ub, Amanat Al Asimah (Yemen)",
+    "Ma'ain, Amanat Al Asimah (Yemen)",
+    "Al Sabeen, Amanat Al Asimah (Yemen)",
+    "Al Tahrir, Amanat Al Asimah (Yemen)",
+    "Al Thawrah, Amanat Al Asimah (Yemen)",
+    "Bani Al Harith, Amanat Al Asimah (Yemen)"
+  ],
+  "Sana'a Governorate": [
+    "Manakhah, Sana'a Governorate",
+    "Jihanah, Sana'a Governorate",
+    "Sayyan, Sana'a Governorate",
+    "Matnah, Sana'a Governorate",
+    "Arhab, Sana'a Governorate"
+  ],
+  "Aden Governorate": [
+    "Aden, Aden Governorate",
+    "Sheikh Othman, Aden Governorate",
+    "Mansoura, Aden Governorate",
+    "Crater, Aden Governorate",
+    "Khormaksar, Aden Governorate",
+    "Mualla, Aden Governorate",
+    "Tawahi, Aden Governorate",
+    "Dar Saad, Aden Governorate",
+    "Al Buraiqah, Aden Governorate"
+  ],
+  "Taiz Governorate": [
+    "Taiz, Taiz Governorate",
+    "Al Turbah, Taiz Governorate",
+    "Mocha, Taiz Governorate",
+    "Ar Rahidah, Taiz Governorate",
+    "Hayfan, Taiz Governorate",
+    "Mawza, Taiz Governorate",
+    "Al Barh, Taiz Governorate",
+    "Dhubab, Taiz Governorate"
+  ],
+  "Al Hudaydah Governorate": [
+    "Al Hudaydah, Al Hudaydah Governorate",
+    "Bajil, Al Hudaydah Governorate",
+    "Zabid, Al Hudaydah Governorate",
+    "Bayt Al Faqih, Al Hudaydah Governorate",
+    "Al Marawiah, Al Hudaydah Governorate",
+    "Az Zaydiyah, Al Hudaydah Governorate",
+    "Al Qanawis, Al Hudaydah Governorate",
+    "Az Zuhrah, Al Hudaydah Governorate",
+    "Al Luhayyah, Al Hudaydah Governorate",
+    "Al Mansuriyah, Al Hudaydah Governorate",
+    "Ad Durayhimi, Al Hudaydah Governorate",
+    "Al Jarrahi, Al Hudaydah Governorate",
+    "Hays, Al Hudaydah Governorate",
+    "Al Khawkhah, Al Hudaydah Governorate",
+    "Al Tuhayta, Al Hudaydah Governorate",
+    "As Salif, Al Hudaydah Governorate"
+  ],
+  "Ibb Governorate": [
+    "Ibb, Ibb Governorate",
+    "Yarim, Ibb Governorate",
+    "Jiblah, Ibb Governorate",
+    "Al Qaidah, Ibb Governorate",
+    "Al Udayn, Ibb Governorate",
+    "As Sayyani, Ibb Governorate",
+    "Al Makhadir, Ibb Governorate",
+    "An Nadirah, Ibb Governorate"
+  ],
+  "Dhamar Governorate": [
+    "Dhamar, Dhamar Governorate",
+    "Mabar, Dhamar Governorate",
+    "Dawran, Dhamar Governorate",
+    "Utmah, Dhamar Governorate"
+  ],
+  "Hadhramaut Governorate": [
+    "Mukalla, Hadhramaut Governorate",
+    "Seiyun, Hadhramaut Governorate",
+    "Tarim, Hadhramaut Governorate",
+    "Ash Shihr, Hadhramaut Governorate",
+    "Al Qatn, Hadhramaut Governorate",
+    "Shibam, Hadhramaut Governorate",
+    "Ghayl Ba Wazir, Hadhramaut Governorate",
+    "Sah, Hadhramaut Governorate",
+    "Hawrah, Hadhramaut Governorate",
+    "Ad Dis Ash Sharqiyah, Hadhramaut Governorate",
+    "Al Hami, Hadhramaut Governorate",
+    "Thamud, Hadhramaut Governorate"
+  ],
+  "Al Mahrah Governorate": [
+    "Al Ghaydah, Al Mahrah Governorate",
+    "Sayhut, Al Mahrah Governorate",
+    "Qishn, Al Mahrah Governorate",
+    "Hawf, Al Mahrah Governorate",
+    "Shahan, Al Mahrah Governorate",
+    "Nishtun, Al Mahrah Governorate"
+  ],
+  "Shabwah Governorate": [
+    "Ataq, Shabwah Governorate",
+    "Bayhan, Shabwah Governorate",
+    "Azzan, Shabwah Governorate",
+    "Habban, Shabwah Governorate",
+    "Nisab, Shabwah Governorate",
+    "Usaylan, Shabwah Governorate",
+    "Bir Ali, Shabwah Governorate"
+  ],
+  "Abyan Governorate": [
+    "Zinjibar, Abyan Governorate",
+    "Jaar, Abyan Governorate",
+    "Lawdar, Abyan Governorate",
+    "Mudiyah, Abyan Governorate",
+    "Shuqrah, Abyan Governorate",
+    "Ahwar, Abyan Governorate",
+    "Al Mahfad, Abyan Governorate"
+  ],
+  "Lahij Governorate": [
+    "Al Hawtah, Lahij Governorate",
+    "Al Habilayn, Lahij Governorate",
+    "Saber, Lahij Governorate",
+    "Tur Al Bahah, Lahij Governorate",
+    "Al Musaymir, Lahij Governorate",
+    "Al Anad, Lahij Governorate"
+  ],
+  "Ad Dali Governorate": [
+    "Ad Dali, Ad Dali Governorate",
+    "Qatabah, Ad Dali Governorate",
+    "Damt, Ad Dali Governorate",
+    "Juban, Ad Dali Governorate"
+  ],
+  "Al Bayda Governorate": [
+    "Al Bayda, Al Bayda Governorate",
+    "Rada'a, Al Bayda Governorate",
+    "Mukayras, Al Bayda Governorate",
+    "As Sawadiyah, Al Bayda Governorate"
+  ],
+  "Marib Governorate": [
+    "Marib, Marib Governorate",
+    "Harib, Marib Governorate",
+    "Al Jubah, Marib Governorate",
+    "Sirwah, Marib Governorate"
+  ],
+  "Al Jawf Governorate (Yemen)": [
+    "Al Hazm, Al Jawf Governorate (Yemen)",
+    "Al Ghayl, Al Jawf Governorate (Yemen)",
+    "Al Matammah, Al Jawf Governorate (Yemen)",
+    "Barat Al Anan, Al Jawf Governorate (Yemen)"
+  ],
+  "Saada Governorate": [
+    "Saada, Saada Governorate",
+    "Dahyan, Saada Governorate",
+    "Haydan, Saada Governorate",
+    "Razih, Saada Governorate",
+    "Baqim, Saada Governorate",
+    "Kitaf, Saada Governorate"
+  ],
+  "Hajjah Governorate": [
+    "Hajjah, Hajjah Governorate",
+    "Abs, Hajjah Governorate",
+    "Harad, Hajjah Governorate",
+    "Midi, Hajjah Governorate",
+    "Al Mahabishah, Hajjah Governorate"
+  ],
+  "Amran Governorate": [
+    "Amran, Amran Governorate",
+    "Khamir, Amran Governorate",
+    "Raydah, Amran Governorate",
+    "Huth, Amran Governorate",
+    "Thula, Amran Governorate",
+    "Harf Sufyan, Amran Governorate",
+    "Shaharah, Amran Governorate"
+  ],
+  "Al Mahwit Governorate": [
+    "Al Mahwit, Al Mahwit Governorate",
+    "Shibam Kawkaban, Al Mahwit Governorate",
+    "At Tawilah, Al Mahwit Governorate",
+    "Ar Rujum, Al Mahwit Governorate",
+    "Al Khabt, Al Mahwit Governorate"
+  ],
+  "Raymah Governorate": [
+    "Al Jabin, Raymah Governorate",
+    "Kusmah, Raymah Governorate",
+    "Bilad At Taam, Raymah Governorate",
+    "Al Jafariyah, Raymah Governorate",
+    "As Salafiyah, Raymah Governorate"
+  ],
+  "Socotra Governorate": [
+    "Hadibu, Socotra Governorate",
+    "Qalansiyah, Socotra Governorate",
+    "Qadub, Socotra Governorate"
+  ]
+}

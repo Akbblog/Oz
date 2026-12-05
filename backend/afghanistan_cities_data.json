@@ -1,0 +1,303 @@
+{
+  "Kabul Province": [
+    "Kabul, Kabul Province",
+    "Paghman, Kabul Province",
+    "Bagrami, Kabul Province",
+    "Charasiab, Kabul Province",
+    "Qarabagh, Kabul Province",
+    "Mir Bacha Kot, Kabul Province",
+    "Istalif, Kabul Province",
+    "Sarobi, Kabul Province",
+    "Deh Sabz, Kabul Province",
+    "Shakardara, Kabul Province",
+    "Kalakan, Kabul Province"
+  ],
+  "Herat Province": [
+    "Herat, Herat Province",
+    "Shindand, Herat Province",
+    "Islam Qala, Herat Province",
+    "Guzara, Herat Province",
+    "Injil, Herat Province",
+    "Karukh, Herat Province",
+    "Ghoryan, Herat Province",
+    "Torghundi, Herat Province",
+    "Obe, Herat Province",
+    "Adraskan, Herat Province",
+    "Zinda Jan, Herat Province",
+    "Kohsan, Herat Province"
+  ],
+  "Kandahar Province": [
+    "Kandahar, Kandahar Province",
+    "Spin Boldak, Kandahar Province",
+    "Arghandab, Kandahar Province",
+    "Panjwai, Kandahar Province",
+    "Daman, Kandahar Province",
+    "Maiwand, Kandahar Province",
+    "Arghistan, Kandahar Province",
+    "Shah Wali Kot, Kandahar Province"
+  ],
+  "Balkh Province": [
+    "Mazar-i-Sharif, Balkh Province",
+    "Balkh, Balkh Province",
+    "Hairatan, Balkh Province",
+    "Khulm, Balkh Province",
+    "Sholgara, Balkh Province",
+    "Dawlatabad, Balkh Province",
+    "Dehdadi, Balkh Province",
+    "Chimtal, Balkh Province",
+    "Charbolak, Balkh Province"
+  ],
+  "Nangarhar Province": [
+    "Jalalabad, Nangarhar Province",
+    "Torkham, Nangarhar Province",
+    "Ghani Khel, Nangarhar Province",
+    "Behsud, Nangarhar Province",
+    "Surkh Rod, Nangarhar Province",
+    "Kama, Nangarhar Province",
+    "Khogyani, Nangarhar Province",
+    "Achin, Nangarhar Province",
+    "Bati Kot, Nangarhar Province",
+    "Hisarak, Nangarhar Province",
+    "Momand Dara, Nangarhar Province",
+    "Rodat, Nangarhar Province"
+  ],
+  "Kunduz Province": [
+    "Kunduz, Kunduz Province",
+    "Khanabad, Kunduz Province",
+    "Imam Sahib, Kunduz Province",
+    "Chahar Dara, Kunduz Province",
+    "Aliabad, Kunduz Province",
+    "Sher Khan Bandar, Kunduz Province",
+    "Dasht-e-Archi, Kunduz Province",
+    "Qala-i-Zal, Kunduz Province"
+  ],
+  "Takhar Province": [
+    "Taloqan, Takhar Province",
+    "Rustaq, Takhar Province",
+    "Farkhar, Takhar Province",
+    "Khwaja Ghar, Takhar Province",
+    "Dasht-e-Qala, Takhar Province",
+    "Yangi Qala, Takhar Province",
+    "Baharak, Takhar Province",
+    "Chah Ab, Takhar Province",
+    "Kalafgan, Takhar Province",
+    "Bangi, Takhar Province",
+    "Ishkamish, Takhar Province",
+    "Warsaj, Takhar Province"
+  ],
+  "Baghlan Province": [
+    "Pul-e-Khumri, Baghlan Province",
+    "Baghlan, Baghlan Province",
+    "Nahrin, Baghlan Province",
+    "Doshi, Baghlan Province",
+    "Khinjan, Baghlan Province",
+    "Dahana-i-Ghori, Baghlan Province",
+    "Burka, Baghlan Province"
+  ],
+  "Badakhshan Province": [
+    "Fayzabad, Badakhshan Province",
+    "Kishim, Badakhshan Province",
+    "Baharak, Badakhshan Province",
+    "Jurm, Badakhshan Province",
+    "Ishkashim, Badakhshan Province",
+    "Argo, Badakhshan Province"
+  ],
+  "Helmand Province": [
+    "Lashkar Gah, Helmand Province",
+    "Gereshk, Helmand Province",
+    "Sangin, Helmand Province",
+    "Musa Qala, Helmand Province",
+    "Nad Ali, Helmand Province",
+    "Marjah, Helmand Province",
+    "Garmsir, Helmand Province",
+    "Nawa, Helmand Province",
+    "Kajaki, Helmand Province",
+    "Nawzad, Helmand Province"
+  ],
+  "Ghazni Province": [
+    "Ghazni, Ghazni Province",
+    "Qarabagh, Ghazni Province",
+    "Andar, Ghazni Province",
+    "Jaghori, Ghazni Province",
+    "Muqur, Ghazni Province",
+    "Malistan, Ghazni Province"
+  ],
+  "Faryab Province": [
+    "Maymana, Faryab Province",
+    "Andkhoy, Faryab Province",
+    "Shirin Tagab, Faryab Province",
+    "Qaisar, Faryab Province",
+    "Dawlatabad, Faryab Province",
+    "Almar, Faryab Province",
+    "Pashtun Kot, Faryab Province"
+  ],
+  "Jowzjan Province": [
+    "Sheberghan, Jowzjan Province",
+    "Aqcha, Jowzjan Province",
+    "Khwaja Du Koh, Jowzjan Province",
+    "Mingajik, Jowzjan Province",
+    "Darzab, Jowzjan Province",
+    "Qarqin, Jowzjan Province"
+  ],
+  "Sar-e Pol Province": [
+    "Sar-e Pol, Sar-e Pol Province",
+    "Sangcharak, Sar-e Pol Province",
+    "Sayyad, Sar-e Pol Province",
+    "Balkhab, Sar-e Pol Province",
+    "Gosfandi, Sar-e Pol Province",
+    "Sozma Qala, Sar-e Pol Province"
+  ],
+  "Samangan Province": [
+    "Aybak, Samangan Province",
+    "Hazrati Sultan, Samangan Province",
+    "Dara-i-Suf, Samangan Province",
+    "Ruyi Du Ab, Samangan Province",
+    "Feroz Nakhchir, Samangan Province"
+  ],
+  "Parwan Province": [
+    "Charikar, Parwan Province",
+    "Jabal Saraj, Parwan Province",
+    "Bagram, Parwan Province",
+    "Salang, Parwan Province",
+    "Ghorband, Parwan Province",
+    "Sayed Khel, Parwan Province"
+  ],
+  "Kapisa Province": [
+    "Mahmud-i-Raqi, Kapisa Province",
+    "Nijrab, Kapisa Province",
+    "Tagab, Kapisa Province",
+    "Alasay, Kapisa Province"
+  ],
+  "Panjshir Province": [
+    "Bazarak, Panjshir Province",
+    "Rukha, Panjshir Province",
+    "Anaba, Panjshir Province",
+    "Khenj, Panjshir Province",
+    "Paryan, Panjshir Province"
+  ],
+  "Laghman Province": [
+    "Mehtarlam, Laghman Province",
+    "Qarghayi, Laghman Province",
+    "Alingar, Laghman Province",
+    "Alishing, Laghman Province",
+    "Dawlat Shah, Laghman Province"
+  ],
+  "Kunar Province": [
+    "Asadabad, Kunar Province",
+    "Asmar, Kunar Province",
+    "Chawkay, Kunar Province",
+    "Narang, Kunar Province",
+    "Khas Kunar, Kunar Province",
+    "Sirkanay, Kunar Province",
+    "Nurgal, Kunar Province",
+    "Watapur, Kunar Province"
+  ],
+  "Nuristan Province": [
+    "Parun, Nuristan Province",
+    "Kamdesh, Nuristan Province",
+    "Wama, Nuristan Province",
+    "Nurgram, Nuristan Province",
+    "Barg-i-Matal, Nuristan Province"
+  ],
+  "Logar Province": [
+    "Pul-i-Alam, Logar Province",
+    "Baraki Barak, Logar Province",
+    "Mohammad Agha, Logar Province",
+    "Charkh, Logar Province",
+    "Khoshi, Logar Province",
+    "Azra, Logar Province"
+  ],
+  "Maidan Wardak Province": [
+    "Maidan Shahr, Maidan Wardak Province",
+    "Jalrez, Maidan Wardak Province",
+    "Saydabad, Maidan Wardak Province",
+    "Chak, Maidan Wardak Province",
+    "Nirkh, Maidan Wardak Province",
+    "Jaghatu, Maidan Wardak Province",
+    "Day Mirdad, Maidan Wardak Province"
+  ],
+  "Paktia Province": [
+    "Gardez, Paktia Province",
+    "Zurmat, Paktia Province",
+    "Sayed Karam, Paktia Province",
+    "Chamkani, Paktia Province",
+    "Ahmadabad, Paktia Province",
+    "Ali Khel, Paktia Province",
+    "Dand Patan, Paktia Province"
+  ],
+  "Paktika Province": [
+    "Sharana, Paktika Province",
+    "Urgun, Paktika Province",
+    "Barmal, Paktika Province",
+    "Zarghun Shahr, Paktika Province",
+    "Yahya Khel, Paktika Province",
+    "Sar Hawza, Paktika Province",
+    "Mata Khan, Paktika Province"
+  ],
+  "Khost Province": [
+    "Khost, Khost Province",
+    "Sabari, Khost Province",
+    "Tani, Khost Province",
+    "Nadir Shah Kot, Khost Province",
+    "Mandozai, Khost Province",
+    "Gurbuz, Khost Province"
+  ],
+  "Bamyan Province": [
+    "Bamyan, Bamyan Province",
+    "Yakawlang, Bamyan Province",
+    "Panjab, Bamyan Province",
+    "Waras, Bamyan Province",
+    "Shibar, Bamyan Province",
+    "Saighan, Bamyan Province",
+    "Kahmard, Bamyan Province"
+  ],
+  "Daykundi Province": [
+    "Nili, Daykundi Province",
+    "Shahristan, Daykundi Province",
+    "Khadir, Daykundi Province",
+    "Kiti, Daykundi Province",
+    "Miramor, Daykundi Province"
+  ],
+  "Ghor Province": [
+    "Chaghcharan, Ghor Province",
+    "Taywara, Ghor Province",
+    "Lal wa Sarjangal, Ghor Province",
+    "Shahrak, Ghor Province",
+    "Dolaina, Ghor Province"
+  ],
+  "Badghis Province": [
+    "Qala-e-Naw, Badghis Province",
+    "Bala Murghab, Badghis Province",
+    "Qadis, Badghis Province",
+    "Jawand, Badghis Province"
+  ],
+  "Farah Province": [
+    "Farah, Farah Province",
+    "Anar Dara, Farah Province",
+    "Bala Buluk, Farah Province",
+    "Bakwa, Farah Province"
+  ],
+  "Nimruz Province": [
+    "Zaranj, Nimruz Province",
+    "Delaram, Nimruz Province",
+    "Khash Rod, Nimruz Province",
+    "Chakhansur, Nimruz Province",
+    "Chahar Burjak, Nimruz Province",
+    "Kang, Nimruz Province"
+  ],
+  "Uruzgan Province": [
+    "Tarinkot, Uruzgan Province",
+    "Deh Rawood, Uruzgan Province",
+    "Chora, Uruzgan Province",
+    "Khas Uruzgan, Uruzgan Province",
+    "Shahidi Hassas, Uruzgan Province"
+  ],
+  "Zabul Province": [
+    "Qalat, Zabul Province",
+    "Shahjoy, Zabul Province",
+    "Shinkay, Zabul Province",
+    "Mizan, Zabul Province",
+    "Daychopan, Zabul Province",
+    "Atghar, Zabul Province"
+  ]
+}

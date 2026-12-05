@@ -1,0 +1,243 @@
+{
+  "Phnom Penh": [
+    "Phnom Penh, Phnom Penh",
+    "Chbar Ampov, Phnom Penh",
+    "Chroy Changvar, Phnom Penh",
+    "Sen Sok, Phnom Penh",
+    "Pou Senchey, Phnom Penh",
+    "Dangkao, Phnom Penh",
+    "Russey Keo, Phnom Penh",
+    "Mean Chey, Phnom Penh",
+    "Toul Kork, Phnom Penh",
+    "Prek Pnov, Phnom Penh"
+  ],
+  "Banteay Meanchey Province": [
+    "Sisophon, Banteay Meanchey Province",
+    "Poipet, Banteay Meanchey Province",
+    "Mongkol Borei, Banteay Meanchey Province",
+    "Thma Puok, Banteay Meanchey Province",
+    "Phnom Srok, Banteay Meanchey Province",
+    "Preah Netr Preah, Banteay Meanchey Province",
+    "Svay Chek, Banteay Meanchey Province",
+    "Malai, Banteay Meanchey Province"
+  ],
+  "Battambang Province": [
+    "Battambang, Battambang Province",
+    "Moung Ruessei, Battambang Province",
+    "Bavel, Battambang Province",
+    "Thma Koul, Battambang Province",
+    "Sangkae, Battambang Province",
+    "Banan, Battambang Province",
+    "Samlout, Battambang Province",
+    "Sampov Loun, Battambang Province",
+    "Kamrieng, Battambang Province",
+    "Phnum Proek, Battambang Province",
+    "Ek Phnom, Battambang Province",
+    "Koas Krala, Battambang Province"
+  ],
+  "Kampong Cham Province": [
+    "Kampong Cham, Kampong Cham Province",
+    "Skun, Kampong Cham Province",
+    "Chamkar Leu, Kampong Cham Province",
+    "Batheay, Kampong Cham Province",
+    "Prey Chhor, Kampong Cham Province",
+    "Kang Meas, Kampong Cham Province",
+    "Stueng Trang, Kampong Cham Province",
+    "Srei Santhor, Kampong Cham Province",
+    "Koh Sotin, Kampong Cham Province",
+    "Kampong Siem, Kampong Cham Province"
+  ],
+  "Kampong Chhnang Province": [
+    "Kampong Chhnang, Kampong Chhnang Province",
+    "Kampong Tralach, Kampong Chhnang Province",
+    "Baribour, Kampong Chhnang Province",
+    "Tuek Phos, Kampong Chhnang Province",
+    "Kampong Leaeng, Kampong Chhnang Province",
+    "Sameakki Mean Chey, Kampong Chhnang Province"
+  ],
+  "Kampong Speu Province": [
+    "Kampong Speu, Kampong Speu Province",
+    "Oudong, Kampong Speu Province",
+    "Kong Pisei, Kampong Speu Province",
+    "Phnum Sruoch, Kampong Speu Province",
+    "Samraong Tong, Kampong Speu Province",
+    "Basedth, Kampong Speu Province",
+    "Aoral, Kampong Speu Province",
+    "Thpong, Kampong Speu Province"
+  ],
+  "Kampong Thom Province": [
+    "Kampong Thom, Kampong Thom Province",
+    "Baray, Kampong Thom Province",
+    "Stoung, Kampong Thom Province",
+    "Kampong Svay, Kampong Thom Province",
+    "Santuk, Kampong Thom Province",
+    "Sandan, Kampong Thom Province",
+    "Prasat Sambour, Kampong Thom Province",
+    "Taing Kouk, Kampong Thom Province"
+  ],
+  "Kampot Province": [
+    "Kampot, Kampot Province",
+    "Chhuk, Kampot Province",
+    "Kampong Trach, Kampot Province",
+    "Angkor Chey, Kampot Province",
+    "Banteay Meas, Kampot Province",
+    "Dang Tong, Kampot Province",
+    "Chum Kiri, Kampot Province"
+  ],
+  "Kandal Province": [
+    "Ta Khmau, Kandal Province",
+    "Kien Svay, Kandal Province",
+    "Koh Thom, Kandal Province",
+    "Sa'ang, Kandal Province",
+    "Kandal Stueng, Kandal Province",
+    "Angk Snuol, Kandal Province",
+    "Ponhea Lueu, Kandal Province",
+    "Mukh Kampul, Kandal Province",
+    "Khsach Kandal, Kandal Province",
+    "Lvea Aem, Kandal Province",
+    "Leuk Daek, Kandal Province",
+    "Arey Ksat, Kandal Province"
+  ],
+  "Kep Province": [
+    "Kep, Kep Province",
+    "Damnak Chang'aeur, Kep Province"
+  ],
+  "Koh Kong Province": [
+    "Koh Kong, Koh Kong Province",
+    "Sre Ambel, Koh Kong Province",
+    "Botum Sakor, Koh Kong Province",
+    "Kiri Sakor, Koh Kong Province",
+    "Thma Bang, Koh Kong Province",
+    "Mondol Seima, Koh Kong Province"
+  ],
+  "Kratie Province": [
+    "Kratie, Kratie Province",
+    "Snuol, Kratie Province",
+    "Chhloung, Kratie Province",
+    "Sambour, Kratie Province",
+    "Preaek Prasab, Kratie Province",
+    "Chetr Borei, Kratie Province"
+  ],
+  "Mondulkiri Province": [
+    "Sen Monorom, Mondulkiri Province",
+    "Keo Seima, Mondulkiri Province",
+    "Koh Nhek, Mondulkiri Province",
+    "Pech Chreada, Mondulkiri Province",
+    "Ou Reang, Mondulkiri Province"
+  ],
+  "Oddar Meanchey Province": [
+    "Samraong, Oddar Meanchey Province",
+    "Anlong Veng, Oddar Meanchey Province",
+    "Banteay Ampil, Oddar Meanchey Province",
+    "Chong Kal, Oddar Meanchey Province",
+    "Trapeang Prasat, Oddar Meanchey Province",
+    "O Smach, Oddar Meanchey Province"
+  ],
+  "Pailin Province": [
+    "Pailin, Pailin Province",
+    "Sala Krau, Pailin Province"
+  ],
+  "Preah Sihanouk Province": [
+    "Sihanoukville, Preah Sihanouk Province",
+    "Prey Nob, Preah Sihanouk Province",
+    "Veal Renh, Preah Sihanouk Province",
+    "Stueng Hav, Preah Sihanouk Province",
+    "Kampong Seila, Preah Sihanouk Province",
+    "Koh Rong, Preah Sihanouk Province",
+    "Ream, Preah Sihanouk Province"
+  ],
+  "Preah Vihear Province": [
+    "Tbeng Meanchey, Preah Vihear Province",
+    "Kulen, Preah Vihear Province",
+    "Rovieng, Preah Vihear Province",
+    "Chhaeb, Preah Vihear Province",
+    "Choam Khsant, Preah Vihear Province",
+    "Sangkum Thmei, Preah Vihear Province",
+    "Chey Saen, Preah Vihear Province",
+    "Sra Em, Preah Vihear Province"
+  ],
+  "Prey Veng Province": [
+    "Prey Veng, Prey Veng Province",
+    "Neak Loeung, Prey Veng Province",
+    "Kampong Trabaek, Prey Veng Province",
+    "Pea Reang, Prey Veng Province",
+    "Ba Phnum, Prey Veng Province",
+    "Preah Sdach, Prey Veng Province",
+    "Kamchay Mear, Prey Veng Province",
+    "Svay Antor, Prey Veng Province",
+    "Me Sang, Prey Veng Province",
+    "Sithor Kandal, Prey Veng Province",
+    "Kanhchriech, Prey Veng Province",
+    "Peam Chor, Prey Veng Province"
+  ],
+  "Pursat Province": [
+    "Pursat, Pursat Province",
+    "Krakor, Pursat Province",
+    "Bakan, Pursat Province",
+    "Kandieng, Pursat Province",
+    "Phnum Kravanh, Pursat Province",
+    "Veal Veng, Pursat Province"
+  ],
+  "Ratanakiri Province": [
+    "Banlung, Ratanakiri Province",
+    "Bar Kaev, Ratanakiri Province",
+    "Ou Ya Dav, Ratanakiri Province",
+    "Lumphat, Ratanakiri Province",
+    "Veun Sai, Ratanakiri Province",
+    "Andoung Meas, Ratanakiri Province",
+    "Koun Mom, Ratanakiri Province",
+    "Ou Chum, Ratanakiri Province",
+    "Ta Veaeng, Ratanakiri Province"
+  ],
+  "Siem Reap Province": [
+    "Siem Reap, Siem Reap Province",
+    "Puok, Siem Reap Province",
+    "Kralanh, Siem Reap Province",
+    "Chi Kraeng, Siem Reap Province",
+    "Dam Daek, Siem Reap Province",
+    "Srei Snam, Siem Reap Province",
+    "Svay Leu, Siem Reap Province",
+    "Angkor Chum, Siem Reap Province",
+    "Banteay Srei, Siem Reap Province",
+    "Varin, Siem Reap Province",
+    "Prasat Bakong, Siem Reap Province"
+  ],
+  "Stung Treng Province": [
+    "Stung Treng, Stung Treng Province",
+    "Siem Pang, Stung Treng Province",
+    "Sesan, Stung Treng Province",
+    "Thala Barivat, Stung Treng Province",
+    "Siem Bouk, Stung Treng Province"
+  ],
+  "Svay Rieng Province": [
+    "Svay Rieng, Svay Rieng Province",
+    "Bavet, Svay Rieng Province",
+    "Chantrea, Svay Rieng Province",
+    "Kampong Rou, Svay Rieng Province",
+    "Romeas Haek, Svay Rieng Province",
+    "Svay Chrum, Svay Rieng Province",
+    "Svay Teab, Svay Rieng Province",
+    "Rumduol, Svay Rieng Province"
+  ],
+  "Takeo Province": [
+    "Takeo, Takeo Province",
+    "Bati, Takeo Province",
+    "Angkor Borei, Takeo Province",
+    "Kiri Vong, Takeo Province",
+    "Tram Kak, Takeo Province",
+    "Samraong, Takeo Province",
+    "Prey Kabbas, Takeo Province",
+    "Treang, Takeo Province",
+    "Borei Cholsar, Takeo Province",
+    "Kaoh Andaet, Takeo Province"
+  ],
+  "Tboung Khmum Province": [
+    "Suong, Tboung Khmum Province",
+    "Memot, Tboung Khmum Province",
+    "Ponhea Kraek, Tboung Khmum Province",
+    "Dambae, Tboung Khmum Province",
+    "Krouch Chhmar, Tboung Khmum Province",
+    "Ou Reang Ov, Tboung Khmum Province",
+    "Tboung Khmum, Tboung Khmum Province"
+  ]
+}
