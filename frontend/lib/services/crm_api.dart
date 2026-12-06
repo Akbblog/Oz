@@ -237,6 +237,11 @@ class CrmApi {
   /// board shows in that stage. Answers `deleted_records` and the stages.
   Future<Map<String, dynamic>> clearStage(String id) => _post('/api/crm/stages/${_seg(id)}/clear', {});
 
+  /// `POST /api/crm/stages/{id}/move-records`: moves every record the board
+  /// shows in that stage to [toStageId]. Answers `moved_records` and the stages.
+  Future<Map<String, dynamic>> moveStageRecords(String id, String toStageId) =>
+      _post('/api/crm/stages/${_seg(id)}/move-records', {'to_stage_id': toStageId});
+
   /// `GET /api/crm/jobs/{job_id}/state`: CRM state per result of a search.
   Future<Map<String, dynamic>> getJobState(String jobId) => _get('/api/crm/jobs/${_seg(jobId)}/state');
 

@@ -101,6 +101,10 @@ def create_router(get_current_user: Callable) -> APIRouter:
     def crm_clear_stage(stage_id: str, user: dict = Depends(get_current_user)):
         return run(user, lambda c, ws: stage_management.clear(c, ws, user, stage_id))
 
+    @router.post("/stages/{stage_id}/move-records")
+    def crm_move_stage_records(stage_id: str, body: Any = Body(...), user: dict = Depends(get_current_user)):
+        return run(user, lambda c, ws: stage_management.move_all(c, ws, user, stage_id, body_dict(body)))
+
     @router.get("/jobs/{job_id}/state")
     def crm_job_state(job_id: str, user: dict = Depends(get_current_user)):
         return run(user, lambda c, ws: importer.job_state(c, ws, user, job_id))

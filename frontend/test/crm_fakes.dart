@@ -272,6 +272,18 @@ class FakeCrmApi extends CrmApi {
   Completer<void>? slowWrite;
 
   @override
+  Future<Map<String, dynamic>> moveStageRecords(String id, String toStageId) async {
+    calls.add(CrmCall('moveStageRecords', {'id': id, 'to': toStageId}));
+    await slowWrite?.future;
+    final f = failNext;
+    if (f != null) {
+      failNext = null;
+      throw f;
+    }
+    return {'moved_records': 2, 'stages': const []};
+  }
+
+  @override
   Future<Map<String, dynamic>> clearStage(String id) async {
     calls.add(CrmCall('clearStage', {'id': id}));
     await slowWrite?.future;

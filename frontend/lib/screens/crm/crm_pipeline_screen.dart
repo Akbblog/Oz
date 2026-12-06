@@ -449,6 +449,102 @@ class _CrmPipelineScreenState extends State<CrmPipelineScreen> {
     }
   }
 
+  /// Moves every record of one stage to [target] in a single request.
+  Future<void> _moveStageRecords(CrmPipelineColumn column, CrmPipelineColumn target) async {
+    final stageId = column.id;
+    if (column.count == 0 || _clearing.contains(stageId) || target.id == stageId) return;
+    if (_filters.narrowed) {
+      crmSnack(
+          context,
+          'Clear the search and filters first. Moving a stage moves every lead in it, '
+          'not only the ones shown.',
+          error: true);
+      return;
+    }
+    final name = column.name;
+    final amount = plural(column.count, 'lead', 'leads');
+    if (target.isWon) {
+      final ok = await crmConfirm(context,
+          title: 'Mark all $amount in $name as won?',
+          body: 'Every lead in $name moves to ${target.name} and is closed as won. '
+              'A lead can be reopened later, one at a time.',
+          confirmLabel: 'Mark $amount won');
+      if (!ok || !mounted || _clearing.contains(stageId)) return;
+    }
+    final snapshot = column.copy();
+    setState(() {
+      _clearing.add(stageId);
+      column
+        ..items = []
+        ..values = []
+        ..count = 0
+        ..cursor = null;
+    });
+    try {
+      final result = await _api.moveStageRecords(stageId, target.id);
+      _clearing.remove(stageId);
+      if (!mounted) return;
+      crmSnack(context, '${plural(crmInt(result['moved_records']), 'lead', 'leads')} moved from $name to ${target.name}.');
+      unawaited(_load(silent: true));
+      unawaited(context.read<CrmProvider?>()?.refreshCounts());
+    } catch (e) {
+      _clearing.remove(stageId);
+      if (!mounted) return;
+      setState(() {
+        final i = _columns.indexWhere((c) => c.id == stageId);
+        if (i >= 0) _columns[i] = snapshot;
+      });
+      crmSnack(context, "$name couldn't be moved: ${crmErrorText(e)} Nothing was changed.", error: true);
+      unawaited(_load(silent: true));
+    }
+  }
+
+  /// Won is left out as a source: won leads are reopened one at a time.
+  Widget _stageMoveButton(CrmPipelineColumn column) {
+    if (column.isWon) return const SizedBox.shrink();
+    final enabled = column.count > 0 && !_clearing.contains(column.id);
+    final targets = [
+      for (final c in _columns)
+        if (c.id != column.id) c
+    ];
+    return PopupMenuButton<String>(
+      key: ValueKey('crm-move-stage-${column.id}'),
+      tooltip: 'Move all ${column.name} leads to another stage',
+      enabled: enabled && targets.isNotEmpty,
+      padding: EdgeInsets.zero,
+      onSelected: (id) {
+        final i = _columns.indexWhere((c) => c.id == id);
+        final from = _columns.indexWhere((c) => c.id == column.id);
+        if (i >= 0 && from >= 0) _moveStageRecords(_columns[from], _columns[i]);
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem<String>(
+          enabled: false,
+          height: 36,
+          child: Text('Move all ${plural(column.count, 'lead', 'leads')} to',
+              style: const TextStyle(color: UiTokens.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
+        ),
+        for (final t in targets)
+          PopupMenuItem<String>(
+            key: ValueKey('crm-move-stage-${column.id}-to-${t.id}'),
+            value: t.id,
+            child: Row(
+              children: [
+                Icon(t.isWon ? Icons.emoji_events_outlined : Icons.arrow_forward, size: 18, color: UiTokens.textSecondary),
+                const SizedBox(width: 10),
+                Flexible(child: Text(t.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
+              ],
+            ),
+          ),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.all(6),
+        child: Icon(Icons.drive_file_move_outlined,
+            size: 19, color: enabled && targets.isNotEmpty ? UiTokens.accent : UiTokens.textMuted),
+      ),
+    );
+  }
+
   Widget _stageClearButton(CrmPipelineColumn column) => IconButton(
         key: ValueKey('crm-clear-stage-${column.id}'),
         tooltip: 'Delete all records in ${column.name}',
@@ -732,6 +828,7 @@ class _CrmPipelineScreenState extends State<CrmPipelineScreen> {
                       style: const TextStyle(color: UiTokens.text, fontSize: 15, fontWeight: FontWeight.w700)),
                 ),
                 _stageDownloadButton(c),
+                _stageMoveButton(c),
                 _stageClearButton(c),
                 CrmBadge(label: formatCount(c.count)),
               ],
@@ -918,10 +1015,11 @@ class _CrmPipelineScreenState extends State<CrmPipelineScreen> {
           child: Row(
             children: [
               Expanded(
-                child: Text('Download or empty ${selected.name}',
+                child: Text('Download, move or empty ${selected.name}',
                     style: const TextStyle(color: UiTokens.textSecondary, fontSize: 13)),
               ),
               _stageDownloadButton(selected),
+              _stageMoveButton(selected),
               _stageClearButton(selected),
             ],
           ),

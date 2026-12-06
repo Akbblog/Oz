@@ -41,6 +41,60 @@ def test_stage_restrictions_and_workspace_scope(crm):
     assert b.post(f"/stages/{stages[0]['id']}/delete", {}).status_code == 404
 
 
+def test_move_all_moves_only_what_the_board_shows(crm):
+    a = crm.user("move-a")
+    b = crm.user("move-b")
+    stages = a.ok(a.get("/stages"))["stages"]
+    first, second, third, won = stages[0], stages[1], stages[2], stages[-1]
+
+    moved = [a.new_record(f"Mover {i}")["id"] for i in range(3)]
+    a.ok(a.post(f"/records/{moved[0]}/notes", {"body": "call back"}))
+    already = a.new_record("Already there")["id"]
+    a.ok(a.post(f"/records/{already}/stage", {"stage_id": second["id"], "version": a.record(already)["version"]}))
+    archived = a.new_record("Archived")["id"]
+    a.ok(a.post(f"/records/{archived}/archive", {}))
+    lost = a.new_record("Lost")["id"]
+    a.ok(a.post(f"/records/{lost}/lost", {"custom_reason": "No budget"}))
+    theirs = b.new_record("Not yours")["id"]
+    before = {rid: a.record(rid)["version"] for rid in moved}
+
+    path = f"/stages/{first['id']}/move-records"
+    # Another account can neither move this stage nor receive its records.
+    assert b.post(path, {"to_stage_id": second["id"]}).status_code == 404
+    b_first = b.ok(b.get("/stages"))["stages"][0]
+    assert a.post(path, {"to_stage_id": b_first["id"]}).status_code == 422
+    assert a.post(path, {}).status_code == 422
+    assert a.post(path, {"to_stage_id": first["id"]}).status_code == 422
+    assert a.post(path, {"to_stage_id": "nope"}).status_code == 422
+    assert a.post("/stages/nope/move-records", {"to_stage_id": second["id"]}).status_code == 404
+    assert a.post(f"/stages/{won['id']}/move-records", {"to_stage_id": first["id"]}).status_code == 422
+
+    done = a.ok(a.post(path, {"to_stage_id": second["id"]}))
+    assert done["moved_records"] == 3
+    assert [s["id"] for s in done["stages"]] == [s["id"] for s in stages]
+    for rid in moved:
+        record = a.record(rid)
+        assert record["stage"]["id"] == second["id"] and record["outcome"] == "open"
+        assert record["version"] == before[rid] + 1
+    assert a.record(archived)["stage"]["id"] == first["id"]
+    assert a.record(lost)["stage"]["id"] == first["id"] and a.record(lost)["outcome"] == "lost"
+    assert b.record(theirs)["stage"]["id"] == b_first["id"]
+    board = {s["stage"]["id"]: s["count"] for s in a.ok(a.get("/pipeline"))["stages"]}
+    assert board[first["id"]] == 0 and board[second["id"]] == 4
+
+    # Nothing left to move is a harmless no-op.
+    assert a.ok(a.post(path, {"to_stage_id": third["id"]}))["moved_records"] == 0
+
+    # Moving a stage to Won marks its records won, and reopening one returns it where it was.
+    assert a.ok(a.post(f"/stages/{second['id']}/move-records", {"to_stage_id": won["id"]}))["moved_records"] == 4
+    record = a.record(moved[0])
+    assert record["outcome"] == "won" and record["stage"]["id"] == won["id"]
+    reopened = a.ok(a.post(f"/records/{moved[0]}/reopen", {"version": record["version"]}))
+    assert reopened["outcome"] == "open" and reopened["stage"]["id"] == second["id"]
+    board = {s["stage"]["id"]: s["count"] for s in a.ok(a.get("/pipeline"))["stages"]}
+    assert board[second["id"]] == 1 and board[won["id"]] == 3
+
+
 def test_clear_stage_removes_only_what_the_board_shows(crm):
     a = crm.user("clear-a")
     b = crm.user("clear-b")

@@ -430,6 +430,89 @@ void main() {
       expect(find.text('2 records removed from New.'), findsOneWidget);
     });
 
+    testWidgets('a whole stage moves to another stage in one step', (tester) async {
+      _size(tester, const Size(1440, 900));
+      final gate = Completer<void>();
+      final api = FakeCrmApi()
+        ..pipeline = _pipeline()
+        ..slowWrite = gate;
+      await tester.pumpWidget(_host(_crm(api), CrmPipelineScreen(api: api)));
+      await _settle(tester);
+      // Won leads are reopened one at a time, so Won has no bulk move.
+      expect(find.byKey(const ValueKey('crm-move-stage-s-won')), findsNothing);
+      // Nothing to move out of an empty stage.
+      expect(tester.widget<PopupMenuButton<String>>(find.byKey(const ValueKey('crm-move-stage-s-qual'))).enabled,
+          isFalse);
+
+      await tester.tap(find.byTooltip('Move all New leads to another stage'));
+      await _settle(tester);
+      expect(find.text('Move all 2 leads to'), findsOneWidget);
+      expect(find.byKey(const ValueKey('crm-move-stage-s-new-to-s-new')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('crm-move-stage-s-new-to-s-con')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      // No confirmation: the cards leave at once, before the server answers.
+      expect(gate.isCompleted, isFalse);
+      final newCol = find.byKey(const ValueKey('crm-column-s-new'));
+      expect(find.descendant(of: newCol, matching: find.text('Acme Plumbing')), findsNothing);
+      expect(api.callsOf('moveStageRecords').single.args, {'id': 's-new', 'to': 's-con'});
+      gate.complete();
+      await _settle(tester);
+      expect(find.text('2 leads moved from New to Contacted.'), findsOneWidget);
+    });
+
+    testWidgets('moving a whole stage to Won asks first', (tester) async {
+      _size(tester, const Size(1440, 900));
+      final api = FakeCrmApi()..pipeline = _pipeline();
+      await tester.pumpWidget(_host(_crm(api), CrmPipelineScreen(api: api)));
+      await _settle(tester);
+      await tester.tap(find.byTooltip('Move all New leads to another stage'));
+      await _settle(tester);
+      await tester.tap(find.byKey(const ValueKey('crm-move-stage-s-new-to-s-won')));
+      await _settle(tester);
+      expect(find.text('Mark all 2 leads in New as won?'), findsOneWidget);
+      await tester.tap(find.text('Cancel').last);
+      await _settle(tester);
+      expect(api.callsOf('moveStageRecords'), isEmpty);
+
+      await tester.tap(find.byTooltip('Move all New leads to another stage'));
+      await _settle(tester);
+      await tester.tap(find.byKey(const ValueKey('crm-move-stage-s-new-to-s-won')));
+      await _settle(tester);
+      await tester.tap(find.text('Mark 2 leads won').last);
+      await _settle(tester);
+      expect(api.callsOf('moveStageRecords').single.args, {'id': 's-new', 'to': 's-won'});
+    });
+
+    testWidgets('a bulk move is refused while filtered and undone when it fails', (tester) async {
+      _size(tester, const Size(1440, 900));
+      final filtered = FakeCrmApi()..pipeline = _pipeline();
+      await tester.pumpWidget(
+          _host(_crm(filtered), CrmPipelineScreen(api: filtered, initialQuery: const {'q': 'acme'})));
+      await _settle(tester);
+      await tester.tap(find.byTooltip('Move all New leads to another stage'));
+      await _settle(tester);
+      await tester.tap(find.byKey(const ValueKey('crm-move-stage-s-new-to-s-con')));
+      await _settle(tester);
+      expect(find.textContaining('Clear the search and filters first'), findsOneWidget);
+      expect(filtered.callsOf('moveStageRecords'), isEmpty);
+    });
+
+    testWidgets('a stage that could not be moved keeps its cards', (tester) async {
+      _size(tester, const Size(1440, 900));
+      final api = FakeCrmApi()..pipeline = _pipeline();
+      await tester.pumpWidget(_host(_crm(api), CrmPipelineScreen(api: api)));
+      await _settle(tester);
+      api.failNext = CrmException('Not found', statusCode: 404);
+      await tester.tap(find.byTooltip('Move all New leads to another stage'));
+      await _settle(tester);
+      await tester.tap(find.byKey(const ValueKey('crm-move-stage-s-new-to-s-con')));
+      await _settle(tester);
+      final newCol = find.byKey(const ValueKey('crm-column-s-new'));
+      expect(find.descendant(of: newCol, matching: find.text('Acme Plumbing')), findsOneWidget);
+      expect(find.textContaining("New couldn't be moved"), findsOneWidget);
+    });
+
     testWidgets('emptying a stage is refused while the board is filtered', (tester) async {
       _size(tester, const Size(1440, 900));
       final api = FakeCrmApi()..pipeline = _pipeline();

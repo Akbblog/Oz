@@ -160,6 +160,58 @@ def delete(conn, ws, user, stage_id: str, body: Dict[str, Any]):
     return {"moved_records": len(records), **list_stages(conn, ws)}
 
 
+def move_all(conn, ws, user, stage_id: str, body: Dict[str, Any]):
+    """Move every record the board shows in one stage to another stage.
+
+    The same records as `clear`: open and not archived. Each one is changed
+    exactly as if it had been moved alone (history entry included), so a move
+    to Won marks them won and remembers the stage they came from.
+    """
+    target_id = body.get("to_stage_id")
+    if not isinstance(target_id, str) or not target_id:
+        raise invalid("to_stage_id is required.")
+    begin_write(conn)
+    try:
+        cur = conn.cursor()
+        _lock(cur, ws)
+        stage = _find(cur, ws, stage_id)
+        if stage["outcome_kind"] == "won":
+            raise invalid("Won records cannot be moved together. Reopen a record to move it.")
+        if target_id == stage_id:
+            raise invalid("Choose a different stage.")
+        target = next((s for s in _ordered(cur, ws) if s["id"] == target_id), None)
+        if target is None:
+            raise invalid("Choose another stage of this pipeline.")
+        to_won = target["outcome_kind"] == "won"
+        rows = fetch_all(cur, "SELECT id FROM crm_records WHERE workspace_id = ? AND stage_id = ? "
+                         "AND outcome = 'open' AND archived_at IS NULL" + for_update(), (ws["id"], stage_id))
+        ids = [r["id"] for r in rows]
+        now = utcnow()
+        now_s = db_ts(now)
+        for part in chunks(ids, 200):
+            marks = placeholders(len(part))
+            if to_won:
+                cur.execute("UPDATE crm_records SET stage_id = ?, last_open_stage_id = ?, outcome = 'won', closed_at = ?, "
+                            f"updated_at = ?, version = version + 1 WHERE workspace_id = ? AND id IN ({marks})",
+                            (target_id, stage_id, now_s, now_s, ws["id"], *part))
+            else:
+                cur.execute("UPDATE crm_records SET stage_id = ?, last_open_stage_id = ?, updated_at = ?, "
+                            f"version = version + 1 WHERE workspace_id = ? AND id IN ({marks})",
+                            (target_id, target_id, now_s, ws["id"], *part))
+        for record_id in ids:
+            if to_won:
+                add_event(cur, ws["id"], record_id, user["id"], "won", {"stage_id": stage_id, "outcome": "open"},
+                          {"stage_id": target_id, "outcome": "won", "reason": "stage_moved"}, now)
+            else:
+                add_event(cur, ws["id"], record_id, user["id"], "stage_changed", {"stage_id": stage_id},
+                          {"stage_id": target_id, "stage_key": target["stage_key"], "reason": "stage_moved"}, now)
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    return {"moved_records": len(ids), **list_stages(conn, ws)}
+
+
 _RECORD_CHILD_TABLES = ("crm_activities", "crm_notes", "crm_events", "crm_record_tags",
                         "crm_source_links", "crm_people")
 
