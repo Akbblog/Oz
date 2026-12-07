@@ -106,7 +106,7 @@ void main() {
           },
         ];
       var n = 0;
-      final importer = CrmImporter(api, newKey: () => 'key-${++n}');
+      final importer = CrmImporter(api, newKey: () => 'key-${++n}', retries: 0);
       await expectLater(importer.importIds('job-1', [2, 1]), throwsA(isA<NetworkException>()));
       final r = await importer.importIds('job-1', [1, 2]);
       expect(r.created.keys, [1]);
@@ -124,12 +124,39 @@ void main() {
         ];
       var n = 0;
       final importer = CrmImporter(api, newKey: () => 'chunk-${++n}');
-      await importer.importIds('job-1', [for (var i = 1; i <= 41; i++) i]);
+      await importer.importIds('job-1', [for (var i = 1; i <= 201; i++) i]);
       final calls = api.callsOf('import');
       expect(calls.length, 2);
-      expect((calls[0].args['result_ids'] as List).length, 40);
+      expect((calls[0].args['result_ids'] as List).length, 200);
       expect((calls[1].args['result_ids'] as List).length, 1);
       expect(calls[0].args['key'], isNot(calls[1].args['key']));
+    });
+
+    test('a request that got no answer is sent again by itself with the same key', () async {
+      Map<String, dynamic> ok() => {
+            'done': true,
+            'created': [
+              {'result_id': 1, 'record_id': 'r1'}
+            ],
+            'already_added': <dynamic>[],
+            'possible_matches': <dynamic>[],
+            'rejected': <dynamic>[],
+          };
+      final api = FakeCrmApi()..importResponses = [NetworkException('timeout'), NetworkException('timeout'), ok()];
+      final importer = CrmImporter(api, newKey: () => 'same-key', retryDelay: Duration.zero);
+      final r = await importer.importIds('job-1', [1]);
+      expect(r.created.keys, [1]);
+      expect([for (final c in api.callsOf('import')) c.args['key']], ['same-key', 'same-key', 'same-key']);
+
+      // It gives up after the retries, and other errors are not retried.
+      final down = FakeCrmApi()..importResponses = [NetworkException('offline')];
+      await expectLater(CrmImporter(down, retryDelay: Duration.zero).importIds('job-1', [1]),
+          throwsA(isA<NetworkException>()));
+      expect(down.callsOf('import').length, 3);
+      final refused = FakeCrmApi()..importResponses = [CrmException('No', statusCode: 422)];
+      await expectLater(CrmImporter(refused, retryDelay: Duration.zero).importIds('job-1', [1]),
+          throwsA(isA<CrmException>()));
+      expect(refused.callsOf('import').length, 1);
     });
 
     test('"all" repeats the same request until done and merges by result id', () async {

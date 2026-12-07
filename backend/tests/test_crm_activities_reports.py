@@ -212,7 +212,9 @@ def test_mautic_export_uses_mautic_field_names_and_one_row_per_email(crm):
         crm.result(job, 1, business_name="Bean There", phone="+974 5555 0000", email="Hello@Bean.example",
                    website="https://bean.example"),
         crm.result(job, 2, business_name="No Mail Cafe", phone="+974 5555 0001", email=""),
-        crm.result(job, 3, business_name="Bean There Two", phone="+974 5555 0002", email="hello@bean.example"),
+        # Same address as the first: either record may supply the one exported row.
+        crm.result(job, 3, business_name="Bean There Two", phone="+974 5555 0000", email="hello@bean.example",
+                   website="https://bean.example"),
         crm.result(job, 4, business_name="=cmd Cafe", phone="+974 5555 0003", email="x@evil.example"),
     ])["created"]
     assert len(made) == 4

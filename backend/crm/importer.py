@@ -7,8 +7,13 @@ Rules (docs/CRM_PHASE1_CONTRACT.md "Import"):
   (``already_added``) whatever idempotency key is used.
 * Probable matches (place / website+name / phone+name) are never auto-merged:
   they are returned for review and resolved with ``/import/resolve``.
-* Each call is one transaction. ``all`` processes at most 40 rows per call and
+* Each call is one transaction. ``all`` processes at most 200 rows per call and
   remembers its position in ``crm_imports.cursor_result_id``.
+* A call costs a fixed, small number of database round trips whatever the
+  number of rows: matches are looked up for the whole batch at once and the
+  new rows are written with multi-row inserts. The production database is on
+  another host (about 130 ms per round trip), so per-row queries made a batch
+  of 40 take longer than the client waits.
 """
 
 from __future__ import annotations
@@ -24,9 +29,9 @@ from .common import (
     CRMError, begin_write, chunks, db_ts, fetch_all, fetch_one, for_update, from_json, invalid, is_retryable,
     new_id, not_found, placeholders, scalar, to_json, utcnow,
 )
-from .records import add_event, first_open_stage, insert_company, insert_record, stage_map, touch
+from .records import add_event, first_open_stage, stage_map, touch
 
-BATCH = 40
+BATCH = 200
 MAX_RESOLVE = 200
 KEY_RE = re.compile(r"^[A-Za-z0-9_.:\-]{8,80}$")
 RESULT_COLS = "id, job_id, dedupe_key, business_name, phone, website, email, address, category, city, state, google_maps_url"
@@ -137,13 +142,6 @@ def _candidates(keys: Dict[str, Optional[str]], companies: Sequence[Dict[str, An
     return out
 
 
-def _find_candidates(cur, ws: Dict[str, Any], keys: Dict[str, Optional[str]]) -> List[Dict[str, Any]]:
-    companies = _companies_matching(cur, ws["id"], [keys])
-    if not companies:
-        return []
-    return _candidates(keys, companies, _records_of(cur, ws, [c["id"] for c in companies]))
-
-
 # --------------------------------------------------------------------------- #
 # Creating / linking
 # --------------------------------------------------------------------------- #
@@ -152,30 +150,79 @@ def _snapshot(row: Dict[str, Any]) -> Dict[str, Any]:
     return {k: row.get(k) for k in SNAPSHOT_FIELDS}
 
 
+_LINK_SQL = (
+    "INSERT INTO crm_source_links (id, workspace_id, company_id, record_id, source_job_id, source_result_id, category, "
+    "city, region, country, job_created_at, snapshot, imported_at, imported_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+# Placeholders only (no literals) in VALUES: the MySQL driver then sends all
+# rows of an executemany as one multi-row INSERT.
+_COMPANY_SQL = (
+    "INSERT INTO crm_companies (id, workspace_id, name, match_place_key, match_host, match_phone, match_name, "
+    "source_snapshot, phone, email, website, address, city, region, country, maps_url, category, created_at, updated_at) "
+    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+_RECORD_SQL = (
+    "INSERT INTO crm_records (id, workspace_id, company_id, pipeline_id, stage_id, type, title, outcome, priority, "
+    "created_by, created_at, updated_at, version, converted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+_EVENT_SQL = (
+    "INSERT INTO crm_events (workspace_id, record_id, actor_user_id, type, before_json, after_json, occurred_at) "
+    "VALUES (?, ?, ?, ?, ?, ?, ?)")
+
+
+def _link_params(ws_id: str, *, company_id: str, record_id: str, row: Dict[str, Any], ctx: Dict[str, Any],
+                 user_id: int, now: datetime) -> Tuple[Any, ...]:
+    return (new_id(), ws_id, company_id, record_id, row["job_id"], int(row["id"]), ctx.get("category"), row.get("city"),
+            row.get("state"), ctx.get("country"), db_ts(ctx.get("job_created_at")), to_json(_snapshot(row)), db_ts(now), user_id)
+
+
 def _insert_link(cur, ws_id: str, *, company_id: str, record_id: str, row: Dict[str, Any], ctx: Dict[str, Any],
                  user_id: int, now: datetime) -> None:
-    cur.execute(
-        "INSERT INTO crm_source_links (id, workspace_id, company_id, record_id, source_job_id, source_result_id, category, "
-        "city, region, country, job_created_at, snapshot, imported_at, imported_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        (new_id(), ws_id, company_id, record_id, row["job_id"], int(row["id"]), ctx.get("category"), row.get("city"),
-         row.get("state"), ctx.get("country"), db_ts(ctx.get("job_created_at")), to_json(_snapshot(row)), db_ts(now), user_id),
-    )
+    cur.execute(_LINK_SQL, _link_params(ws_id, company_id=company_id, record_id=record_id, row=row, ctx=ctx,
+                                        user_id=user_id, now=now))
 
 
-def _create_from_row(cur, ws: Dict[str, Any], user: Dict[str, Any], row: Dict[str, Any], ctx: Dict[str, Any],
-                     stage_id: str, now: datetime, import_id: str) -> str:
-    name = (str(row.get("business_name") or "").strip() or "Unnamed business")[:300]
-    cid = insert_company(
-        cur, ws["id"], name=name, phone=(row.get("phone") or None), email=(row.get("email") or None),
-        website=(row.get("website") or None), address=(row.get("address") or None), city=(row.get("city") or None),
-        region=(row.get("state") or None), country=ctx.get("country"), maps_url=(row.get("google_maps_url") or None),
-        category=(row.get("category") or ctx.get("category")), snapshot=_snapshot(row), now=now,
-    )
-    rid = insert_record(cur, ws, company_id=cid, title=name, stage_id=stage_id, type_="lead", actor_id=user["id"], now=now)
-    _insert_link(cur, ws["id"], company_id=cid, record_id=rid, row=row, ctx=ctx, user_id=user["id"], now=now)
-    add_event(cur, ws["id"], rid, user["id"], "imported", None,
-              {"job_id": row["job_id"], "result_id": int(row["id"]), "import_id": import_id}, now)
-    return rid
+class _NewLeads:
+    """New leads of one request, written together by ``flush``: a company, a
+    record, a source link and an "imported" event per row."""
+
+    def __init__(self, ws: Dict[str, Any], user: Dict[str, Any], ctx: Dict[str, Any], stage: Dict[str, Any],
+                 now: datetime, import_id: str):
+        self.ws, self.user, self.ctx, self.stage, self.now, self.import_id = ws, user, ctx, stage, now, import_id
+        self.companies: List[Tuple[Any, ...]] = []
+        self.records: List[Tuple[Any, ...]] = []
+        self.links: List[Tuple[Any, ...]] = []
+        self.events: List[Tuple[Any, ...]] = []
+
+    def add(self, row: Dict[str, Any]) -> Tuple[str, Dict[str, Any], Dict[str, Any]]:
+        """Queue one lead. Returns its record id, and the company and record
+        as the matching code reads them (for later rows of the same batch)."""
+        ws, ctx, now_s = self.ws, self.ctx, db_ts(self.now)
+        name = (str(row.get("business_name") or "").strip() or "Unnamed business")[:300]
+        phone, website, maps_url = (row.get("phone") or None), (row.get("website") or None), (row.get("google_maps_url") or None)
+        keys = matching.keys_for(name, phone, website, maps_url)
+        cid, rid = new_id(), new_id()
+        self.companies.append((
+            cid, ws["id"], name, keys["match_place_key"], keys["match_host"], keys["match_phone"], keys["match_name"],
+            to_json(_snapshot(row)), phone, (row.get("email") or None), website, (row.get("address") or None),
+            (row.get("city") or None), (row.get("state") or None), ctx.get("country"), maps_url,
+            (row.get("category") or ctx.get("category")), now_s, now_s))
+        self.records.append((rid, ws["id"], cid, ws["pipeline_id"], self.stage["id"], "lead", name, "open", 0,
+                             self.user["id"], now_s, now_s, 1, None))
+        self.links.append(_link_params(ws["id"], company_id=cid, record_id=rid, row=row, ctx=ctx,
+                                       user_id=self.user["id"], now=self.now))
+        self.events.append((ws["id"], rid, self.user["id"], "imported", to_json(None),
+                            to_json({"job_id": row["job_id"], "result_id": int(row["id"]), "import_id": self.import_id}),
+                            now_s))
+        company = {"id": cid, "name": name, **keys}
+        record = {"id": rid, "company_id": cid, "title": name, "stage_id": self.stage["id"], "outcome": "open",
+                  "archived_at": None,
+                  "stage": {"id": self.stage["id"], "key": self.stage["stage_key"], "name": self.stage["name"]}}
+        return rid, company, record
+
+    def flush(self, cur) -> None:
+        for sql, rows in ((_COMPANY_SQL, self.companies), (_RECORD_SQL, self.records), (_LINK_SQL, self.links),
+                          (_EVENT_SQL, self.events)):
+            if rows:
+                cur.executemany(sql, rows)
+        self.companies, self.records, self.links, self.events = [], [], [], []
 
 
 def _existing_links(cur, ws_id: str, result_ids: Sequence[int]) -> Dict[int, str]:
@@ -201,7 +248,13 @@ def _process(cur, ws, user, ctx, ordered_ids: Sequence[int], rows: Dict[int, Dic
              import_id: str) -> Dict[str, List[Dict[str, Any]]]:
     out: Dict[str, List[Dict[str, Any]]] = {"created": [], "already_added": [], "possible_matches": [], "rejected": []}
     links = _existing_links(cur, ws["id"], [i for i in ordered_ids if i in rows])
-    stage_id = first_open_stage(cur, ws)["id"]
+    new = _NewLeads(ws, user, ctx, first_open_stage(cur, ws), now, import_id)
+    # Everything in the CRM that shares a place, website or phone with any row
+    # of the batch, read once. Rows created by this batch join the list, so a
+    # business listed twice in one search is still offered for review.
+    keys_of = {rid: _keys_of(rows[rid]) for rid in ordered_ids if rid in rows and rid not in links}
+    companies = _companies_matching(cur, ws["id"], list(keys_of.values())) if keys_of else []
+    records_by_company = _records_of(cur, ws, [c["id"] for c in companies]) if companies else {}
     for rid in ordered_ids:
         row = rows.get(rid)
         if row is None:
@@ -210,13 +263,16 @@ def _process(cur, ws, user, ctx, ordered_ids: Sequence[int], rows: Dict[int, Dic
         if rid in links:
             out["already_added"].append({"result_id": rid, "record_id": links[rid]})
             continue
-        cands = _find_candidates(cur, ws, _keys_of(row))
+        cands = _candidates(keys_of[rid], companies, records_by_company)
         if cands:
             out["possible_matches"].append({"result_id": rid, "business_name": row.get("business_name"), "candidates": cands})
             continue
-        record_id = _create_from_row(cur, ws, user, row, ctx, stage_id, now, import_id)
+        record_id, company, record = new.add(row)
+        companies.append(company)
+        records_by_company[company["id"]] = [record]
         links[rid] = record_id
         out["created"].append({"result_id": rid, "record_id": record_id})
+    new.flush(cur)
     return out
 
 
@@ -285,7 +341,7 @@ def run_import(conn, ws: Dict[str, Any], user: Dict[str, Any], body: Dict[str, A
     ids: List[int] = []
     if ids_raw is not None:
         if not isinstance(ids_raw, list) or not ids_raw:
-            raise invalid("result_ids must be a list of 1 to 40 result IDs.")
+            raise invalid(f"result_ids must be a list of 1 to {BATCH} result IDs.")
         seen = set()
         for v in ids_raw:
             n = _int_id(v)
@@ -293,7 +349,7 @@ def run_import(conn, ws: Dict[str, Any], user: Dict[str, Any], body: Dict[str, A
                 seen.add(n)
                 ids.append(n)
         if len(ids) > BATCH:
-            raise invalid("Send at most 40 result IDs per request.")
+            raise invalid(f"Send at most {BATCH} result IDs per request.")
     mode = "all" if all_ else "ids"
     req_hash = _request_hash({"job_id": job_id, "mode": mode, "result_ids": ids})
 
@@ -389,7 +445,7 @@ def resolve(conn, ws: Dict[str, Any], user: Dict[str, Any], body: Dict[str, Any]
             imp = _insert_import(cur, ws["id"], user["id"], key, req_hash, job_id, "resolve", now)
         rows = _load_rows(cur, job_id, [d["result_id"] for d in clean])
         links = _existing_links(cur, ws["id"], list(rows))
-        stage_id = first_open_stage(cur, ws)["id"]
+        new = _NewLeads(ws, user, ctx, first_open_stage(cur, ws), now, imp["id"])
         out: Dict[str, List[Dict[str, Any]]] = {"created": [], "linked": [], "skipped": [], "already_added": [], "rejected": []}
         for d in clean:
             rid = d["result_id"]
@@ -401,7 +457,7 @@ def resolve(conn, ws: Dict[str, Any], user: Dict[str, Any], body: Dict[str, Any]
             elif d["action"] == "skip":
                 out["skipped"].append({"result_id": rid})
             elif d["action"] == "add_new":
-                record_id = _create_from_row(cur, ws, user, row, ctx, stage_id, now, imp["id"])
+                record_id = new.add(row)[0]
                 links[rid] = record_id
                 out["created"].append({"result_id": rid, "record_id": record_id})
             else:
@@ -417,6 +473,7 @@ def resolve(conn, ws: Dict[str, Any], user: Dict[str, Any], body: Dict[str, Any]
                 touch(cur, ws["id"], target["id"], now)
                 links[rid] = target["id"]
                 out["linked"].append({"result_id": rid, "record_id": target["id"]})
+        new.flush(cur)
         response = {"import_id": imp["id"], "job_id": job_id, **out,
                     "summary": {k: len(v) for k, v in out.items()}}
         cur.execute("UPDATE crm_imports SET status = 'done', response = ?, totals = ?, updated_at = ? WHERE id = ?",

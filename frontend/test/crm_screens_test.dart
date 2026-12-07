@@ -1005,16 +1005,34 @@ void main() {
     });
 
     testWidgets('a retry after a failure reuses the idempotency key', (tester) async {
-      final api = await pump(tester, responses: [NetworkException('offline'), resp(created: [101])]);
+      // The app sends an unanswered request twice more by itself before it gives up.
+      final offline = NetworkException('offline');
+      final api = await pump(tester, responses: [offline, offline, offline, resp(created: [101])]);
       await select(tester, 'Acme Plumbing');
       await tester.tap(addSelectedButton);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(seconds: 3));
       await _settle(tester);
+      expect(api.callsOf('import'), hasLength(3));
       expect(find.textContaining('Trying again is safe'), findsOneWidget);
       await tester.tap(addSelectedButton);
       await _settle(tester);
       final calls = api.callsOf('import');
+      expect(calls, hasLength(4));
+      expect(calls.map((c) => c.args['key']).toSet(), hasLength(1));
+      expect(find.text('1 added'), findsOneWidget);
+    });
+
+    testWidgets('one lost request is retried without bothering the user', (tester) async {
+      final api = await pump(tester, responses: [NetworkException('timeout'), resp(created: [101])]);
+      await select(tester, 'Acme Plumbing');
+      await tester.tap(addSelectedButton);
+      await tester.pump(const Duration(seconds: 3));
+      await _settle(tester);
+      final calls = api.callsOf('import');
       expect(calls, hasLength(2));
       expect(calls[0].args['key'], calls[1].args['key']);
+      expect(find.textContaining('Trying again is safe'), findsNothing);
       expect(find.text('1 added'), findsOneWidget);
     });
 

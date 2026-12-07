@@ -1,4 +1,5 @@
 import '../../services/crm_api.dart';
+import '../error_handler.dart';
 import 'crm_format.dart';
 
 /// CRM state of one search result (`GET /api/crm/jobs/{id}/state`).
@@ -123,14 +124,36 @@ String crmImportSummary({
 /// completes, so a retry after a network error or a crash of the request
 /// can never import a row twice.
 class CrmImporter {
-  CrmImporter(this.api, {String Function()? newKey}) : _newKey = newKey ?? newIdempotencyKey;
+  CrmImporter(this.api,
+      {String Function()? newKey, this.retries = 2, this.retryDelay = const Duration(seconds: 2)})
+      : _newKey = newKey ?? newIdempotencyKey;
 
   final CrmApi api;
   final String Function() _newKey;
   final Map<String, String> _pending = {};
 
-  /// Upper bound of "Add all" round trips (40 rows each).
+  /// How often a request that got no answer (timeout, connection lost) is
+  /// sent again by itself before the error reaches the user. The key stays
+  /// the same, so the server never adds a lead twice.
+  final int retries;
+  final Duration retryDelay;
+
+  /// Upper bound of "Add all" round trips ([chunkSize] rows each).
   static const int maxAllCalls = 500;
+
+  /// Leads per "Add selected" request (the server accepts up to 200).
+  static const int chunkSize = 200;
+
+  Future<Map<String, dynamic>> _send(Future<Map<String, dynamic>> Function() request) async {
+    for (var attempt = 0;; attempt++) {
+      try {
+        return await request();
+      } on NetworkException {
+        if (attempt >= retries) rethrow;
+        await Future<void>.delayed(retryDelay);
+      }
+    }
+  }
 
   String _keyFor(String signature) => _pending.putIfAbsent(signature, _newKey);
 
@@ -148,13 +171,12 @@ class CrmImporter {
     final unique = [...{...ids}];
     if (unique.isEmpty) return CrmImportResult()..done = true;
     final result = CrmImportResult();
-    // Keep each request short enough for the API and database timeouts.
     // Each chunk is its own retry-safe submission.
-    for (var start = 0; start < unique.length; start += 40) {
-      final chunk = unique.sublist(start, (start + 40).clamp(0, unique.length));
+    for (var start = 0; start < unique.length; start += chunkSize) {
+      final chunk = unique.sublist(start, (start + chunkSize).clamp(0, unique.length));
       final sig = idsSignature(jobId, chunk);
       final key = _keyFor(sig);
-      final response = await api.importResults(jobId: jobId, resultIds: chunk, idempotencyKey: key);
+      final response = await _send(() => api.importResults(jobId: jobId, resultIds: chunk, idempotencyKey: key));
       result.merge(response);
       _pending.remove(sig);
     }
@@ -168,7 +190,7 @@ class CrmImporter {
     final key = _keyFor(sig);
     final result = CrmImportResult();
     for (var call = 0; call < maxAllCalls; call++) {
-      final response = await api.importResults(jobId: jobId, all: true, idempotencyKey: key);
+      final response = await _send(() => api.importResults(jobId: jobId, all: true, idempotencyKey: key));
       result.merge(response);
       onProgress?.call(result);
       if (result.done) {
@@ -187,7 +209,7 @@ class CrmImporter {
     ]..sort();
     final sig = 'resolve:$jobId:${parts.join(',')}';
     final key = _keyFor(sig);
-    final response = await api.resolveImport(jobId: jobId, idempotencyKey: key, decisions: decisions);
+    final response = await _send(() => api.resolveImport(jobId: jobId, idempotencyKey: key, decisions: decisions));
     final result = CrmImportResult()..merge(response);
     result.done = true;
     _pending.remove(sig);

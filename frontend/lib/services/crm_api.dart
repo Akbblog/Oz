@@ -203,8 +203,8 @@ class CrmApi {
 
   Future<Map<String, dynamic>> _get(String path, {Map<String, String>? query, Duration? requestTimeout}) async =>
       _map(await _send('GET', path, query: query, requestTimeout: requestTimeout));
-  Future<Map<String, dynamic>> _post(String path, [Object? body]) async =>
-      _map(await _send('POST', path, body: body ?? const <String, dynamic>{}));
+  Future<Map<String, dynamic>> _post(String path, [Object? body, Duration? requestTimeout]) async =>
+      _map(await _send('POST', path, body: body ?? const <String, dynamic>{}, requestTimeout: requestTimeout));
   Future<Map<String, dynamic>> _patch(String path, Object body) async => _map(await _send('PATCH', path, body: body));
   Future<Map<String, dynamic>> _put(String path, Object body) async => _map(await _send('PUT', path, body: body));
 
@@ -247,6 +247,10 @@ class CrmApi {
 
   // ------------------------------------------------------------- import
 
+  /// An import writes up to 200 leads in one request: give it more time than a
+  /// page load before calling it unanswered.
+  static const Duration importTimeout = Duration(seconds: 90);
+
   /// `POST /api/crm/import` with either [resultIds] or [all].
   Future<Map<String, dynamic>> importResults({
     required String jobId,
@@ -258,7 +262,7 @@ class CrmApi {
         'job_id': jobId,
         if (all) 'all': true else 'result_ids': resultIds ?? const <int>[],
         'idempotency_key': idempotencyKey,
-      });
+      }, importTimeout);
 
   /// `POST /api/crm/import/resolve`: decisions for possible matches
   /// (`{result_id, action: add_new|link|skip, record_id?}`).
@@ -271,7 +275,7 @@ class CrmApi {
         'job_id': jobId,
         'idempotency_key': idempotencyKey,
         'decisions': decisions,
-      });
+      }, importTimeout);
 
   // ------------------------------------------------------------ records
 

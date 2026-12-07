@@ -66,16 +66,16 @@ def test_import_forty_selected_and_refresh(crm):
     assert state["results"][str(ids[0])]["record_id"] == body["created"][0]["record_id"]
 
 
-def test_import_all_is_resumable_in_batches_of_40(crm):
+def test_import_all_is_resumable_in_batches_of_200(crm):
     a = crm.user("alice")
     job = crm.job(a.id)
     ids = crm.results(job, 450)
     key = uuid.uuid4().hex
     calls = a.import_all(job, key)
-    assert [c["done"] for c in calls] == [False] * 11 + [True]
-    assert [c["processed"] for c in calls] == [40 * n for n in range(1, 12)] + [450]
-    assert [c["remaining"] for c in calls] == [450 - 40 * n for n in range(1, 12)] + [0]
-    assert [len(c["created"]) for c in calls] == [40] * 11 + [10]
+    assert [c["done"] for c in calls] == [False, False, True]
+    assert [c["processed"] for c in calls] == [200, 400, 450]
+    assert [c["remaining"] for c in calls] == [250, 50, 0]
+    assert [len(c["created"]) for c in calls] == [200, 200, 50]
     assert calls[-1]["summary"]["created"] == 450 and len({c["import_id"] for c in calls}) == 1
     assert _count(crm.conn, "crm_records") == 450 and _count(crm.conn, "crm_source_links") == 450
     # replaying the finished key returns the stored response unchanged
@@ -87,6 +87,53 @@ def test_import_all_is_resumable_in_batches_of_40(crm):
     assert _count(crm.conn, "crm_records") == 450
     assert a.ok(a.get("/records", source_job_id=job, limit=1))["total"] == 450
     assert ids
+
+
+def test_an_import_costs_the_same_few_database_calls_whatever_its_size(crm, monkeypatch):
+    """The production database is ~130 ms away: per-row queries made 40 leads
+    take longer than the app waits. One request must stay a handful of calls."""
+    from crm import importer
+
+    class Counting:
+        def __init__(self, cur, seen):
+            self._cur, self._seen = cur, seen
+
+        def execute(self, *a, **k):
+            self._seen.append(a[0])
+            return self._cur.execute(*a, **k)
+
+        def executemany(self, *a, **k):
+            self._seen.append(a[0])
+            return self._cur.executemany(*a, **k)
+
+        def __getattr__(self, name):
+            return getattr(self._cur, name)
+
+    seen = []
+    plain = importer._with_retries
+    monkeypatch.setattr(importer, "_with_retries",
+                        lambda conn, fn, attempts=3: plain(conn, lambda cur: fn(Counting(cur, seen)), attempts))
+    a = crm.user("alice")
+    job = crm.job(a.id)
+    ids = crm.results(job, 165)
+    small = a.import_ids(job, ids[:3])
+    cost_of_three = len(seen)
+    del seen[:]
+    big = a.import_ids(job, ids[3:])
+    assert small["summary"]["created"] == 3 and big["summary"]["created"] == 162
+    assert len(seen) <= cost_of_three + 4 and len(seen) <= 20, seen
+    assert _count(crm.conn, "crm_records") == 165 and _count(crm.conn, "crm_companies") == 165
+    assert _count(crm.conn, "crm_source_links") == 165 and _count(crm.conn, "crm_events", "type = 'imported'") == 165
+    # A business listed twice in the same request is still offered for review, not added twice.
+    twin = [crm.result(job, 900, business_name="Twin Dental", phone="+974 4444 9900", website="https://twin.example",
+                       google_maps_url=""),
+            crm.result(job, 901, business_name="Twin Dental", phone="+974 4444 9900", website="https://twin.example",
+                       google_maps_url="")]
+    both = a.import_ids(job, twin)
+    assert [c["result_id"] for c in both["created"]] == [twin[0]]
+    assert [m["result_id"] for m in both["possible_matches"]] == [twin[1]]
+    assert both["possible_matches"][0]["candidates"][0]["record_id"] == both["created"][0]["record_id"]
+    assert both["possible_matches"][0]["candidates"][0]["stage"]["key"] == "new"
 
 
 def test_exact_retry_same_key_and_different_key_never_duplicate(crm):
