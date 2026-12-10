@@ -68,7 +68,6 @@ class _LandingScreenState extends State<LandingScreen>
   final _features = GlobalKey();
   final _coverageKey = GlobalKey();
   final _pricingKey = GlobalKey();
-  final _faq = GlobalKey();
   final _contact = GlobalKey();
 
   _Coverage _coverage = _Coverage.fallback;
@@ -190,7 +189,6 @@ class _LandingScreenState extends State<LandingScreen>
                     section(_featureGrid(width), key: _features),
                     section(_coverageSection(), key: _coverageKey),
                     section(_pricingSection(width), key: _pricingKey),
-                    section(_faqSection(wide), key: _faq),
                     section(_contactSection(wide), key: _contact),
                     section(_finalCta(), top: 96, bottom: 56),
                     _footer(pad),
@@ -279,7 +277,6 @@ class _LandingScreenState extends State<LandingScreen>
                               link('Features', _features),
                               link('Coverage', _coverageKey),
                               link('Pricing', _pricingKey),
-                              link('FAQ', _faq),
                               link('Contact', _contact),
                             ]),
                           )
@@ -681,40 +678,6 @@ class _LandingScreenState extends State<LandingScreen>
             ],
           ),
         ),
-      ],
-    );
-  }
-
-  // -------------------------------------------------------------------- faq
-
-  Widget _faqSection(bool wide) {
-    final names = _coverage.countries.map((c) => countryDisplayName(c.key)).join(', ');
-    final faqs = [
-      ('Where do the leads come from?',
-          'From public Google Business listings, the same ones you see on Google Maps, for the category and cities you choose.'),
-      ('What do I get for each lead?',
-          'Business name, phone number, website, email when the business lists one, address, category, city, state and a link to its Google Maps page.'),
-      ('How does pricing work?',
-          'Searches use credits. Before a search starts you see its estimated cost. If fewer results are delivered than estimated, the unused credits are returned to your balance.'),
-      ('Do I need an account?',
-          'You can browse locations and set up a search without one. To run it you need a free account; new accounts are reviewed before they are activated.'),
-      ('Which countries are covered?', '$names.'),
-      ('How do I get the data out?',
-          'Open a finished search and download it as an Excel or CSV file. Your past searches stay in your account.'),
-    ];
-    final list = Column(
-      children: [
-        for (var i = 0; i < faqs.length; i++)
-          Reveal(
-            delay: Duration(milliseconds: 50 * i),
-            child: _FaqItem(question: faqs[i].$1, answer: faqs[i].$2),
-          ),
-      ],
-    );
-    return Column(
-      children: [
-        _heading('FAQ', 'Questions people ask first', null),
-        ConstrainedBox(constraints: const BoxConstraints(maxWidth: 820), child: list),
       ],
     );
   }
@@ -1138,67 +1101,3 @@ class _CountryChipState extends State<_CountryChip> {
   }
 }
 
-class _FaqItem extends StatefulWidget {
-  final String question;
-  final String answer;
-  const _FaqItem({required this.question, required this.answer});
-
-  @override
-  State<_FaqItem> createState() => _FaqItemState();
-}
-
-class _FaqItemState extends State<_FaqItem> {
-  bool _open = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: _open ? LC.cardHi : LC.card,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _open ? LC.borderHi : LC.border),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () => setState(() => _open = !_open),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(widget.question,
-                          style: LT.h3.copyWith(fontSize: 16)),
-                    ),
-                    AnimatedRotation(
-                      turns: _open ? 0.125 : 0,
-                      duration: const Duration(milliseconds: 200),
-                      child: Icon(Icons.add_rounded,
-                          color: _open ? LC.accent : LC.mute, size: 22),
-                    ),
-                  ],
-                ),
-                AnimatedSize(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOut,
-                  alignment: Alignment.topCenter,
-                  child: _open
-                      ? Padding(
-                          padding: const EdgeInsets.only(top: 10, right: 30),
-                          child: Text(widget.answer, style: LT.body),
-                        )
-                      : const SizedBox(width: double.infinity),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

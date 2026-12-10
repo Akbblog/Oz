@@ -29,396 +29,6 @@ class _WalletComingSoonScreenState extends State<WalletComingSoonScreen> {
   List<String> _methods = const [];
   bool _enableLivePayments = false;
 
-  void _showCreditRequestDialog() {
-    final amountController = TextEditingController();
-    final reasonController = TextEditingController();
-    bool isSubmitting = false;
-
-    showDialog(
-      context: context,
-      barrierColor: Colors.black54,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setState) => Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xl,
-            vertical: AppSpacing.xxl,
-          ),
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 420),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceDark,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.08),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.4),
-                  blurRadius: 30,
-                  spreadRadius: -5,
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Header with gradient accent
-                Container(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.xl,
-                    AppSpacing.lg,
-                    AppSpacing.xl,
-                    AppSpacing.md,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        AppColors.primaryBlue.withValues(alpha: 0.12),
-                        Colors.transparent,
-                      ],
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                    ),
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(20),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              AppColors.primaryBlue.withValues(alpha: 0.3),
-                              AppColors.primaryBlue.withValues(alpha: 0.15),
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: AppColors.primaryBlue.withValues(alpha: 0.3),
-                          ),
-                        ),
-                        child: const Icon(
-                          Icons.toll_rounded,
-                          color: Colors.white,
-                          size: 22,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Request Credits',
-                              style: AppTypography.titleMedium.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'An admin will review your request',
-                              style: AppTypography.bodySmall.copyWith(
-                                color: Colors.white38,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: isSubmitting
-                            ? null
-                            : () => Navigator.pop(dialogContext),
-                        child: Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.06),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Icon(
-                            Icons.close_rounded,
-                            color: Colors.white38,
-                            size: 18,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                // Divider
-                Container(
-                  height: 1,
-                  color: Colors.white.withValues(alpha: 0.06),
-                ),
-                // Form content
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Amount',
-                        style: AppTypography.labelMedium.copyWith(
-                          color: Colors.white70,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      TextField(
-                        controller: amountController,
-                        keyboardType: TextInputType.number,
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: Colors.white,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: 'How many credits do you need?',
-                          hintStyle: AppTypography.bodyMedium.copyWith(
-                            color: Colors.white24,
-                          ),
-                          prefixIcon: Padding(
-                            padding: const EdgeInsets.only(left: 12, right: 8),
-                            child: Icon(
-                              Icons.stars_rounded,
-                              color:
-                                  AppColors.primaryBlue.withValues(alpha: 0.7),
-                              size: 20,
-                            ),
-                          ),
-                          prefixIconConstraints: const BoxConstraints(
-                            minWidth: 40,
-                            minHeight: 0,
-                          ),
-                          filled: true,
-                          fillColor: Colors.white.withValues(alpha: 0.04),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.1),
-                            ),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.08),
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(
-                              color:
-                                  AppColors.primaryBlue.withValues(alpha: 0.6),
-                            ),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 14,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      Text(
-                        'Reason (optional)',
-                        style: AppTypography.labelMedium.copyWith(
-                          color: Colors.white70,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      TextField(
-                        controller: reasonController,
-                        maxLines: 3,
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: Colors.white,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: 'Tell us why you need more credits...',
-                          hintStyle: AppTypography.bodyMedium.copyWith(
-                            color: Colors.white24,
-                          ),
-                          filled: true,
-                          fillColor: Colors.white.withValues(alpha: 0.04),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.1),
-                            ),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.08),
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(
-                              color:
-                                  AppColors.primaryBlue.withValues(alpha: 0.6),
-                            ),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 14,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xl),
-                      // Action buttons
-                      Row(
-                        children: [
-                          Expanded(
-                            child: SizedBox(
-                              height: 46,
-                              child: OutlinedButton(
-                                onPressed: isSubmitting
-                                    ? null
-                                    : () => Navigator.pop(dialogContext),
-                                style: OutlinedButton.styleFrom(
-                                  side: BorderSide(
-                                    color: Colors.white.withValues(alpha: 0.1),
-                                  ),
-                                  foregroundColor: Colors.white54,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                                child: Text(
-                                  'Cancel',
-                                  style: AppTypography.labelMedium.copyWith(
-                                    color: Colors.white54,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            flex: 2,
-                            child: SizedBox(
-                              height: 46,
-                              child: ElevatedButton.icon(
-                                onPressed: isSubmitting
-                                    ? null
-                                    : () async {
-                                        final amount =
-                                            int.tryParse(amountController.text);
-                                        if (amount == null || amount <= 0) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                  'Please enter a valid amount'),
-                                              backgroundColor:
-                                                  AppColors.dangerRed,
-                                            ),
-                                          );
-                                          return;
-                                        }
-
-                                        setState(() => isSubmitting = true);
-                                        final messenger =
-                                            ScaffoldMessenger.of(this.context);
-                                        final navigator =
-                                            Navigator.of(dialogContext);
-
-                                        try {
-                                          await _apiService.requestCredits(
-                                            amount: amount,
-                                            reason: reasonController.text
-                                                    .trim()
-                                                    .isEmpty
-                                                ? null
-                                                : reasonController.text.trim(),
-                                          );
-
-                                          if (!mounted) return;
-                                          navigator.pop();
-
-                                          messenger.showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                  'Credit request submitted successfully'),
-                                              backgroundColor:
-                                                  AppColors.successGreen,
-                                            ),
-                                          );
-
-                                          if (!mounted) return;
-                                          // Stay here; the request shows up
-                                          // under "Your credit requests".
-                                          _load();
-                                        } catch (e) {
-                                          if (!mounted) return;
-                                          setState(() => isSubmitting = false);
-                                          messenger.showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                  'Failed to submit request: $e'),
-                                              backgroundColor:
-                                                  AppColors.dangerRed,
-                                            ),
-                                          );
-                                        }
-                                      },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryBlue,
-                                  foregroundColor: Colors.white,
-                                  disabledBackgroundColor: AppColors.primaryBlue
-                                      .withValues(alpha: 0.4),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  elevation: 0,
-                                ),
-                                icon: isSubmitting
-                                    ? SizedBox(
-                                        width: 18,
-                                        height: 18,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          valueColor:
-                                              const AlwaysStoppedAnimation<
-                                                  Color>(Colors.white),
-                                        ),
-                                      )
-                                    : const Icon(
-                                        Icons.send_rounded,
-                                        size: 18,
-                                      ),
-                                label: Text(
-                                  isSubmitting
-                                      ? 'Submitting...'
-                                      : 'Submit Request',
-                                  style: AppTypography.labelLarge.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   void initState() {
     super.initState();
@@ -699,10 +309,10 @@ class _WalletComingSoonScreenState extends State<WalletComingSoonScreen> {
   Widget _buildComingSoonBanner() {
     final title = _enableLivePayments
         ? 'Payments enabled'
-        : 'Payment methods coming soon';
+        : 'Buy credits by request';
     final subtitle = _enableLivePayments
         ? 'Live payments are enabled. You can use the full wallet experience.'
-        : 'Live payments are being rolled out. For now, request credits from admins.';
+        : 'Card payment is not open yet. Choose a package and send a request; our team will tell you how to pay.';
 
     final icon = _enableLivePayments
         ? Icons.check_circle_outline_rounded
@@ -964,7 +574,7 @@ class _WalletComingSoonScreenState extends State<WalletComingSoonScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Need credits now?',
+                      'Buy a credit package',
                       style: AppTypography.titleSmall.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
@@ -972,7 +582,7 @@ class _WalletComingSoonScreenState extends State<WalletComingSoonScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Request credits from admins while live payments are rolling out.',
+                      'Choose a package and send a request. Our team contacts you with the payment details and adds the credits once your payment is received.',
                       style: AppTypography.bodySmall.copyWith(
                         color: Colors.white54,
                         height: 1.4,
@@ -985,11 +595,11 @@ class _WalletComingSoonScreenState extends State<WalletComingSoonScreen> {
           ),
           const SizedBox(height: AppSpacing.md),
           GradientButton(
-            text: 'Request Credits',
-            icon: Icons.send_rounded,
+            text: 'Choose a package',
+            icon: Icons.shopping_bag_outlined,
             expanded: true,
             height: 48,
-            onPressed: _showCreditRequestDialog,
+            onPressed: () => Navigator.of(context).pushNamed('/pricing'),
           ),
         ],
       ),

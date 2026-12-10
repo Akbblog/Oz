@@ -850,6 +850,38 @@ class ApiService {
     }
   }
 
+  /// Asks staff for a credit package while card payments are closed. The
+  /// server prices the package; staff contact the user about payment and
+  /// approving the request adds the credits.
+  Future<void> requestPackage({
+    required int packageId,
+    String? promoCode,
+    String? contact,
+    String? message,
+  }) async {
+    final headers = await _getHeaders();
+    final response = await http
+        .post(
+          Uri.parse('$baseUrl/api/credits/request'),
+          headers: headers,
+          body: jsonEncode({
+            'package_id': packageId,
+            if (promoCode != null && promoCode.isNotEmpty) 'promo_code': promoCode,
+            if (contact != null && contact.isNotEmpty) 'contact': contact,
+            if (message != null && message.isNotEmpty) 'message': message,
+          }),
+        )
+        .timeout(timeout);
+    if (response.statusCode == 200) return;
+    String? detail;
+    try {
+      final body = jsonDecode(response.body);
+      if (body is Map && body['detail'] is String) detail = body['detail'] as String;
+    } catch (_) {}
+    throw ApiException(detail ?? 'The request could not be sent. Please try again.',
+        statusCode: response.statusCode);
+  }
+
   Future<List<Map<String, dynamic>>> getMyCreditRequests() async {
     final headers = await _getHeaders();
     final response = await http.get(

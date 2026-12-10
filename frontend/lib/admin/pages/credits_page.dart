@@ -204,13 +204,17 @@ class _AdminCreditsPageState extends State<AdminCreditsPage> {
                         icon: Icons.inbox_outlined,
                         title: 'No credit requests waiting',
                         message:
-                            'When a user asks for credits from their wallet, it shows up here for approval.',
+                            'When a user requests a credit package, it shows up here. Tell them how to pay, then approve it once the payment has arrived: approving adds the credits.',
                       ),
                       columns: [
                         ACol('User', (r) {
                           final name = '${r['username'] ?? 'Unknown'}';
+                          final phone = '${r['phone'] ?? ''}'.trim();
                           return ATwoLine(name,
-                              secondary: '${r['email'] ?? ''}',
+                              secondary: [
+                                '${r['email'] ?? ''}',
+                                if (phone.isNotEmpty) phone,
+                              ].join(' \u00b7 '),
                               leading: AAvatar(name));
                         }, flex: 4),
                         ACol(

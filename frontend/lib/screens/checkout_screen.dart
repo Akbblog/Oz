@@ -11,10 +11,14 @@ class CheckoutScreen extends StatefulWidget {
   final Map<String, dynamic> item;
   final bool isSubscription;
 
+  /// Tests pass a fake; the app uses the shared service.
+  final ApiService? api;
+
   const CheckoutScreen({
     super.key,
     required this.item,
     this.isSubscription = false,
+    this.api,
   });
 
   @override
@@ -22,7 +26,12 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
-  final ApiService _apiService = ApiService();
+  late final ApiService _apiService = widget.api ?? ApiService();
+  final TextEditingController _requestContact = TextEditingController();
+  final TextEditingController _requestMessage = TextEditingController();
+  bool _requestSending = false;
+  bool _requestSent = false;
+  String? _requestError;
   String? _paymentError;
   Map<String, dynamic>? _promo;
   Map<String, dynamic>? _priceBreakdown;
@@ -36,6 +45,36 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (!widget.isSubscription) {
       _calculatePrice();
       _loadCheckoutConfig();
+    }
+  }
+
+  @override
+  void dispose() {
+    _requestContact.dispose();
+    _requestMessage.dispose();
+    super.dispose();
+  }
+
+  /// Card payments are closed: send the package to staff as a request.
+  Future<void> _sendPackageRequest() async {
+    final packageId = (widget.item['id'] as num?)?.toInt();
+    if (packageId == null || packageId <= 0 || _requestSending) return;
+    setState(() {
+      _requestSending = true;
+      _requestError = null;
+    });
+    try {
+      await _apiService.requestPackage(
+        packageId: packageId,
+        promoCode: _promo?['code']?.toString(),
+        contact: _requestContact.text.trim(),
+        message: _requestMessage.text.trim(),
+      );
+      if (mounted) setState(() => _requestSent = true);
+    } catch (e) {
+      if (mounted) setState(() => _requestError = ErrorHandler.getUserFriendlyMessage(e));
+    } finally {
+      if (mounted) setState(() => _requestSending = false);
     }
   }
 
@@ -372,9 +411,137 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
+  InputDecoration _requestField(String label, String hint) => InputDecoration(
+        labelText: label,
+        hintText: hint,
+        labelStyle: const TextStyle(color: Colors.white60),
+        hintStyle: const TextStyle(color: Colors.white30),
+        filled: true,
+        fillColor: Colors.white.withValues(alpha: 0.05),
+        border: OutlineInputBorder(
+          borderRadius: AppSpacing.borderRadiusSm,
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: AppSpacing.borderRadiusSm,
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+        ),
+      );
+
+  /// Shown instead of the card form while card payments are closed.
+  Widget _buildPackageRequest() {
+    final name = (widget.item['name'] ?? 'this package').toString();
+    final totalCents = _priceBreakdown?['total_cents'] ??
+        widget.item['display_price_cents'] ??
+        widget.item['base_price_cents'] ??
+        0;
+    final total = ((totalCents as num) / 100).toStringAsFixed(2);
+    if (_requestSent) {
+      return Container(
+        key: const ValueKey('package-request-sent'),
+        width: double.infinity,
+        padding: AppSpacing.paddingMd,
+        decoration: BoxDecoration(
+          color: AppColors.successGreen.withValues(alpha: 0.08),
+          borderRadius: AppSpacing.borderRadiusLg,
+          border: Border.all(color: AppColors.successGreen.withValues(alpha: 0.35)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.check_circle_rounded, color: AppColors.successGreen, size: 22),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text('Request sent',
+                      style: AppTypography.titleMedium
+                          .copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'We received your request for $name (US\$$total). Our team will contact you with the '
+              'payment details. Your credits are added as soon as your payment is received.',
+              style: AppTypography.bodySmall.copyWith(color: Colors.white70, height: 1.5),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            OutlinedButton(
+              onPressed: () => Navigator.of(context).pushNamed('/credits'),
+              child: const Text('Back to Credits'),
+            ),
+          ],
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Request this package',
+          style: AppTypography.titleMedium.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          'Card payment is not open yet. Send this request and our team will contact you with the '
+          'payment details for US\$$total. Your credits are added as soon as your payment is received.',
+          style: AppTypography.bodySmall.copyWith(color: Colors.white60, height: 1.5),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        TextField(
+          key: const ValueKey('package-request-contact'),
+          controller: _requestContact,
+          enabled: !_requestSending,
+          maxLength: 60,
+          keyboardType: TextInputType.phone,
+          style: const TextStyle(color: Colors.white),
+          decoration: _requestField('Phone or WhatsApp (optional)', 'Where we can reach you fastest')
+              .copyWith(counterText: ''),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        TextField(
+          key: const ValueKey('package-request-message'),
+          controller: _requestMessage,
+          enabled: !_requestSending,
+          maxLength: 500,
+          minLines: 2,
+          maxLines: 4,
+          style: const TextStyle(color: Colors.white),
+          decoration: _requestField('Message (optional)', 'For example, how you would like to pay')
+              .copyWith(counterText: ''),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        if (_requestError != null) _notice(_requestError!, danger: true),
+        SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: FilledButton.icon(
+            key: const ValueKey('package-request-button'),
+            onPressed: _requestSending ? null : _sendPackageRequest,
+            icon: _requestSending
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  )
+                : const Icon(Icons.send_rounded, size: 18),
+            label: Text(_requestSending ? 'Sending...' : 'Send request for $name'),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          'Nothing is charged now. We reply on the email of your account, or on the number you give here.',
+          style: AppTypography.labelSmall.copyWith(color: Colors.white38),
+        ),
+      ],
+    );
+  }
+
   Widget _buildCardPayment() {
     final cfg = _checkoutConfig;
     final available = cfg?['checkout_available'] == true;
+    if (!_configLoading && cfg != null && !available) return _buildPackageRequest();
     final unavailableReason = (cfg?['unavailable_reason'] ?? '').toString();
     final isSandbox = (cfg?['environment'] ?? '') == 'sandbox';
     final totalCents = _priceBreakdown?['total_cents'] ??

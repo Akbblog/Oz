@@ -2620,8 +2620,51 @@ class CreditEstimateRequest(BaseModel):
 
 
 class CreditRequestModel(BaseModel):
-    amount_requested: int
+    """Either a free amount with a reason, or a package the user wants to buy.
+
+    A package request (card payments are not open yet) lands with staff like
+    any other credit request: they tell the user how to pay, and approving it
+    after the payment arrives grants the package's credits.
+    """
+    amount_requested: Optional[int] = None
     reason: Optional[str] = None
+    package_id: Optional[int] = None
+    promo_code: Optional[str] = None
+    contact: Optional[str] = None   # phone / WhatsApp the user wants to be reached on
+    message: Optional[str] = None
+
+
+CREDIT_REQUEST_TEXT_MAX = 500
+
+
+def _one_line(value: Optional[str], limit: int) -> str:
+    return " ".join(str(value or "").split())[:limit]
+
+
+def _package_request(user_id: int, request: "CreditRequestModel") -> Tuple[int, str]:
+    """Credits and staff-facing text of a package request, priced by the server."""
+    from db.base import execute_query
+    row = execute_query("SELECT name FROM credit_packages WHERE id = ? AND is_active = 1",
+                        (request.package_id,), fetch_one=True, commit=False)
+    if not row:
+        raise HTTPException(status_code=404, detail="Package not found")
+    promo = _one_line(request.promo_code, 40) or None
+    try:
+        price = _pricing_engine.calculate_for_package(user_id=user_id, package_id=request.package_id,
+                                                      quantity=1, promo_code=promo)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    credits = int(price["credits_to_receive"])
+    parts = [f"Package request: {row[0]}, {credits:,} credits, US${price['total_cents'] / 100:,.2f} to pay"]
+    if price.get("promo"):
+        parts.append(f"promo {price['promo'].code}")
+    contact = _one_line(request.contact, 60)
+    if contact:
+        parts.append(f"contact: {contact}")
+    message = _one_line(request.message, CREDIT_REQUEST_TEXT_MAX)
+    if message:
+        parts.append(f"message: {message}")
+    return credits, ". ".join(parts)
 
 
 # Upper bound for one manual grant; larger amounts take several deliberate grants.
@@ -2721,7 +2764,15 @@ async def get_credit_history(current_user: dict = Depends(get_current_user)):
 
 @app.post("/api/credits/request")
 async def request_credits(request: CreditRequestModel, current_user: dict = Depends(get_current_user)):
-    """Submit a request for more credits"""
+    """Submit a request for more credits, or for a credit package"""
+    if request.package_id is not None:
+        amount, reason = _package_request(current_user["id"], request)
+    else:
+        amount = request.amount_requested
+        reason = (request.reason or "").strip()[:CREDIT_REQUEST_TEXT_MAX] or None
+        if amount is None or amount < 1 or amount > ADMIN_GRANT_MAX:
+            raise HTTPException(status_code=400, detail="Enter how many credits you need.")
+
     conn = get_db()
     cursor = conn.cursor()
 
@@ -2730,16 +2781,17 @@ async def request_credits(request: CreditRequestModel, current_user: dict = Depe
     pending = cursor.fetchone()[0]
     if pending > 0:
         conn.close()
-        raise HTTPException(status_code=400, detail="You already have a pending credit request")
+        raise HTTPException(status_code=400,
+                            detail="You already have a request waiting. Our team will contact you about it.")
 
     cursor.execute("""
         INSERT INTO credit_requests (user_id, amount_requested, reason, created_at)
         VALUES (?, ?, ?, ?)
-    """, (current_user["id"], request.amount_requested, request.reason, datetime.now().isoformat()))
+    """, (current_user["id"], amount, reason, datetime.now().isoformat()))
     conn.commit()
     conn.close()
 
-    return {"message": "Credit request submitted successfully"}
+    return {"message": "Credit request submitted successfully", "amount_requested": amount}
 
 
 @app.get("/api/credits/requests")
@@ -2779,7 +2831,8 @@ async def get_all_credit_requests(admin: dict = Depends(get_admin_user)):
     conn = get_db()
     cursor = conn.cursor()
     cursor.execute("""
-        SELECT cr.id, cr.user_id, u.username, u.email, cr.amount_requested, cr.reason, cr.status, cr.created_at
+        SELECT cr.id, cr.user_id, u.username, u.email, cr.amount_requested, cr.reason, cr.status, cr.created_at,
+               u.phone
         FROM credit_requests cr
         JOIN users u ON cr.user_id = u.id
         WHERE cr.status = 'pending'
@@ -2795,7 +2848,8 @@ async def get_all_credit_requests(admin: dict = Depends(get_admin_user)):
             "amount_requested": row[4],
             "reason": row[5],
             "status": row[6],
-            "created_at": row[7]
+            "created_at": row[7],
+            "phone": row[8],
         }
         for row in cursor.fetchall()
     ]
